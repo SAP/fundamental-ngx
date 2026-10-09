@@ -40,8 +40,17 @@
         "prepare": {
             "command": "npx nx g @fundamental-ngx/nx-plugin:sync-versions --project=mcp-server --files=dist/libs/mcp-server --verbose"
         },
+        "test": {
+            "executor": "@nx/jest:jest",
+            "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+            "dependsOn": ["extract-metadata"],
+            "options": {
+                "jestConfig": "libs/mcp-server/jest.config.ts"
+            }
+        },
         "extract-metadata": {
             "executor": "nx:run-commands",
+            "outputs": ["{projectRoot}/src/data/components.json"],
             "dependsOn": ["^compile-typedoc"],
             "options": {
                 "command": "npx tsx libs/mcp-server/src/extractors/build-metadata.ts",
