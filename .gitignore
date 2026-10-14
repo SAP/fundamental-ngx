@@ -115,3 +115,6 @@ apps/e2e-harness/e2e/config/e2e.routes.json
 apps/e2e-harness/src/app/app.routes.generated.ts
 
 /graphify-out/
+
+# Local Netlify folder
+.netlify
