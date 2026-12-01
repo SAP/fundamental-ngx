@@ -482,6 +482,10 @@ export class MultiInputComponent<ItemType = any, ValueType = any>
     /** @hidden — true while the input has focus. Renders the full token list. */
     private readonly _renderAllTokens = signal(false);
 
+    /** @hidden — true while the overlay is in the middle of closing; prevents CDK's
+     * synchronous focus-return from triggering _showAllTokens() and cancelling the collapse. */
+    private _overlayClosing = false;
+
     /** typeahead matcher function */
     get typeAheadMatcher(): (item: string, searchTerm: string) => boolean {
         if (this.includes) {
@@ -547,6 +551,10 @@ export class MultiInputComponent<ItemType = any, ValueType = any>
 
     /** @hidden Called on input focus — render all tokens, then expand the tokenizer. */
     _onInputFocus(): void {
+        if (this._overlayClosing) {
+            this._overlayClosing = false;
+            return;
+        }
         this._renderAllTokens.set(true);
         this.tokenizer._showAllTokens();
     }
@@ -657,6 +665,12 @@ export class MultiInputComponent<ItemType = any, ValueType = any>
         this.open = open;
 
         if (!this.mobile) {
+            if (!open) {
+                // Set before _popoverOpenHandle so CDK's synchronous focus-return
+                // to the search input is intercepted by _onInputFocus() and does
+                // not trigger _showAllTokens(), which would cancel the collapse.
+                this._overlayClosing = true;
+            }
             this._popoverOpenHandle(open);
         }
 
@@ -664,6 +678,8 @@ export class MultiInputComponent<ItemType = any, ValueType = any>
             this._resetSearchTerm();
             this.enableParentFocusTrap();
             this._onlySelected$.next(false);
+            this._renderAllTokens.set(false);
+            this.tokenizer._hideTokens();
         } else {
             this.disableParentFocusTrap();
 
@@ -719,6 +735,11 @@ export class MultiInputComponent<ItemType = any, ValueType = any>
         this._subscriptions.add(sub);
         // stop propagation on the checkbox so event doesn't reach the list item
         event.stopPropagation();
+        // Re-focus the search input on mouse clicks so compact-collapse doesn't hide tokens
+        // while the dropdown is open. Keyboard navigation keeps focus in the list.
+        if (event instanceof MouseEvent) {
+            this.searchInputElement?.nativeElement.focus();
+        }
     }
 
     /** @hidden */
