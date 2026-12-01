@@ -149,6 +149,18 @@ export class MultiComboboxDatasourceExampleComponent {
         this.dataSourceStrings[4]
     ];
     selectedItems6 = [];
+    selectedItemsReadonly = [
+        this.dataSource[0],
+        this.dataSource[1],
+        this.dataSource[2],
+        this.dataSource[3],
+        this.dataSource[4],
+        this.dataSource[5],
+        this.dataSource[6],
+        this.dataSource[7],
+        this.dataSource[8],
+        this.dataSource[9]
+    ];
 
     onSelect1(item: MultiComboboxSelectionChangeEvent): void {
         this.selectedItems1 = item.selectedItems;

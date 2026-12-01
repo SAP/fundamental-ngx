@@ -22,3 +22,21 @@
 </div>
 
 <p>Selected: {{ selectedItems | json }}</p>
+
+<br /><br />
+
+<div fd-form-item>
+    <label fd-form-label for="readonly-dynamic-ds">Readonly Multi Combobox:</label>
+    <fd-multi-combobox
+        [autoResize]="true"
+        name="readonly-dynamic-ds"
+        inputId="readonly-dynamic-ds"
+        placeholder="Type some text..."
+        [dataSource]="dataSource()"
+        displayKey="name"
+        [selectedItems]="readonlySelectedItems"
+        [readonly]="true"
+    ></fd-multi-combobox>
+</div>
+
+<p>Selected: {{ readonlySelectedItems | json }}</p>

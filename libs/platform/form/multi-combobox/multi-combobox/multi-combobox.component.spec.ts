@@ -637,3 +637,84 @@ describe('MultiComboboxComponent #13553 – onChange emits raw values (not wrapp
         expect(bananaOption.selected).toBe(true);
     });
 });
+
+@Component({
+    selector: 'fdp-multi-combobox-readonly-test',
+    template: `
+        <fdp-form-group>
+            <fdp-form-field id="readonly" label="Readonly" zone="zLeft" rank="1">
+                <fdp-multi-combobox
+                    name="readonly"
+                    displayKey="name"
+                    [dataSource]="dataSource"
+                    [selectedItems]="selectedItems"
+                    [readonly]="true"
+                ></fdp-multi-combobox>
+            </fdp-form-field>
+        </fdp-form-group>
+    `,
+    imports: [FdpFormGroupModule, FormModule, ReactiveFormsModule, PlatformMultiComboboxModule]
+})
+class MultiComboboxReadonlyComponent {
+    @ViewChild(MultiComboboxComponent)
+    multiCombobox: MultiComboboxComponent;
+    dataSource = [
+        { name: 'Apple', type: 'Fruits' },
+        { name: 'Banana', type: 'Fruits' },
+        { name: 'Pineapple', type: 'Fruits' }
+    ];
+    selectedItems = [this.dataSource[0], this.dataSource[1]];
+}
+
+describe('MultiComboboxComponent readonly state', () => {
+    let component: MultiComboboxReadonlyComponent;
+    let fixture: ComponentFixture<MultiComboboxReadonlyComponent>;
+
+    beforeEach(waitForAsync(() => {
+        TestBed.configureTestingModule({
+            imports: [MultiComboboxReadonlyComponent],
+            providers: [{ provide: DATA_PROVIDERS, useValue: new Map() }]
+        }).compileComponents();
+    }));
+
+    beforeEach(() => {
+        fixture = TestBed.createComponent(MultiComboboxReadonlyComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+    });
+
+    it('marks the control as readonly, not disabled', () => {
+        expect(component.multiCombobox.readonly).toBe(true);
+        expect(component.multiCombobox.disabled).toBeFalsy();
+
+        // The input-group must not render as disabled when readonly.
+        const inputGroup = fixture.nativeElement.querySelector('.fd-input-group');
+        expect(inputGroup.classList).not.toContain('is-disabled');
+        expect(inputGroup.classList).toContain('is-readonly');
+    });
+
+    it('does not render the addon button', () => {
+        expect(fixture.nativeElement.querySelector('.fd-input-group__addon')).toBeNull();
+    });
+
+    it('renders selected tokens as read-only', async () => {
+        fixture.detectChanges();
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        const tokenInner = fixture.nativeElement.querySelector('fd-token .fd-token');
+        expect(tokenInner).toBeTruthy();
+        expect(tokenInner.classList).toContain('fd-token--readonly');
+        expect(fixture.nativeElement.querySelector('fd-token [role="button"]')).toBeNull();
+    });
+
+    it('does not open the selection dropdown when "+N more" is clicked', () => {
+        const showListSpy = jest.spyOn(<any>component.multiCombobox, 'showList');
+
+        component.multiCombobox.moreClicked();
+        fixture.detectChanges();
+
+        expect(showListSpy).not.toHaveBeenCalled();
+        expect(component.multiCombobox.isOpen).toBeFalsy();
+    });
+});

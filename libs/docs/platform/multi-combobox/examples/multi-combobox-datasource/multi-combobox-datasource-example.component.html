@@ -80,4 +80,18 @@
         ></fdp-multi-combobox>
         <p>Selected: {{ selectedItems5 }}</p>
     </fdp-form-field>
+
+    <fdp-form-field id="readonly" label="Readonly">
+        <fdp-multi-combobox
+            [autoResize]="true"
+            name="readonly"
+            placeholder="Type some text..."
+            [dataSource]="dataSource"
+            displayKey="name"
+            lookupKey="id"
+            [selectedItems]="selectedItemsReadonly"
+            [readonly]="true"
+        ></fdp-multi-combobox>
+        <p style="white-space: wrap">Selected: {{ selectedItemsReadonly | json }}</p>
+    </fdp-form-field>
 </fdp-form-group>

@@ -19,9 +19,17 @@ const DATASETS: Record<string, ExampleItem[]> = {
         { name: 'Apple', type: 'Fruits' },
         { name: 'Banana', type: 'Fruits' },
         { name: 'Pineapple', type: 'Fruits' },
+        { name: 'Tomato', type: 'Fruits' },
+        { name: 'Kiwi', type: 'Fruits' },
         { name: 'Strawberry', type: 'Fruits' },
+        { name: 'Blueberry', type: 'Fruits' },
+        { name: 'Orange', type: 'Fruits' },
+        { name: 'Mango', type: 'Fruits' },
         { name: 'Grapes', type: 'Fruits' },
-        { name: 'Orange', type: 'Fruits' }
+        { name: 'Peach', type: 'Fruits' },
+        { name: 'Pear', type: 'Fruits' },
+        { name: 'Plum', type: 'Fruits' },
+        { name: 'Cherry', type: 'Fruits' }
     ],
     vegetables: [
         { name: 'Broccoli', type: 'Vegetables' },
@@ -54,6 +62,8 @@ export class MultiComboboxDynamicDatasourceExampleComponent {
     dataSource = signal<ExampleItem[]>([]);
     selectedItems: ExampleItem[] = [];
     activeDataset = signal('');
+
+    readonlySelectedItems: ExampleItem[] = [...DATASETS['fruits']];
 
     constructor() {
         // Simulate async data load (e.g. HTTP request)
