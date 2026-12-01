@@ -497,4 +497,89 @@ describe('MultiInputComponent', () => {
             });
         });
     });
+
+    describe('overlay close path', () => {
+        async function setSelected(count: number): Promise<void> {
+            await fixture.whenStable();
+            const values = Array.from({ length: count }, (_, i) => `item${i}`);
+            updateComponentInput('dropdownValues', values);
+            component.selected = values;
+            fixture.detectChanges();
+            await fixture.whenStable();
+            fixture.detectChanges();
+        }
+
+        function tokenCount(): number {
+            return fixture.nativeElement.querySelectorAll('fd-token').length;
+        }
+
+        function moreEl(): HTMLElement | null {
+            return fixture.nativeElement.querySelector('.fd-tokenizer-more') as HTMLElement | null;
+        }
+
+        function getInputEl(): HTMLInputElement {
+            return fixture.nativeElement.querySelector('input.fd-input') as HTMLInputElement;
+        }
+
+        it('collapses tokens when openChangeHandle(false) is called: 50 → expand → close → 12 + "+N more"', async () => {
+            await setSelected(50);
+            expect(tokenCount()).toBe(12);
+
+            const inputEl = getInputEl();
+            inputEl.dispatchEvent(new FocusEvent('focus'));
+            fixture.detectChanges();
+            await fixture.whenStable();
+            fixture.detectChanges();
+            expect(tokenCount()).toBe(50);
+
+            component.openChangeHandle(false);
+            fixture.detectChanges();
+            await fixture.whenStable();
+            fixture.detectChanges();
+
+            expect(tokenCount()).toBe(12);
+            expect(moreEl()).not.toBeNull();
+        });
+
+        it('_overlayClosing guard: CDK focus-return during close does not re-expand tokens', async () => {
+            await setSelected(50);
+            const inputEl = getInputEl();
+
+            inputEl.dispatchEvent(new FocusEvent('focus'));
+            fixture.detectChanges();
+            await fixture.whenStable();
+            fixture.detectChanges();
+            expect(tokenCount()).toBe(50);
+
+            // Simulate the state set by openChangeHandle(false): flag is true before CDK returns focus.
+            component['_overlayClosing'] = true;
+            component['_renderAllTokens'].set(false);
+
+            // CDK synchronously returns focus to the search input.
+            inputEl.dispatchEvent(new FocusEvent('focus'));
+            fixture.detectChanges();
+            await fixture.whenStable();
+            fixture.detectChanges();
+
+            // Flag must be consumed (reset to false).
+            expect(component['_overlayClosing']).toBe(false);
+            // _renderAllTokens must remain false — focus-return during close was swallowed.
+            expect(component['_renderAllTokens']()).toBe(false);
+        });
+
+        it('_overlayClosing cleared on re-open: stale flag does not suppress expansion', async () => {
+            await setSelected(50);
+
+            // Leave the flag stale (never consumed by a focus event).
+            component['_overlayClosing'] = true;
+
+            // Open the overlay — the else branch must clear the flag.
+            component.openChangeHandle(true);
+            fixture.detectChanges();
+            await fixture.whenStable();
+            fixture.detectChanges();
+
+            expect(component['_overlayClosing']).toBe(false);
+        });
+    });
 });

@@ -681,6 +681,10 @@ export class MultiInputComponent<ItemType = any, ValueType = any>
             this._renderAllTokens.set(false);
             this.tokenizer._hideTokens();
         } else {
+            // Clear the guard: if the previous close's CDK focus-return never fired _onInputFocus()
+            // (e.g. the input wasn't focusable), the flag would remain true and suppress token
+            // expansion on this open.
+            this._overlayClosing = false;
             this.disableParentFocusTrap();
 
             this.searchInputElement?.nativeElement.focus();
