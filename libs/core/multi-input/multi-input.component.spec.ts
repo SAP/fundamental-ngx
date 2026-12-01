@@ -581,5 +581,28 @@ describe('MultiInputComponent', () => {
 
             expect(component['_overlayClosing']).toBe(false);
         });
+
+        it('_onCheckboxClick MouseEvent re-focuses search input to prevent premature token collapse', async () => {
+            await setSelected(50);
+            const inputEl = getInputEl();
+
+            inputEl.dispatchEvent(new FocusEvent('focus'));
+            fixture.detectChanges();
+            await fixture.whenStable();
+            fixture.detectChanges();
+            expect(tokenCount()).toBe(50);
+
+            const focusSpy = jest.spyOn(inputEl, 'focus');
+
+            const option = component._optionItems[0];
+            await component._onCheckboxClick(option, new MouseEvent('click'), 0);
+            fixture.detectChanges();
+            await fixture.whenStable();
+            fixture.detectChanges();
+
+            // With a MouseEvent, the fix re-focuses the search input so _renderAllTokens stays true.
+            expect(focusSpy).toHaveBeenCalled();
+            expect(component['_renderAllTokens']()).toBe(true);
+        });
     });
 });
