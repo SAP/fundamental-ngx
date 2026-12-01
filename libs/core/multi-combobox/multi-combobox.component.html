@@ -29,11 +29,12 @@
             [state]="_cva.state"
             [buttonFocusable]="buttonFocusable()"
             [button]="!_cva.readonly"
-            [glyph]="!_cva.readonly ? 'navigation-down-arrow' : ' '"
+            [glyph]="!_cva.readonly ? 'navigation-down-arrow' : ''"
             [isControl]="true"
-            [disabled]="_cva.disabled || _cva.readonly"
+            [disabled]="_cva.disabled"
+            [readonly]="_cva.readonly"
             [isExpanded]="!mobile() && isOpen && _suggestions().length > 0"
-            [attr.aria-disabled]="_cva.disabled || _cva.readonly"
+            [attr.aria-disabled]="_cva.disabled"
             [attr.aria-readonly]="_cva.readonly"
             [glyphAriaLabel]="_cva.ariaLabel || ('platformMultiCombobox.inputGlyphAriaLabel' | fdTranslate)()"
             [iconTitle]="addonIconTitle() || ('platformMultiCombobox.inputGlyphAriaLabel' | fdTranslate)()"
@@ -44,7 +45,9 @@
             <fd-tokenizer
                 [tokenizerFocusable]="false"
                 [compactCollapse]="true"
-                [showOverflowPopover]="false"
+                [showOverflowPopover]="_cva.readonly"
+                [disableKeyboardDeletion]="_cva.readonly"
+                [class.fd-tokenizer--readonly]="_cva.readonly"
                 #tokenizer
                 class="fd-multi-combobox-tokenizer-custom"
                 (moreClickedEvent)="_moreClicked()"
@@ -52,7 +55,11 @@
                 [multiAnnouncerOptions]="_suggestions()"
             >
                 @for (token of _selectedSuggestions(); track token.id) {
-                    <fd-token [readOnly]="_cva.disabled" (onCloseClick)="_removeToken(token, $event)">
+                    <fd-token
+                        [readOnly]="_cva.readonly"
+                        [disabled]="_cva.disabled"
+                        (onCloseClick)="_removeToken(token, $event)"
+                    >
                         {{ token.label }}
                     </fd-token>
                 }
@@ -81,8 +88,8 @@
                     [ngModel]="_inputText()"
                     (ngModelChange)="_setInputText($event); _searchTermChanged()"
                     [attr.placeholder]="_selectedSuggestions().length ? null : _cva.placeholder"
-                    (focus)="tokenizer._showAllTokens()"
-                    (blur)="!mobile() && _onBlur($event); tokenizer._hideTokens()"
+                    (focus)="!_cva.readonly && tokenizer._showAllTokens()"
+                    (blur)="!mobile() && _onBlur($event); !_cva.readonly && tokenizer._hideTokens()"
                     [attr.aria-expanded]="isOpen"
                     [readonly]="_cva.readonly"
                     [attr.aria-readonly]="_cva.readonly"
@@ -104,9 +111,10 @@
         [state]="_cva.state"
         [buttonFocusable]="false"
         [isControl]="true"
-        [disabled]="_cva.disabled || _cva.readonly"
+        [disabled]="_cva.disabled"
+        [readonly]="_cva.readonly"
         [isExpanded]="!mobile() && isOpen && _suggestions().length > 0"
-        [attr.aria-disabled]="_cva.disabled || _cva.readonly"
+        [attr.aria-disabled]="_cva.disabled"
         [attr.aria-readonly]="_cva.readonly"
         [glyphAriaLabel]="_cva.ariaLabel"
     >
