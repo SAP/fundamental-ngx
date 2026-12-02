@@ -498,4 +498,47 @@ describe('TokenizerComponent', () => {
             expect(fixture.nativeElement.querySelector('.fd-tokenizer-more')).toBeNull();
         });
     });
+
+    describe('_showAllTokens / _hideTokens guards', () => {
+        it('_showAllTokens called multiple times does not create duplicate embedded views per token', async () => {
+            component._showAllTokens();
+            fixture.detectChanges();
+            await whenStable(fixture);
+
+            const countAfterFirst = fixture.nativeElement.querySelectorAll('fd-token').length;
+
+            component._showAllTokens();
+            fixture.detectChanges();
+            await whenStable(fixture);
+
+            expect(fixture.nativeElement.querySelectorAll('fd-token').length).toBe(countAfterFirst);
+        });
+
+        it('_showAllTokens cancels an in-flight _hideTokens: tokens remain visible after the timeout fires', async () => {
+            jest.useFakeTimers();
+            try {
+                component._showAllTokens();
+                fixture.detectChanges();
+
+                // Start a hide — sets _hideTokensPending = true and schedules a 0ms timeout.
+                component._hideTokens();
+                expect(component['_hideTokensPending']).toBe(true);
+
+                // Cancel the hide before the timeout fires.
+                component._showAllTokens();
+                expect(component['_hideTokensPending']).toBe(false);
+
+                // Advance time to fire the previously scheduled timeout.
+                jest.runAllTimers();
+                fixture.detectChanges();
+                await Promise.resolve();
+                fixture.detectChanges();
+
+                // _forceAllTokensToDisplay must remain true — the hide was cancelled.
+                expect(component['_forceAllTokensToDisplay']).toBe(true);
+            } finally {
+                jest.useRealTimers();
+            }
+        });
+    });
 });
