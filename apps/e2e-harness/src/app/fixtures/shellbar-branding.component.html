@@ -1,0 +1,205 @@
+<main data-testid="shellbar-branding-fixture">
+    <h1>Shellbar branding regression fixture</h1>
+    <p>Callback branding, RouterLink branding, Noninteractive branding and Logo-only controls</p>
+    <button data-testid="wide" (click)="setWide()">Wide</button>
+    <button data-testid="narrow" (click)="setNarrow()">Narrow</button>
+    <button data-testid="narrow-router" (click)="setRouterNarrow()">Narrow RouterLink branding</button>
+    <button data-testid="remove-router-branding" (click)="routerPresent.set(false)">Remove RouterLink branding</button>
+    <button data-testid="replace-router-branding" (click)="routerReplacement.set(true)">
+        Replace RouterLink branding
+    </button>
+    <button data-testid="router-mode-success" (click)="setRouterMode('success')">Use successful destination</button>
+    <button data-testid="router-mode-cancel" (click)="setRouterMode('cancel')">Use cancelled destination</button>
+    <button data-testid="router-mode-error" (click)="setRouterMode('error')">Use error destination</button>
+    <button data-testid="router-mode-timeout" (click)="setRouterMode('timeout')">Use same-page destination</button>
+    <div hidden data-testid="f5-observer-controls">
+        <button data-testid="f5-arm-callback-pointer" (click)="armF5Observer('callback', 'pointer')"></button>
+        <button data-testid="f5-arm-callback-enter" (click)="armF5Observer('callback', 'Enter')"></button>
+        <button data-testid="f5-arm-callback-space" (click)="armF5Observer('callback', 'Space')"></button>
+        <button data-testid="f5-arm-router-pointer" (click)="armF5Observer('router', 'pointer')"></button>
+        <button data-testid="f5-arm-router-enter" (click)="armF5Observer('router', 'Enter')"></button>
+        <button data-testid="f5-arm-router-space" (click)="armF5Observer('router', 'Space')"></button>
+        <button data-testid="f5-arm-teardown" (click)="armF5Observer('teardown', 'none')"></button>
+        <button
+            data-testid="f5-browser-back-away"
+            (f5-observation)="markF5BrowserBackAway()"
+            (f5-before-history-back)="recordF5BeforeHistoryBack()"
+        ></button>
+        <button data-testid="f5-finish" (click)="finishF5Observer()"></button>
+    </div>
+
+    <section [style.width.px]="width()" data-testid="callback-shellbar">
+        <h2>Callback branding</h2>
+        <button data-testid="callback-before">Before callback Shellbar</button>
+        <fd-shellbar>
+            <fd-shellbar-branding
+                id="callback-branding-origin"
+                data-branding-origin="callback"
+                [interactiveBranding]="true"
+                ariaLabel="Callback Product Home"
+                (fdkClicked)="callbackActivated($event)"
+            >
+                <fd-shellbar-logo id="callback-logo-root">
+                    <span
+                        id="callback-logo-descendant"
+                        class="fd-shellbar__logo fd-shellbar__logo--image-replaced"
+                        aria-hidden="true"
+                    ></span>
+                </fd-shellbar-logo>
+                <fd-shellbar-title>Callback Product</fd-shellbar-title>
+            </fd-shellbar-branding>
+            <fd-shellbar-context-area
+                ><button fdShellbarNeverHide>Required callback context</button></fd-shellbar-context-area
+            >
+            <fd-shellbar-actions>
+                <fd-shellbar-action
+                    id="callback-action-one-original"
+                    glyph="bell"
+                    label="Callback action one"
+                    ariaLabel="Callback action one"
+                ></fd-shellbar-action>
+                <fd-shellbar-action
+                    id="callback-action-two-original"
+                    glyph="pool"
+                    label="Callback action two"
+                    ariaLabel="Callback action two"
+                ></fd-shellbar-action>
+            </fd-shellbar-actions>
+        </fd-shellbar>
+        <output data-testid="callback-operations">{{ callbackOperations() }}</output>
+        <output data-testid="callback-events">{{ callbackEvents().join(',') }}</output>
+        <button data-testid="callback-after">After callback Shellbar</button>
+    </section>
+
+    <section [style.width.px]="routerWidth()" data-testid="router-shellbar">
+        <h2>RouterLink branding</h2>
+        <fd-shellbar>
+            @if (routerPresent()) {
+                <fd-shellbar-branding ariaLabel="Router Product Home">
+                    @if (routerReplacement()) {
+                        <fd-shellbar-logo id="router-logo-root-replacement" data-logo-root="replacement">
+                            <a
+                                aria-label="Router Product Home"
+                                [routerLink]="routerDestination()"
+                                class="fd-shellbar__branding-link"
+                                data-branding-origin="router-replacement"
+                                data-listener-name="routerActivated:replacement"
+                                id="router-branding-replacement"
+                                (click)="routerActivated('replacement')"
+                            >
+                                <img
+                                    id="router-logo-image-replacement"
+                                    class="fd-shellbar__logo"
+                                    alt="Router Product logo"
+                                    data-logo-control="image-replacement"
+                                    src="assets/images/logo.png"
+                                />
+                            </a>
+                        </fd-shellbar-logo>
+                    } @else {
+                        <fd-shellbar-logo id="router-logo-root" data-logo-root="original">
+                            <a
+                                aria-label="Router Product Home"
+                                [routerLink]="routerDestination()"
+                                class="fd-shellbar__branding-link"
+                                data-branding-origin="router"
+                                data-listener-name="routerActivated:original"
+                                id="router-branding-origin"
+                                (click)="routerActivated('original')"
+                            >
+                                <img
+                                    id="router-logo-image"
+                                    class="fd-shellbar__logo"
+                                    alt="Router Product logo"
+                                    data-logo-control="image"
+                                    src="assets/images/logo.png"
+                                />
+                            </a>
+                        </fd-shellbar-logo>
+                    }
+                    <fd-shellbar-title>Router Product</fd-shellbar-title>
+                </fd-shellbar-branding>
+            }
+            <fd-shellbar-context-area
+                ><button fdShellbarNeverHide>Required router context</button></fd-shellbar-context-area
+            >
+            <fd-shellbar-actions>
+                <fd-shellbar-action
+                    id="router-action-one-original"
+                    glyph="bell"
+                    label="Router action one"
+                    ariaLabel="Router action one"
+                ></fd-shellbar-action>
+                <fd-shellbar-action
+                    id="router-action-two-original"
+                    glyph="pool"
+                    label="Router action two"
+                    ariaLabel="Router action two"
+                ></fd-shellbar-action>
+            </fd-shellbar-actions>
+        </fd-shellbar>
+        <output data-testid="router-source-operations">{{ routerSourceOperations() }}</output>
+    </section>
+
+    <section [style.width.px]="width()" data-testid="noninteractive-shellbar">
+        <h2>Noninteractive branding</h2>
+        <button data-testid="noninteractive-before">Before informative Shellbar</button>
+        <fd-shellbar>
+            <fd-shellbar-branding ariaLabel="Informative Product Home">
+                <fd-shellbar-logo>
+                    <span class="fd-shellbar__logo fd-shellbar__logo--image-replaced" aria-hidden="true"></span>
+                </fd-shellbar-logo>
+                <fd-shellbar-title>Informative Product</fd-shellbar-title>
+            </fd-shellbar-branding>
+            <fd-shellbar-context-area
+                ><button fdShellbarNeverHide>Required informative context</button></fd-shellbar-context-area
+            >
+            <fd-shellbar-actions>
+                <fd-shellbar-action
+                    glyph="bell"
+                    label="Informative action one"
+                    ariaLabel="Informative action one"
+                ></fd-shellbar-action>
+                <fd-shellbar-action
+                    glyph="pool"
+                    label="Informative action two"
+                    ariaLabel="Informative action two"
+                ></fd-shellbar-action>
+            </fd-shellbar-actions>
+        </fd-shellbar>
+        <button data-testid="noninteractive-after">After informative Shellbar</button>
+    </section>
+
+    <section [style.width.px]="width()" data-testid="isolated-shellbar">
+        <h2>Independent callback branding</h2>
+        <fd-shellbar>
+            <fd-shellbar-branding
+                [interactiveBranding]="true"
+                ariaLabel="Independent Product Home"
+                (fdkClicked)="isolatedActivated($event)"
+            >
+                <fd-shellbar-logo>
+                    <span class="fd-shellbar__logo fd-shellbar__logo--image-replaced" aria-hidden="true"></span>
+                </fd-shellbar-logo>
+                <fd-shellbar-title>Independent Product</fd-shellbar-title>
+            </fd-shellbar-branding>
+            <fd-shellbar-context-area
+                ><button fdShellbarNeverHide>Required independent context</button></fd-shellbar-context-area
+            >
+            <fd-shellbar-actions>
+                <fd-shellbar-action
+                    glyph="bell"
+                    label="Independent action one"
+                    ariaLabel="Independent action one"
+                ></fd-shellbar-action>
+                <fd-shellbar-action
+                    glyph="pool"
+                    label="Independent action two"
+                    ariaLabel="Independent action two"
+                ></fd-shellbar-action>
+            </fd-shellbar-actions>
+        </fd-shellbar>
+        <output data-testid="isolated-operations">{{ isolatedOperations() }}</output>
+        <output data-testid="isolated-events">{{ isolatedEvents().join(',') }}</output>
+    </section>
+</main>

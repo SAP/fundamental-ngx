@@ -4,6 +4,7 @@ import {
     computed,
     effect,
     ElementRef,
+    inject,
     input,
     output,
     QueryList,
@@ -25,6 +26,7 @@ import {
 import { TextComponent } from '@fundamental-ngx/core/text';
 import { FdTranslatePipe } from '@fundamental-ngx/i18n';
 import { ShellbarActionComponent } from '../shellbar-action/shellbar-action.component';
+import { FD_SHELLBAR_BRANDING_ACTIVATION, ShellbarBrandingActivationContext } from '../shellbar-branding-activation';
 
 @Component({
     selector: 'fd-shellbar-actions-mobile',
@@ -96,9 +98,21 @@ export class ShellbarActionsMobileComponent {
     });
 
     /** @hidden */
+    protected readonly brandingActivationTarget = computed(() => this._brandingActivation?.target() ?? null);
+
+    /** @hidden */
     private readonly _actions = signal<readonly ShellbarActionComponent[]>([]);
 
+    private readonly _brandingActivation = inject<ShellbarBrandingActivationContext | null>(
+        FD_SHELLBAR_BRANDING_ACTIVATION,
+        { optional: true }
+    );
+
     private readonly _menu = viewChild<MenuComponent>('menu');
+
+    private _brandingRowKey: 'Enter' | ' ' | null = null;
+
+    private _suppressBrandingActivation = false;
 
     /** @hidden */
     constructor() {
@@ -123,6 +137,10 @@ export class ShellbarActionsMobileComponent {
                 if (logo) {
                     // Clone and append the logo
                     const logoClone = logo.cloneNode(true) as HTMLElement;
+                    logoClone.setAttribute('aria-hidden', 'true');
+                    logoClone.inert = true;
+                    logoClone.querySelectorAll('[id]').forEach((element) => element.removeAttribute('id'));
+                    logoClone.removeAttribute('id');
                     // Remove display: none so the logo is visible in the overflow menu
                     logoClone.style.display = '';
                     containerEl.appendChild(logoClone);
@@ -145,6 +163,47 @@ export class ShellbarActionsMobileComponent {
     }
 
     /** @hidden */
+    brandingClicked(event: MouseEvent | KeyboardEvent): void {
+        // Menu keyup generates the click; keydown must not invoke or close the row.
+        if (!(event instanceof MouseEvent)) {
+            return;
+        }
+        if (this._suppressBrandingActivation) {
+            this._suppressBrandingActivation = false;
+            return;
+        }
+        const target = this._brandingActivation?.resolveTarget();
+        if (!target) {
+            return;
+        }
+        target.click();
+        this._menu()?.close();
+    }
+
+    /** @hidden */
+    brandingKeydown(event: KeyboardEvent): void {
+        if (this._isBrandingActivationKey(event)) {
+            this._brandingRowKey = event.key;
+        }
+    }
+
+    /** @hidden */
+    brandingKeyup(event: KeyboardEvent): void {
+        if (!this._isBrandingActivationKey(event)) {
+            return;
+        }
+
+        if (this._brandingRowKey === event.key) {
+            this._brandingRowKey = null;
+            return;
+        }
+
+        // The menu trigger may move focus to this row while its Enter/Space press is
+        // still active. Its release must not be interpreted as a row activation.
+        this._suppressBrandingActivation = true;
+    }
+
+    /** @hidden */
     assistiveToolsClickedHandler(event: MouseEvent | KeyboardEvent): void {
         if (!(event instanceof MouseEvent)) {
             return;
@@ -154,5 +213,10 @@ export class ShellbarActionsMobileComponent {
             callback(event);
         }
         this._menu()?.close();
+    }
+
+    /** @hidden */
+    private _isBrandingActivationKey(event: KeyboardEvent): event is KeyboardEvent & { key: 'Enter' | ' ' } {
+        return event.key === 'Enter' || event.key === ' ';
     }
 }
