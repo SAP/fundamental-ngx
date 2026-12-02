@@ -1,176 +1,239 @@
 <main data-testid="shellbar-functional-fixture">
     <h1>Shellbar functional regression fixture</h1>
-    <section data-testid="navigation-region" style="width: 1200px" [attr.dir]="_rtl.rtl() ? 'rtl' : 'ltr'">
-        <h2>Native key ownership and ordinary navigation</h2>
-        <fd-shellbar>
-            <fd-shellbar-context-area>
-                <button id="nav-first" fdShellbarNeverHide>First</button>
-                <select id="inside-select" fdShellbarNeverHide>
-                    <option>First</option>
-                    <option selected>Middle</option>
-                    <option>Last</option>
-                </select>
-                <input id="inside-input" fdShellbarNeverHide />
-                <textarea id="inside-textarea" fdShellbarNeverHide></textarea>
-                <div id="inside-editor" contenteditable="true" tabindex="0" fdShellbarNeverHide>Editable</div>
-                <button id="nav-middle" fdShellbarNeverHide>Middle button</button>
-                <button id="nav-last" fdShellbarPosition="right" fdShellbarNeverHide>Last</button>
-            </fd-shellbar-context-area>
-        </fd-shellbar>
-        <label for="outside-select">Outside select</label>
-        <select id="outside-select">
-            <option>First</option>
-            <option selected>Middle</option>
-            <option>Last</option>
-        </select>
-        <button data-testid="toggle-rtl" (click)="_rtl.rtl.set(!_rtl.rtl())">Toggle RTL</button>
-    </section>
-    <section data-testid="geometry-region">
-        <h2>Mandatory item and separator</h2>
-        <div [style.width.px]="geometryWidth()" data-testid="geometry-container">
-            <fd-shellbar #geometryBar size="xl">
-                <fd-shellbar-context-area
-                    #geometryArea
-                    (elementHidden)="noteHidden($event)"
-                    (elementShown)="noteShown($event)"
-                    (contentItemVisibilityChange)="noteAggregate($event)"
-                >
-                    <button
-                        id="geometry-mandatory"
-                        data-geometry
-                        fdShellbarNeverHide
-                        style="width: 80px; min-width: 80px; flex-shrink: 0; padding: 0"
-                    >
-                        Mandatory
-                    </button>
-                    <fd-shellbar-separator
-                        id="geometry-separator"
-                        data-geometry
-                        style="width: 16px; min-width: 16px; flex-shrink: 0; margin: 0"
-                    ></fd-shellbar-separator>
-                </fd-shellbar-context-area>
-                <fd-shellbar-actions
-                    ><button style="width: 32px; min-width: 32px; padding: 0">End</button></fd-shellbar-actions
-                >
-            </fd-shellbar>
-        </div>
-        <button data-testid="residual-narrow" (click)="setResidual(90)">90px residual</button>
-        <button data-testid="residual-wide" (click)="setResidual(120)">120px residual</button>
-        <pre data-testid="geometry-hidden">{{ hidden() }}</pre>
-        <pre data-testid="geometry-shown">{{ shown() }}</pre>
-        <pre data-testid="geometry-aggregate">{{ aggregate() }}</pre>
-    </section>
-    <section data-testid="projection-controls">
-        <h2>Default and literal position controls</h2>
-        <fd-shellbar>
-            <fd-shellbar-context-area>
-                <button id="default-position">Default</button>
-                <button id="literal-left" fdShellbarPosition="left">Left</button>
-                <button id="literal-right" fdShellbarPosition="right">Right</button>
-            </fd-shellbar-context-area>
-        </fd-shellbar>
-    </section>
-    <section data-testid="shellbar-semantics">
-        <h2>Shellbar landmark and logical action semantics</h2>
-        <div data-testid="default-banner-shellbar">
-            <fd-shellbar><fd-shellbar-context-area>Default banner</fd-shellbar-context-area></fd-shellbar>
-        </div>
-        <header role="banner" data-testid="group-banner-wrapper">
-            <fd-shellbar role="group"
-                ><fd-shellbar-context-area>Grouped shellbar</fd-shellbar-context-area></fd-shellbar
-            >
-        </header>
-        <div data-testid="logical-actions-shellbar">
+    @if (!strictOverflowOnly) {
+        <section data-testid="navigation-region" style="width: 1200px" [attr.dir]="_rtl.rtl() ? 'rtl' : 'ltr'">
+            <h2>Native key ownership and ordinary navigation</h2>
             <fd-shellbar>
-                <fd-shellbar-actions [assistiveTools]="semanticAssistiveTools()">
-                    @for (item of semanticActionItems(); track $index) {
-                        <fd-shellbar-action [label]="'Action ' + ($index + 1)" glyph="bell"></fd-shellbar-action>
-                    }
-                    @for (item of semanticButtonItems(); track $index) {
-                        <button fd-button [attr.data-semantic-button]="$index">Plain {{ $index + 1 }}</button>
-                    }
-                </fd-shellbar-actions>
+                <fd-shellbar-context-area>
+                    <button id="nav-first" fdShellbarNeverHide>First</button>
+                    <select id="inside-select" fdShellbarNeverHide>
+                        <option>First</option>
+                        <option selected>Middle</option>
+                        <option>Last</option>
+                    </select>
+                    <input id="inside-input" fdShellbarNeverHide />
+                    <textarea id="inside-textarea" fdShellbarNeverHide></textarea>
+                    <div id="inside-editor" contenteditable="true" tabindex="0" fdShellbarNeverHide>Editable</div>
+                    <button id="nav-middle" fdShellbarNeverHide>Middle button</button>
+                    <button id="nav-last" fdShellbarPosition="right" fdShellbarNeverHide>Last</button>
+                </fd-shellbar-context-area>
             </fd-shellbar>
-        </div>
-        <button data-testid="semantic-actions-0" (click)="setSemanticActions(0)">Actions 0</button>
-        <button data-testid="semantic-actions-1" (click)="setSemanticActions(1)">Actions 1</button>
-        <button data-testid="semantic-actions-2" (click)="setSemanticActions(2)">Actions 2</button>
-        <button data-testid="semantic-buttons-0" (click)="setSemanticButtons(0)">Buttons 0</button>
-        <button data-testid="semantic-buttons-1" (click)="setSemanticButtons(1)">Buttons 1</button>
-        <button data-testid="semantic-buttons-2" (click)="setSemanticButtons(2)">Buttons 2</button>
-        <button data-testid="semantic-assistive-toggle" (click)="semanticAssistiveTools.set(!semanticAssistiveTools())">
-            Toggle assistive tools
-        </button>
-        <button
-            data-testid="semantic-composite-stable-toggle"
-            (click)="semanticCompositeStable.set(!semanticCompositeStable())"
-        >
-            Toggle composite stable action
-        </button>
-        <button data-testid="semantic-search-toggle" (click)="semanticSearch.set(!semanticSearch())">
-            Toggle search
-        </button>
-        <button data-testid="real-overflow-narrow" (click)="setRealOverflowWidth(80)">Real overflow narrow</button>
-        <button data-testid="real-overflow-wide" (click)="setRealOverflowWidth(500)">Real overflow wide</button>
-    </section>
-    <h2>Stable mounted 314px overflow with projected actions</h2>
-    <e2e-shellbar-mobile-projection></e2e-shellbar-mobile-projection>
+            <label for="outside-select">Outside select</label>
+            <select id="outside-select">
+                <option>First</option>
+                <option selected>Middle</option>
+                <option>Last</option>
+            </select>
+            <button data-testid="toggle-rtl" (click)="_rtl.rtl.set(!_rtl.rtl())">Toggle RTL</button>
+        </section>
+        <section data-testid="geometry-region">
+            <h2>Mandatory item and separator</h2>
+            <div [style.width.px]="geometryWidth()" data-testid="geometry-container">
+                <fd-shellbar #geometryBar size="xl">
+                    <fd-shellbar-context-area
+                        #geometryArea
+                        (elementHidden)="noteHidden($event)"
+                        (elementShown)="noteShown($event)"
+                        (contentItemVisibilityChange)="noteAggregate($event)"
+                    >
+                        <button
+                            id="geometry-mandatory"
+                            data-geometry
+                            fdShellbarNeverHide
+                            style="width: 80px; min-width: 80px; flex-shrink: 0; padding: 0"
+                        >
+                            Mandatory
+                        </button>
+                        <fd-shellbar-separator
+                            id="geometry-separator"
+                            data-geometry
+                            style="width: 16px; min-width: 16px; flex-shrink: 0; margin: 0"
+                        ></fd-shellbar-separator>
+                    </fd-shellbar-context-area>
+                    <fd-shellbar-actions
+                        ><button style="width: 32px; min-width: 32px; padding: 0">End</button></fd-shellbar-actions
+                    >
+                </fd-shellbar>
+            </div>
+            <button data-testid="residual-narrow" (click)="setResidual(90)">90px residual</button>
+            <button data-testid="residual-wide" (click)="setResidual(120)">120px residual</button>
+            <pre data-testid="geometry-hidden">{{ hidden() }}</pre>
+            <pre data-testid="geometry-shown">{{ shown() }}</pre>
+            <pre data-testid="geometry-aggregate">{{ aggregate() }}</pre>
+        </section>
+        <section data-testid="projection-controls">
+            <h2>Default and literal position controls</h2>
+            <fd-shellbar>
+                <fd-shellbar-context-area>
+                    <button id="default-position">Default</button>
+                    <button id="literal-left" fdShellbarPosition="left">Left</button>
+                    <button id="literal-right" fdShellbarPosition="right">Right</button>
+                </fd-shellbar-context-area>
+            </fd-shellbar>
+        </section>
+        <section data-testid="shellbar-semantics">
+            <h2>Shellbar landmark and logical action semantics</h2>
+            <div data-testid="roleless-shellbar">
+                <fd-shellbar><fd-shellbar-context-area>Default shellbar</fd-shellbar-context-area></fd-shellbar>
+            </div>
+            <header role="banner" data-testid="group-banner-wrapper">
+                <fd-shellbar role="group"
+                    ><fd-shellbar-context-area>Grouped shellbar</fd-shellbar-context-area></fd-shellbar
+                >
+            </header>
+            <div data-testid="logical-actions-shellbar">
+                <fd-shellbar>
+                    <fd-shellbar-actions [assistiveTools]="semanticAssistiveTools()">
+                        @for (item of semanticActionItems(); track $index) {
+                            <fd-shellbar-action [label]="'Action ' + ($index + 1)" glyph="bell"></fd-shellbar-action>
+                        }
+                        @for (item of semanticButtonItems(); track $index) {
+                            <button fd-button [attr.data-semantic-button]="$index">Plain {{ $index + 1 }}</button>
+                        }
+                    </fd-shellbar-actions>
+                </fd-shellbar>
+            </div>
+            <button data-testid="semantic-actions-0" (click)="setSemanticActions(0)">Actions 0</button>
+            <button data-testid="semantic-actions-1" (click)="setSemanticActions(1)">Actions 1</button>
+            <button data-testid="semantic-actions-2" (click)="setSemanticActions(2)">Actions 2</button>
+            <button data-testid="semantic-buttons-0" (click)="setSemanticButtons(0)">Buttons 0</button>
+            <button data-testid="semantic-buttons-1" (click)="setSemanticButtons(1)">Buttons 1</button>
+            <button data-testid="semantic-buttons-2" (click)="setSemanticButtons(2)">Buttons 2</button>
+            <button
+                data-testid="semantic-assistive-toggle"
+                (click)="semanticAssistiveTools.set(!semanticAssistiveTools())"
+            >
+                Toggle assistive tools
+            </button>
+            <button
+                data-testid="semantic-composite-stable-toggle"
+                (click)="semanticCompositeStable.set(!semanticCompositeStable())"
+            >
+                Toggle composite stable action
+            </button>
+            <button data-testid="semantic-search-toggle" (click)="semanticSearch.set(!semanticSearch())">
+                Toggle search
+            </button>
+            <button
+                data-testid="semantic-wrapped-toggle"
+                (click)="semanticWrappedEntries.set(!semanticWrappedEntries())"
+            >
+                Toggle wrapped entries
+            </button>
+            <button
+                data-testid="semantic-legacy-toggle"
+                (click)="semanticLegacyCompanion.set(!semanticLegacyCompanion())"
+            >
+                Toggle legacy companion
+            </button>
+            <button
+                data-testid="semantic-empty-menu-toggle"
+                (click)="semanticEmptyMenuCompanion.set(!semanticEmptyMenuCompanion())"
+            >
+                Toggle empty menu companion
+            </button>
+            <button data-testid="real-overflow-narrow" (click)="setRealOverflowWidth(80)">Real overflow narrow</button>
+            <button data-testid="real-overflow-wide" (click)="setRealOverflowWidth(500)">Real overflow wide</button>
+        </section>
+        <h2>Stable mounted 314px overflow with projected actions</h2>
+        <e2e-shellbar-mobile-projection></e2e-shellbar-mobile-projection>
+    }
     <section data-testid="recovery-semantic-rigs">
-        <div data-testid="composite-shellbars">
-            <fd-shellbar data-testid="combobox-shellbar">
-                <fd-shellbar-actions data-testid="combobox-actions">
-                    @if (semanticCompositeStable()) {
-                        <fd-shellbar-action ariaLabel="Stable combobox action" glyph="bell"></fd-shellbar-action>
-                    }
-                    <fd-combobox data-testid="semantic-combobox"></fd-combobox>
-                </fd-shellbar-actions>
-            </fd-shellbar>
-            <fd-shellbar data-testid="legacy-user-shellbar">
-                <fd-shellbar-actions [user]="semanticUser" data-testid="legacy-user-actions">
-                    @if (semanticCompositeStable()) {
-                        <fd-shellbar-action ariaLabel="Stable legacy user action" glyph="bell"></fd-shellbar-action>
-                    }
-                    <fd-shellbar-user-menu
-                        [user]="semanticUser"
-                        data-testid="semantic-legacy-user"
-                    ></fd-shellbar-user-menu>
-                </fd-shellbar-actions>
-            </fd-shellbar>
-            <fd-shellbar data-testid="user-menu-shellbar">
-                <fd-shellbar-actions data-testid="user-menu-actions">
-                    @if (semanticCompositeStable()) {
-                        <fd-shellbar-action ariaLabel="Stable user menu action" glyph="bell"></fd-shellbar-action>
-                    }
-                    <fd-user-menu data-testid="semantic-user-menu">
-                        <fd-user-menu-control>
-                            <button fd-button fd-user-menu-control-element aria-label="Recovery user menu">
-                                Recovery user menu
+        @if (!strictOverflowOnly) {
+            <div data-testid="composite-shellbars">
+                <fd-shellbar data-testid="wrapped-shellbar">
+                    <fd-shellbar-actions data-testid="wrapped-actions">
+                        @if (semanticWrappedEntries()) {
+                            <div><fd-shellbar-action ariaLabel="Wrapped action" glyph="bell"></fd-shellbar-action></div>
+                            <div><button fd-button data-testid="wrapped-button">Wrapped button</button></div>
+                        }
+                    </fd-shellbar-actions>
+                </fd-shellbar>
+                <fd-shellbar data-testid="legacy-custom-shellbar">
+                    <fd-shellbar-actions data-testid="legacy-custom-actions">
+                        @if (semanticLegacyCompanion()) {
+                            <fd-shellbar-action ariaLabel="Legacy companion" glyph="bell"></fd-shellbar-action>
+                        }
+                        <fd-shellbar-user-menu data-testid="legacy-custom-menu">
+                            <button fd-button fdShellbarUserMenuButton data-testid="legacy-custom-trigger">
+                                Legacy trigger
                             </button>
-                        </fd-user-menu-control>
-                    </fd-user-menu>
-                </fd-shellbar-actions>
-            </fd-shellbar>
-            <fd-shellbar data-testid="product-switch-shellbar">
-                <fd-shellbar-actions data-testid="product-switch-actions">
-                    @if (semanticCompositeStable()) {
-                        <fd-shellbar-action ariaLabel="Stable product switch action" glyph="bell"></fd-shellbar-action>
+                        </fd-shellbar-user-menu>
+                    </fd-shellbar-actions>
+                </fd-shellbar>
+                <fd-shellbar data-testid="empty-menu-shellbar">
+                    <fd-shellbar-actions data-testid="empty-menu-actions">
+                        @if (semanticEmptyMenuCompanion()) {
+                            <fd-shellbar-action ariaLabel="Empty menu companion" glyph="bell"></fd-shellbar-action>
+                        }
+                        <fd-shellbar-user-menu data-testid="empty-menu"></fd-shellbar-user-menu>
+                    </fd-shellbar-actions>
+                </fd-shellbar>
+                <fd-shellbar data-testid="combobox-shellbar">
+                    <fd-shellbar-actions data-testid="combobox-actions">
+                        @if (semanticCompositeStable()) {
+                            <fd-shellbar-action ariaLabel="Stable combobox action" glyph="bell"></fd-shellbar-action>
+                        }
+                        <fd-combobox data-testid="semantic-combobox"></fd-combobox>
+                    </fd-shellbar-actions>
+                </fd-shellbar>
+                <fd-shellbar data-testid="legacy-user-shellbar">
+                    <fd-shellbar-actions [user]="semanticUser" data-testid="legacy-user-actions">
+                        @if (semanticCompositeStable()) {
+                            <fd-shellbar-action ariaLabel="Stable legacy user action" glyph="bell"></fd-shellbar-action>
+                        }
+                        <fd-shellbar-user-menu
+                            [user]="semanticUser"
+                            data-testid="semantic-legacy-user"
+                        ></fd-shellbar-user-menu>
+                    </fd-shellbar-actions>
+                </fd-shellbar>
+                <fd-shellbar data-testid="user-menu-shellbar">
+                    <fd-shellbar-actions data-testid="user-menu-actions">
+                        @if (semanticCompositeStable()) {
+                            <fd-shellbar-action ariaLabel="Stable user menu action" glyph="bell"></fd-shellbar-action>
+                        }
+                        <fd-user-menu data-testid="semantic-user-menu">
+                            <fd-user-menu-control>
+                                <button fd-button fd-user-menu-control-element aria-label="Recovery user menu">
+                                    Recovery user menu
+                                </button>
+                            </fd-user-menu-control>
+                        </fd-user-menu>
+                    </fd-shellbar-actions>
+                </fd-shellbar>
+                <fd-shellbar data-testid="product-switch-shellbar">
+                    <fd-shellbar-actions data-testid="product-switch-actions">
+                        @if (semanticCompositeStable()) {
+                            <fd-shellbar-action
+                                ariaLabel="Stable product switch action"
+                                glyph="bell"
+                            ></fd-shellbar-action>
+                        }
+                        <fd-product-switch data-testid="semantic-product-switch"></fd-product-switch>
+                    </fd-shellbar-actions>
+                </fd-shellbar>
+            </div>
+            <fd-shellbar data-testid="search-shellbar">
+                <fd-shellbar-context-area>Search context</fd-shellbar-context-area>
+                <fd-shellbar-actions data-testid="search-actions">
+                    <fd-shellbar-action ariaLabel="Stable search action" glyph="bell"></fd-shellbar-action>
+                    @if (semanticSearch()) {
+                        <fdp-search-field data-testid="semantic-search"></fdp-search-field>
                     }
-                    <fd-product-switch data-testid="semantic-product-switch"></fd-product-switch>
                 </fd-shellbar-actions>
             </fd-shellbar>
-        </div>
-        <fd-shellbar data-testid="search-shellbar">
-            <fd-shellbar-context-area>Search context</fd-shellbar-context-area>
-            <fd-shellbar-actions data-testid="search-actions">
-                <fd-shellbar-action ariaLabel="Stable search action" glyph="bell"></fd-shellbar-action>
-                @if (semanticSearch()) {
-                    <fdp-search-field data-testid="semantic-search"></fdp-search-field>
-                }
-            </fd-shellbar-actions>
-        </fd-shellbar>
+        }
+        @if (strictOverflowOnly) {
+            <button data-testid="real-overflow-narrow" (click)="setRealOverflowWidth(80)">Real overflow narrow</button>
+            <button data-testid="real-overflow-wide" (click)="setRealOverflowWidth(500)">Real overflow wide</button>
+        }
         <div [style.width.px]="realOverflowWidth()" data-testid="real-overflow-container">
             <fd-shellbar data-testid="real-overflow-shellbar">
-                <fd-shellbar-actions data-testid="real-overflow-actions" style="min-width: 200px; flex-shrink: 0">
+                <fd-shellbar-actions
+                    data-testid="real-overflow-actions"
+                    class="fd-shellbar-functional__overflow-actions"
+                >
                     <fd-shellbar-action ariaLabel="Overflow one" label="Overflow one" glyph="bell"></fd-shellbar-action>
                     <fd-shellbar-action ariaLabel="Overflow two" label="Overflow two" glyph="bell"></fd-shellbar-action>
                 </fd-shellbar-actions>

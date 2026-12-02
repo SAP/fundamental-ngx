@@ -5,7 +5,7 @@ import { filter } from 'rxjs';
 
 @Component({
     selector: 'e2e-root',
-    template: `@if (_bareLayout()) {
+    template: `@if (bareLayout()) {
             <router-outlet></router-outlet>
         } @else {
             <main><router-outlet></router-outlet></main>
@@ -13,7 +13,7 @@ import { filter } from 'rxjs';
     imports: [RouterOutlet]
 })
 export class AppComponent {
-    protected readonly _bareLayout = signal(false);
+    protected readonly bareLayout = signal(false);
 
     private readonly _router = inject(Router);
     private readonly _destroyRef = inject(DestroyRef);
@@ -33,6 +33,6 @@ export class AppComponent {
         while (route.firstChild) {
             route = route.firstChild;
         }
-        this._bareLayout.set(route.data['bareLayout'] === true);
+        this.bareLayout.set(route.data['bareLayout'] === true);
     }
 }
