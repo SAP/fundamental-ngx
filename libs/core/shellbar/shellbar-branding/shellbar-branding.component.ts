@@ -9,7 +9,7 @@ import { FD_SHELLBAR_COMPONENT } from '../tokens';
     template: ` <div
         class="fd-shellbar__branding"
         [class.fd-shellbar__branding--non-interactive]="!interactiveBranding"
-        [attr.aria-label]="ariaLabel()"
+        [attr.aria-label]="interactiveBranding ? ariaLabel() : null"
         [attr.role]="interactiveBranding ? 'link' : null"
         [attr.tabindex]="interactiveBranding ? '0' : null"
     >
