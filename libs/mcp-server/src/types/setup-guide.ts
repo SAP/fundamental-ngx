@@ -72,6 +72,8 @@ export interface SetupGuide {
     angularJsonStylesSnippet: string;
     /** Ready-to-paste app.config.ts providers snippet (null for static setup) */
     appConfigSnippet: string | null;
+    /** Ready-to-paste main.ts snippet for asset/icon imports and UI5 theme initialization (null when not needed) */
+    mainTsSnippet: string | null;
     /** Install command covering all required packages */
     installCommand: string;
 }

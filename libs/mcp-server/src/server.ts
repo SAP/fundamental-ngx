@@ -145,6 +145,34 @@ Use this when you need to find a component by a partial name or feature keyword.
 );
 
 // ---------------------------------------------------------------------------
+// UI5 prerequisites — injected by get_component_api for ui5-* components
+// ---------------------------------------------------------------------------
+const UI5_LIBRARIES = new Set<string>([
+    '@fundamental-ngx/ui5-webcomponents',
+    '@fundamental-ngx/ui5-webcomponents-fiori',
+    '@fundamental-ngx/ui5-webcomponents-ai'
+]);
+
+const UI5_PREREQUISITES = {
+    theming:
+        "Call setTheme('<theme-id>') in main.ts BEFORE bootstrapApplication() to set the initial UI5 Web Component theme. " +
+        'Without this, the UI5 JS runtime fetches sap_horizon (light) from CDN on boot and injects it via ' +
+        'document.adoptedStyleSheets — a Constructable Stylesheet with HIGHER cascade precedence than <link> stylesheets, ' +
+        'so it overrides your angular.json CSS bundle even inside shadow DOM. ' +
+        "Example: import { setTheme } from '@ui5/webcomponents-base/dist/config/Theme.js'; " +
+        "then setTheme('sap_horizon').then(() => bootstrapApplication(AppComponent, appConfig)). " +
+        "Change 'sap_horizon' to match your provideTheming({ defaultTheme }) value. " +
+        'Also add provideRouter([]) to app.config.ts providers — ThemingService injects Router at init and throws without it. ' +
+        "Use get_usage_guide('ui5-theming') for the complete 3-step recipe.",
+    icons:
+        "Import '@ui5/webcomponents-icons/dist/AllIcons.js' in main.ts BEFORE bootstrapApplication(). " +
+        'Missing this import causes icons to render as empty squares.',
+    assets:
+        "Import '@ui5/webcomponents/dist/Assets.js' in main.ts BEFORE bootstrapApplication() for UI5 i18n texts and theme assets. " +
+        "If using AI components (@fundamental-ngx/ui5-webcomponents-ai), also import '@ui5/webcomponents-ai/dist/Assets.js'."
+} as const;
+
+// ---------------------------------------------------------------------------
 // Tool: get_component_api
 // ---------------------------------------------------------------------------
 server.tool(
@@ -178,6 +206,10 @@ Use this when you need to know how to use a specific component.`,
         result.selectorType = getSelectorType(component.selector);
         result.templateUsage = buildTemplate(component);
         result.importPath = deriveImportPath(component);
+
+        if (UI5_LIBRARIES.has(component.library)) {
+            result.prerequisites = UI5_PREREQUISITES;
+        }
 
         return {
             content: [
@@ -281,12 +313,15 @@ Use "i18n" or "FdTranslatePipe" to get the translation guide (FD_LANGUAGE_SIGNAL
 patchLanguage, runtime language switching).
 Use "migrate-from-ui5-webcomponents-ngx" to get the migration guide from the deprecated
 @ui5/webcomponents-ngx package (camelCase inputs, ValueState renames, ThemingService bridge,
-additionalText replacing status).`,
+additionalText replacing status).
+Use "ui5-theming" to get the complete 4-step recipe for making UI5 Web Components use the
+correct theme (setTheme() before bootstrapApplication, Assets.js, AllIcons.js, provideRouter([]),
+and the adoptedStyleSheets root cause explanation).`,
     {
         name: z
             .string()
             .describe(
-                'Component name or selector. Examples: "fd-button", "fdp-table", "ui5-input", "setup", "ui5", "i18n", "FdTranslatePipe", "migrate-from-ui5-webcomponents-ngx"'
+                'Component name or selector. Examples: "fd-button", "fdp-table", "ui5-input", "setup", "ui5", "i18n", "FdTranslatePipe", "migrate-from-ui5-webcomponents-ngx", "ui5-theming"'
             )
     },
     async ({ name }) => {

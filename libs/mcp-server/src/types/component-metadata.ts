@@ -42,6 +42,12 @@ export interface ComponentMetadata {
     keyboardHandling?: string;
     /** Deprecation message, if the component is deprecated */
     deprecated?: string;
+    /** Runtime setup prerequisites injected by the server for UI5 components. */
+    prerequisites?: {
+        theming: string;
+        icons: string;
+        assets: string;
+    };
 }
 
 /** A code example for a component from the docs app. */

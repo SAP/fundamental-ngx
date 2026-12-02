@@ -95,6 +95,7 @@ const CORE_SETUP_GUIDE: SetupGuide = {
   "src/styles.scss"
 ]`,
     appConfigSnippet: null,
+    mainTsSnippet: null,
     installCommand:
         'npm install @fundamental-ngx/core @fundamental-ngx/cdk @fundamental-ngx/i18n ' +
         'fundamental-styles @sap-theming/theming-base-content',
@@ -151,7 +152,12 @@ const CORE_UI5_SETUP_GUIDE: SetupGuide = {
                 'Layer 0 — UI5 component variables. Defines SAP semantic CSS custom properties consumed by UI5 Web Components ' +
                 '(--sapField_Background, --sapButton_Background, etc.). ' +
                 'fundamental-styles alone does NOT define these. ' +
-                'MUST be loaded before @sap-theming so that UI5 component styles resolve correctly.'
+                'MUST be loaded before @sap-theming so that UI5 component styles resolve correctly. ' +
+                'IMPORTANT: This path is hardcoded to sap_horizon (light). If you pass a different defaultTheme to provideTheming() ' +
+                '(e.g. sap_horizon_dark, sap_horizon_hcb), change this path to match — e.g. ' +
+                'node_modules/@ui5/webcomponents-theming/dist/css/themes/sap_horizon_dark/parameters-bundle.css. ' +
+                'ThemingService does NOT dynamically swap this file; a mismatch causes UI5 components to stay light-themed ' +
+                'even when fd-* components switch correctly.'
         },
         {
             path: 'node_modules/@sap-theming/theming-base-content/content/Base/baseLib/sap_horizon/css_variables.css',
@@ -181,8 +187,48 @@ const CORE_UI5_SETUP_GUIDE: SetupGuide = {
   "node_modules/fundamental-styles/dist/theming/sap_horizon.css",
   "node_modules/fundamental-styles/dist/fundamental-styles.css",
   "src/styles.scss"
-]`,
-    appConfigSnippet: null,
+]
+
+// IMPORTANT: For a non-default theme (e.g. sap_horizon_dark), TWO changes are needed:
+// 1. angular.json: change parameters-bundle.css path to the target theme variant, e.g.:
+//    "node_modules/@ui5/webcomponents-theming/dist/css/themes/sap_horizon_dark/parameters-bundle.css"
+// 2. src/main.ts: call setTheme() before bootstrapApplication so the UI5 JS runtime
+//    also uses the dark theme (it has its own theming system independent of the CSS bundle):
+//    import { setTheme } from '@ui5/webcomponents-base/dist/config/Theme.js';
+//    setTheme('sap_horizon_dark').then(() => bootstrapApplication(App, appConfig));`,
+    appConfigSnippet: `// app.config.ts
+import { ApplicationConfig } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { provideTheming, themingInitializer } from '@fundamental-ngx/core/theming';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideRouter([]),  // required: ThemingService injects Router at init; throws if omitted
+    provideTheming({ defaultTheme: 'sap_horizon' }),
+    themingInitializer()
+  ]
+};`,
+    mainTsSnippet: `// main.ts
+// Step 2: Import UI5 assets BEFORE bootstrapApplication() — provides i18n texts and theme variables.
+import '@ui5/webcomponents/dist/Assets.js';
+// import '@ui5/webcomponents-ai/dist/Assets.js'; // uncomment if using @fundamental-ngx/ui5-webcomponents-ai
+
+// Step 3: Import all UI5 icons BEFORE bootstrapApplication() — without this, icons render as empty squares.
+import '@ui5/webcomponents-icons/dist/AllIcons.js';
+
+// Step 4: Set the initial UI5 theme BEFORE bootstrapApplication().
+// Without this, the UI5 JS runtime fetches sap_horizon (light) from CDN on boot and injects it via
+// document.adoptedStyleSheets, which overrides your angular.json CSS bundle (even inside shadow DOM).
+// Change 'sap_horizon' to match your provideTheming({ defaultTheme }) value.
+import { setTheme } from '@ui5/webcomponents-base/dist/config/Theme.js';
+
+import { bootstrapApplication } from '@angular/platform-browser';
+import { AppComponent } from './app/app.component';
+import { appConfig } from './app/app.config';
+
+setTheme('sap_horizon').then(() =>
+  bootstrapApplication(AppComponent, appConfig).catch((err) => console.error(err))
+);`,
     installCommand:
         'npm install @fundamental-ngx/core @fundamental-ngx/cdk @fundamental-ngx/i18n ' +
         '@fundamental-ngx/ui5-webcomponents ' +
@@ -214,6 +260,30 @@ const CORE_UI5_SETUP_GUIDE: SetupGuide = {
                 'Install all three packages explicitly at matching versions: ' +
                 'npm install @fundamental-ngx/core @fundamental-ngx/cdk @fundamental-ngx/ui5-webcomponents. ' +
                 'All three must be the same semver minor (e.g. all 0.63.x).'
+        },
+        {
+            symptom:
+                'UI5 components stay light-themed even though angular.json styles points to sap_horizon_dark/parameters-bundle.css. ' +
+                'getComputedStyle confirms --sapButton_Background is the dark value (#1c242c) on :root, ' +
+                'but inside the ui5-button shadow DOM the variable resolves to the light value (#fff).',
+            cause:
+                "UI5 web components have their own JavaScript theming runtime that runs independently of Angular's CSS bundle pipeline. " +
+                'On boot, @ui5/webcomponents-base fetches the default theme (sap_horizon, light) from the CDN and injects it via ' +
+                'document.adoptedStyleSheets — a Constructable Stylesheet. Because adoptedStyleSheets have higher cascade precedence than ' +
+                'regular <link> stylesheets, the CDN-fetched light theme overwrites the dark tokens you bundled in angular.json. ' +
+                "The CSS custom properties also inherit INTO shadow DOM, so ui5-button's shadow DOM inherits the light values " +
+                'from the adoptedStyleSheet rather than the dark values from parameters-bundle.css.',
+            fix:
+                'Tell the UI5 runtime to use the dark theme before Angular bootstraps. ' +
+                'In src/main.ts, import setTheme from @ui5/webcomponents-base and call it before bootstrapApplication:\n\n' +
+                "import { setTheme } from '@ui5/webcomponents-base/dist/config/Theme.js';\n\n" +
+                "setTheme('sap_horizon_dark').then(() =>\n" +
+                '  bootstrapApplication(App, appConfig).catch(err => console.error(err))\n' +
+                ');\n\n' +
+                'This runs before any UI5 component boots, so the runtime fetches and injects the dark theme instead of the default light one. ' +
+                'Valid theme values: "sap_horizon", "sap_horizon_dark", "sap_horizon_hcb", "sap_horizon_hcw". ' +
+                'Also keep the matching parameters-bundle.css in angular.json styles as a static fallback for fd-* components. ' +
+                'Two-part setup: angular.json for fd-* (static bundle), main.ts setTheme() call for ui5-* (runtime theming).'
         }
     ]
 };
