@@ -1,4 +1,5 @@
 import { afterNextRender, Component, computed, inject, signal, viewChild } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { RtlService } from '@fundamental-ngx/cdk/utils';
 import { ButtonComponent } from '@fundamental-ngx/core/button';
 import { ComboboxComponent } from '@fundamental-ngx/core/combobox';
@@ -13,6 +14,7 @@ import {
     ShellbarNeverHideDirective,
     ShellbarPositionDirective,
     ShellbarSeparatorComponent,
+    ShellbarUserMenuButtonDirective,
     ShellbarUserMenuComponent
 } from '@fundamental-ngx/core/shellbar';
 import {
@@ -120,6 +122,7 @@ export class ShellbarMobileProjectionComponent {
 @Component({
     selector: 'e2e-shellbar-functional',
     templateUrl: './shellbar-functional.component.html',
+    styleUrl: './shellbar-functional.component.scss',
     imports: [
         ShellbarComponent,
         ShellbarContextAreaComponent,
@@ -130,6 +133,7 @@ export class ShellbarMobileProjectionComponent {
         ShellbarPositionDirective,
         ShellbarSeparatorComponent,
         ShellbarUserMenuComponent,
+        ShellbarUserMenuButtonDirective,
         ComboboxComponent,
         ProductSwitchComponent,
         UserMenuComponent,
@@ -140,6 +144,7 @@ export class ShellbarMobileProjectionComponent {
     ]
 })
 export class ShellbarFunctionalComponent {
+    readonly strictOverflowOnly = inject(ActivatedRoute).snapshot.queryParamMap.has('strict-overflow');
     readonly geometryWidth = signal(600);
     readonly hidden = signal<string[]>([]);
     readonly shown = signal<string[]>([]);
@@ -149,6 +154,9 @@ export class ShellbarFunctionalComponent {
     readonly semanticAssistiveTools = signal(false);
     readonly semanticCompositeStable = signal(false);
     readonly semanticSearch = signal(false);
+    readonly semanticWrappedEntries = signal(false);
+    readonly semanticLegacyCompanion = signal(false);
+    readonly semanticEmptyMenuCompanion = signal(false);
     readonly semanticUser = { initials: 'RU', fullName: 'Recovery User' };
     readonly realOverflowWidth = signal(500);
     readonly semanticActionItems = computed(() => Array.from({ length: this.semanticActions() }));

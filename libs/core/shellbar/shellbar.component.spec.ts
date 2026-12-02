@@ -62,16 +62,41 @@ class ShellbarNativeSelectTestComponent {}
         <section id="default-shellbar">
             <fd-shellbar></fd-shellbar>
         </section>
+        <fd-shellbar id="explicit-banner-shellbar" role="banner"></fd-shellbar>
         <header id="product-header" role="banner">
             <fd-shellbar role="group"></fd-shellbar>
         </header>
-        <fd-shellbar id="static-label-shellbar" role="group" aria-label="Product tools"></fd-shellbar>
+        <fd-shellbar id="static-label-shellbar" role="banner" aria-label="Product tools"></fd-shellbar>
         <fd-shellbar id="dynamic-label-shellbar" role="group" [aria-label]="label()"></fd-shellbar>
+        <fd-shellbar id="static-bound-role-shellbar" [role]="role()" aria-label="Static custom name"></fd-shellbar>
+        <fd-shellbar id="static-roleless-shellbar" aria-label="Static custom name"></fd-shellbar>
     `,
     imports: [ShellbarComponent]
 })
 class ShellbarLandmarksTestComponent {
     readonly label = signal<string | undefined>('Account tools');
+    readonly role = signal<string | undefined>('group');
+}
+
+@Component({
+    template: `
+        <fd-shellbar id="consumer-bound-shellbar" [attr.role]="role()" [attr.aria-label]="label()"></fd-shellbar>
+        <fd-shellbar id="attribute-role-shellbar" [attr.role]="role()"></fd-shellbar>
+        <fd-shellbar id="mixed-binding-shellbar" [attr.role]="role()" [aria-label]="label()"></fd-shellbar>
+        <fd-shellbar id="late-consumer-label-shellbar" role="group" [attr.aria-label]="lateLabel()"></fd-shellbar>
+        <fd-shellbar
+            id="static-input-and-attribute-shellbar"
+            [role]="role()"
+            aria-label="Static input name"
+            [attr.aria-label]="label()"
+        ></fd-shellbar>
+    `,
+    imports: [ShellbarComponent]
+})
+class ShellbarConsumerLandmarksTestComponent {
+    readonly role = signal<string | undefined>('group');
+    readonly label = signal<string | undefined>('Consumer tools');
+    readonly lateLabel = signal<string | undefined>(undefined);
 }
 
 describe('native key ownership through the capture listener', () => {
@@ -242,12 +267,22 @@ describe('ShellbarComponent landmark semantics', () => {
         await landmarkFixture.whenStable();
     });
 
-    it('names its host banner once without leaving a labelled inner visual wrapper', () => {
+    it('leaves its generic host without a role or accessible name by default', () => {
         const container = landmarkFixture.nativeElement.querySelector('#default-shellbar') as HTMLElement;
         const shellbar = container.querySelector('fd-shellbar') as HTMLElement;
         const visualShellbar = shellbar.querySelector('.fd-shellbar') as HTMLElement;
 
-        expect(container.querySelectorAll('[role="banner"]')).toHaveLength(1);
+        expect(container.querySelectorAll('[role="banner"]')).toHaveLength(0);
+        expect(shellbar.hasAttribute('role')).toBe(false);
+        expect(shellbar.hasAttribute('aria-label')).toBe(false);
+        expect(visualShellbar.hasAttribute('role')).toBe(false);
+        expect(visualShellbar.hasAttribute('aria-label')).toBe(false);
+    });
+
+    it('names an explicitly opted-in banner without labelling its inner visual wrapper', () => {
+        const shellbar = landmarkFixture.nativeElement.querySelector('#explicit-banner-shellbar') as HTMLElement;
+        const visualShellbar = shellbar.querySelector('.fd-shellbar') as HTMLElement;
+
         expect(shellbar.getAttribute('role')).toBe('banner');
         expect(shellbar.getAttribute('aria-label')).toBe('Shellbar');
         expect(visualShellbar.hasAttribute('role')).toBe(false);
@@ -270,6 +305,29 @@ describe('ShellbarComponent landmark semantics', () => {
         expect(shellbar.getAttribute('aria-label')).toBe('Product tools');
     });
 
+    it('clears and restores a static public name with its bound role', async () => {
+        const shellbar = landmarkFixture.nativeElement.querySelector('#static-bound-role-shellbar') as HTMLElement;
+        expect(shellbar.getAttribute('aria-label')).toBe('Static custom name');
+
+        landmarkFixture.componentInstance.role.set(undefined);
+        landmarkFixture.detectChanges();
+        await landmarkFixture.whenStable();
+        expect(shellbar.hasAttribute('role')).toBe(false);
+        expect(shellbar.hasAttribute('aria-label')).toBe(false);
+
+        landmarkFixture.componentInstance.role.set('group');
+        landmarkFixture.detectChanges();
+        await landmarkFixture.whenStable();
+        expect(shellbar.getAttribute('role')).toBe('group');
+        expect(shellbar.getAttribute('aria-label')).toBe('Static custom name');
+    });
+
+    it('does not apply a static public name to an initially roleless host', () => {
+        const shellbar = landmarkFixture.nativeElement.querySelector('#static-roleless-shellbar') as HTMLElement;
+        expect(shellbar.hasAttribute('role')).toBe(false);
+        expect(shellbar.hasAttribute('aria-label')).toBe(false);
+    });
+
     it('updates a bound consumer label and returns to the current translation when cleared', async () => {
         const shellbar = landmarkFixture.nativeElement.querySelector('#dynamic-label-shellbar') as HTMLElement;
         expect(shellbar.getAttribute('aria-label')).toBe('Account tools');
@@ -287,7 +345,7 @@ describe('ShellbarComponent landmark semantics', () => {
         await landmarkFixture.whenStable();
         expect(shellbar.getAttribute('aria-label')).toBe('Workspace tools');
         expect(
-            landmarkFixture.nativeElement.querySelector('#default-shellbar fd-shellbar').getAttribute('aria-label')
+            landmarkFixture.nativeElement.querySelector('#explicit-banner-shellbar').getAttribute('aria-label')
         ).toBe('Application header');
 
         landmarkFixture.componentInstance.label.set(undefined);
@@ -296,17 +354,163 @@ describe('ShellbarComponent landmark semantics', () => {
         expect(shellbar.getAttribute('aria-label')).toBe('Application header');
     });
 
-    it('updates its role through the component input API', async () => {
+    it('updates its role and clears its host name when the role is removed', async () => {
         const shellbarFixture = TestBed.createComponent(ShellbarComponent);
         shellbarFixture.componentRef.setInput('role', 'group');
         shellbarFixture.detectChanges();
         await shellbarFixture.whenStable();
         expect(shellbarFixture.nativeElement.getAttribute('role')).toBe('group');
+        expect(shellbarFixture.nativeElement.getAttribute('aria-label')).toBe('Shellbar');
 
         shellbarFixture.componentRef.setInput('role', 'banner');
         shellbarFixture.detectChanges();
         await shellbarFixture.whenStable();
         expect(shellbarFixture.nativeElement.getAttribute('role')).toBe('banner');
+        expect(shellbarFixture.nativeElement.getAttribute('aria-label')).toBe('Shellbar');
+
+        shellbarFixture.componentRef.setInput('role', undefined);
+        shellbarFixture.detectChanges();
+        await shellbarFixture.whenStable();
+        expect(shellbarFixture.nativeElement.hasAttribute('role')).toBe(false);
+        expect(shellbarFixture.nativeElement.hasAttribute('aria-label')).toBe(false);
+    });
+});
+
+describe('ShellbarComponent consumer-owned landmark attributes', () => {
+    let consumerFixture: ComponentFixture<ShellbarConsumerLandmarksTestComponent>;
+    let language: WritableSignal<FdLanguage>;
+
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({ imports: [ShellbarConsumerLandmarksTestComponent] }).compileComponents();
+        language = TestBed.inject(FD_LANGUAGE_SIGNAL);
+        consumerFixture = TestBed.createComponent(ShellbarConsumerLandmarksTestComponent);
+        consumerFixture.detectChanges();
+        await consumerFixture.whenStable();
+    });
+
+    it('preserves consumer attr bindings through initial values, updates, and removal', async () => {
+        const shellbar = consumerFixture.nativeElement.querySelector('#consumer-bound-shellbar') as HTMLElement;
+
+        expect(shellbar.getAttribute('role')).toBe('group');
+        expect(shellbar.getAttribute('aria-label')).toBe('Consumer tools');
+
+        consumerFixture.componentInstance.role.set('navigation');
+        consumerFixture.componentInstance.label.set('Workspace navigation');
+        consumerFixture.detectChanges();
+        await consumerFixture.whenStable();
+        expect(shellbar.getAttribute('role')).toBe('navigation');
+        expect(shellbar.getAttribute('aria-label')).toBe('Workspace navigation');
+
+        consumerFixture.componentInstance.role.set(undefined);
+        consumerFixture.componentInstance.label.set(undefined);
+        consumerFixture.detectChanges();
+        await consumerFixture.whenStable();
+        expect(shellbar.hasAttribute('role')).toBe(false);
+        expect(shellbar.hasAttribute('aria-label')).toBe(false);
+    });
+
+    it('preserves an independent attribute name alongside a static public input when the role clears', async () => {
+        const shellbar = consumerFixture.nativeElement.querySelector(
+            '#static-input-and-attribute-shellbar'
+        ) as HTMLElement;
+        expect(shellbar.getAttribute('aria-label')).toBe('Static input name');
+
+        consumerFixture.componentInstance.role.set(undefined);
+        consumerFixture.detectChanges();
+        await consumerFixture.whenStable();
+        expect(shellbar.hasAttribute('role')).toBe(false);
+        expect(shellbar.getAttribute('aria-label')).toBe('Consumer tools');
+
+        consumerFixture.componentInstance.label.set(undefined);
+        consumerFixture.detectChanges();
+        await consumerFixture.whenStable();
+        expect(shellbar.hasAttribute('aria-label')).toBe(false);
+
+        consumerFixture.componentInstance.role.set('group');
+        consumerFixture.detectChanges();
+        await consumerFixture.whenStable();
+        expect(shellbar.getAttribute('aria-label')).toBe('Static input name');
+    });
+
+    it('localizes an attribute-bound role and clears and restores its generated name with that role', async () => {
+        const shellbar = consumerFixture.nativeElement.querySelector('#attribute-role-shellbar') as HTMLElement;
+        expect(shellbar.getAttribute('aria-label')).toBe('Shellbar');
+
+        language.set({
+            ...language(),
+            coreShellbar: { ...language().coreShellbar, shellbarLabel: 'Application header' }
+        });
+        consumerFixture.detectChanges();
+        await consumerFixture.whenStable();
+        expect(shellbar.getAttribute('aria-label')).toBe('Application header');
+
+        consumerFixture.componentInstance.role.set(undefined);
+        consumerFixture.detectChanges();
+        await consumerFixture.whenStable();
+        expect(shellbar.hasAttribute('role')).toBe(false);
+        expect(shellbar.hasAttribute('aria-label')).toBe(false);
+
+        consumerFixture.componentInstance.role.set('group');
+        consumerFixture.detectChanges();
+        await consumerFixture.whenStable();
+        expect(shellbar.getAttribute('role')).toBe('group');
+        expect(shellbar.getAttribute('aria-label')).toBe('Application header');
+    });
+
+    it('applies a dynamic component name to an attribute-bound role and uses the current translation when cleared', async () => {
+        const shellbar = consumerFixture.nativeElement.querySelector('#mixed-binding-shellbar') as HTMLElement;
+        expect(shellbar.getAttribute('aria-label')).toBe('Consumer tools');
+
+        consumerFixture.componentInstance.label.set('Workspace tools');
+        language.set({
+            ...language(),
+            coreShellbar: { ...language().coreShellbar, shellbarLabel: 'Application header' }
+        });
+        consumerFixture.detectChanges();
+        await consumerFixture.whenStable();
+        expect(shellbar.getAttribute('aria-label')).toBe('Workspace tools');
+
+        consumerFixture.componentInstance.label.set(undefined);
+        consumerFixture.detectChanges();
+        await consumerFixture.whenStable();
+        expect(shellbar.getAttribute('aria-label')).toBe('Application header');
+
+        consumerFixture.componentInstance.role.set(undefined);
+        consumerFixture.detectChanges();
+        await consumerFixture.whenStable();
+        expect(shellbar.hasAttribute('aria-label')).toBe(false);
+    });
+
+    it('preserves a late consumer name equal to the generated name through translation, clearing, and restoration', async () => {
+        const shellbar = consumerFixture.nativeElement.querySelector('#late-consumer-label-shellbar') as HTMLElement;
+        expect(shellbar.getAttribute('aria-label')).toBe('Shellbar');
+
+        consumerFixture.componentInstance.lateLabel.set('Shellbar');
+        consumerFixture.detectChanges();
+        await consumerFixture.whenStable();
+        language.set({
+            ...language(),
+            coreShellbar: { ...language().coreShellbar, shellbarLabel: 'Application header' }
+        });
+        consumerFixture.detectChanges();
+        await consumerFixture.whenStable();
+        expect(shellbar.getAttribute('aria-label')).toBe('Shellbar');
+
+        consumerFixture.componentInstance.lateLabel.set(undefined);
+        consumerFixture.detectChanges();
+        await consumerFixture.whenStable();
+        expect(shellbar.getAttribute('aria-label')).toBe('Application header');
+
+        consumerFixture.componentInstance.lateLabel.set('Application header');
+        consumerFixture.detectChanges();
+        await consumerFixture.whenStable();
+        language.set({
+            ...language(),
+            coreShellbar: { ...language().coreShellbar, shellbarLabel: 'Translated toolbar' }
+        });
+        consumerFixture.detectChanges();
+        await consumerFixture.whenStable();
+        expect(shellbar.getAttribute('aria-label')).toBe('Application header');
     });
 });
 

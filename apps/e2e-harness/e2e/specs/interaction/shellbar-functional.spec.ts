@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Locator, Page, TestInfo } from '@playwright/test';
 import { expect, test } from '@playwright/test';
+import { expect as cspExpect, test as cspTest } from '../../fixtures/style-csp.fixture';
 
 interface PageEvents {
     readonly console: { type: string; text: string }[];
@@ -69,20 +70,20 @@ async function expectToolbarForSearch(actions: Locator, count: number): Promise<
     }
 }
 
-test('core/shellbar default named banner is owned by the shellbar host', async ({ page }, info) => {
-    const scope = page.getByTestId('default-banner-shellbar');
+test('core/shellbar default generic host has no role or accessible name', async ({ page }, info) => {
+    const scope = page.getByTestId('roleless-shellbar');
     const shellbar = scope.locator('fd-shellbar');
-    const axe = await new AxeBuilder({ page }).include('[data-testid=default-banner-shellbar]').analyze();
-    await receipt(page, info, 'default-banner', {
+    const axe = await new AxeBuilder({ page }).include('[data-testid=roleless-shellbar]').analyze();
+    await receipt(page, info, 'roleless-shellbar', {
         host: await shellbar.evaluate((element) => ({
             role: element.getAttribute('role'),
             name: element.getAttribute('aria-label')
         })),
         axe
     });
-    await expect(scope.getByRole('banner', { name: 'Shellbar' })).toHaveCount(1);
-    await expect(shellbar).toHaveAttribute('role', 'banner');
-    await expect(shellbar).toHaveAttribute('aria-label', 'Shellbar');
+    await expect(scope.getByRole('banner')).toHaveCount(0);
+    await expect(shellbar).not.toHaveAttribute('role');
+    await expect(shellbar).not.toHaveAttribute('aria-label');
     await expect(shellbar.locator('.fd-shellbar')).not.toHaveAttribute('aria-label');
 });
 
@@ -97,7 +98,7 @@ test('core/shellbar consumer group override retains its outer banner', async ({ 
     ).toHaveCount(1);
 });
 
-test('core/shellbar isolated landmark route has valid named host and group axe contexts', async ({ page }, info) => {
+test('core/shellbar explicit banner and group have valid names and axe contexts', async ({ page }, info) => {
     await page.goto('/__e2e/shellbar/landmarks');
     const host = page.getByTestId('landmark-default-shellbar');
     const actions = page.getByTestId('landmark-actions');
@@ -186,6 +187,103 @@ test('core/shellbar consumer label and role inputs update without remounting', a
     await expect(shellbar).toHaveAccessibleName('Shellbar');
     await page.getByTestId('landmark-role').click();
     await expect(shellbar).toHaveRole('banner');
+
+    await page.getByTestId('landmark-custom-label').click();
+    await expect(shellbar).toHaveAccessibleName('Workspace tools');
+    await page.getByTestId('landmark-clear-role').click();
+    await expect(shellbar).not.toHaveAttribute('role');
+    await expect(shellbar).not.toHaveAttribute('aria-label');
+    await page.getByTestId('landmark-role').click();
+    await expect(shellbar).toHaveRole('banner');
+    await expect(shellbar).toHaveAccessibleName('Workspace tools');
+});
+
+test('core/shellbar consumer attr-bound role and name retain initial, updated, and removed values', async ({
+    page
+}) => {
+    await page.goto('/__e2e/shellbar/landmarks');
+    const shellbar = page.getByTestId('landmark-consumer-attrs');
+
+    await expect(shellbar).toHaveAttribute('role', 'group');
+    await expect(shellbar).toHaveAttribute('aria-label', 'Consumer tools');
+
+    await page.getByTestId('landmark-consumer-update').click();
+    await expect(shellbar).toHaveAttribute('role', 'navigation');
+    await expect(shellbar).toHaveAttribute('aria-label', 'Workspace navigation');
+
+    await page.getByTestId('landmark-consumer-clear').click();
+    await expect(shellbar).not.toHaveAttribute('role');
+    await expect(shellbar).not.toHaveAttribute('aria-label');
+});
+
+test('core/shellbar attribute-bound role gets a localized name through role removal and restoration', async ({
+    page
+}) => {
+    await page.goto('/__e2e/shellbar/landmarks');
+    const shellbar = page.getByTestId('landmark-attribute-role');
+    await expect(shellbar).toHaveRole('group');
+    await expect(shellbar).toHaveAccessibleName('Shellbar');
+
+    await page.getByTestId('landmark-translate').click();
+    await expect(shellbar).toHaveAccessibleName('Application header');
+    await page.getByTestId('landmark-consumer-clear').click();
+    await expect(shellbar).not.toHaveAttribute('role');
+    await expect(shellbar).not.toHaveAttribute('aria-label');
+    await page.getByTestId('landmark-consumer-restore-role').click();
+    await expect(shellbar).toHaveRole('group');
+    await expect(shellbar).toHaveAccessibleName('Application header');
+});
+
+test('core/shellbar dynamic component name works with an attribute-bound role', async ({ page }) => {
+    await page.goto('/__e2e/shellbar/landmarks');
+    const shellbar = page.getByTestId('landmark-mixed-bindings');
+    await expect(shellbar).toHaveAccessibleName('Shellbar');
+    await page.getByTestId('landmark-custom-label').click();
+    await expect(shellbar).toHaveAccessibleName('Workspace tools');
+    await page.getByTestId('landmark-translate').click();
+    await expect(shellbar).toHaveAccessibleName('Workspace tools');
+    await page.getByTestId('landmark-default-label').click();
+    await expect(shellbar).toHaveAccessibleName('Application header');
+});
+
+test('core/shellbar static input name clears with its role while an independent attribute name is preserved', async ({
+    page
+}) => {
+    await page.goto('/__e2e/shellbar/landmarks');
+    const staticName = page.getByTestId('landmark-static-role-name');
+    const rolelessName = page.getByTestId('landmark-static-roleless-name');
+    const independentName = page.getByTestId('landmark-static-input-and-attribute');
+    await expect(staticName).toHaveAccessibleName('Static custom name');
+    await expect(rolelessName).not.toHaveAttribute('role');
+    await expect(rolelessName).not.toHaveAttribute('aria-label');
+    await expect(independentName).toHaveAccessibleName('Static input name');
+
+    await page.getByTestId('landmark-consumer-clear-role-only').click();
+    await expect(staticName).not.toHaveAttribute('role');
+    await expect(staticName).not.toHaveAttribute('aria-label');
+    await expect(independentName).not.toHaveAttribute('role');
+    await expect(independentName).toHaveAttribute('aria-label', 'Consumer tools');
+
+    await page.getByTestId('landmark-consumer-clear').click();
+    await expect(independentName).not.toHaveAttribute('aria-label');
+    await page.getByTestId('landmark-consumer-restore-role').click();
+    await expect(staticName).toHaveRole('group');
+    await expect(staticName).toHaveAccessibleName('Static custom name');
+    await expect(independentName).toHaveAccessibleName('Static input name');
+});
+
+test('core/shellbar late equal-valued consumer name survives translation and clearing', async ({ page }) => {
+    await page.goto('/__e2e/shellbar/landmarks');
+    const shellbar = page.getByTestId('landmark-late-consumer-name');
+    await expect(shellbar).toHaveAccessibleName('Shellbar');
+    await page.getByTestId('landmark-late-name').click();
+    await page.getByTestId('landmark-translate').click();
+    await expect(shellbar).toHaveAccessibleName('Shellbar');
+    await page.getByTestId('landmark-late-name-clear').click();
+    await expect(shellbar).toHaveAccessibleName('Application header');
+    await page.getByTestId('landmark-late-name-translated').click();
+    await page.getByTestId('landmark-translate').click();
+    await expect(shellbar).toHaveAccessibleName('Application header');
 });
 
 for (const route of [
@@ -249,6 +347,100 @@ test('core/shellbar mixed action and plain-button composite entries are counted 
     await expect(logicalActions(page).locator('[data-semantic-button]')).toHaveCount(1);
     await expectToolbarForCount(page, 2);
 });
+
+test('core/shellbar wrapped projected actions and fd-buttons dynamically become two logical entries', async ({
+    page
+}) => {
+    const actions = page.getByTestId('wrapped-actions');
+
+    await expect(actions).not.toHaveAttribute('role');
+    await page.getByTestId('semantic-wrapped-toggle').click();
+    await expect(actions.locator('fd-shellbar-action')).toHaveCount(1);
+    await expect(page.getByTestId('wrapped-button')).toBeVisible();
+    await expect(actions).toHaveRole('toolbar');
+    await expect(actions).toHaveAccessibleName('Shellbar');
+    await page.getByTestId('semantic-wrapped-toggle').click();
+    await expect(actions).not.toHaveAttribute('role');
+});
+
+test('core/shellbar legacy custom trigger without user counts once while an empty legacy menu is excluded', async ({
+    page
+}) => {
+    const legacy = page.getByTestId('legacy-custom-actions');
+    const empty = page.getByTestId('empty-menu-actions');
+
+    await expect(page.getByTestId('legacy-custom-trigger')).toBeVisible();
+    await expect(legacy).not.toHaveAttribute('role');
+    await expect(empty).not.toHaveAttribute('role');
+
+    await page.getByTestId('semantic-legacy-toggle').click();
+    await expect(legacy).toHaveRole('toolbar');
+    await expect(legacy).toHaveAccessibleName('Shellbar');
+
+    await page.getByTestId('semantic-empty-menu-toggle').click();
+    await expect(empty).not.toHaveAttribute('role');
+    await expect(empty).not.toHaveAttribute('aria-label');
+});
+
+cspTest(
+    'core/shellbar corrected overflow fixture retains layout and interaction under strict style CSP',
+    async ({ page }, info) => {
+        await page.setViewportSize({ width: 1440, height: 1000 });
+        await page.goto('/__e2e/shellbar/functional?strict-overflow');
+        const actions = page.getByTestId('real-overflow-actions');
+        await cspExpect(page.getByTestId('navigation-region')).toHaveCount(0);
+        await cspExpect(page.getByTestId('geometry-region')).toHaveCount(0);
+        await cspExpect(page.getByTestId('mobile-region')).toHaveCount(0);
+
+        await cspExpect(actions).not.toHaveAttribute('style');
+        await cspExpect.poll(() => actions.evaluate((element) => getComputedStyle(element).minWidth)).toBe('200px');
+        await cspExpect.poll(() => actions.evaluate((element) => getComputedStyle(element).flexShrink)).toBe('0');
+        await settle(page);
+        cspExpect(await page.evaluate(() => (window as any).__styleCsp.violations)).toEqual([]);
+
+        await page.getByTestId('real-overflow-narrow').click();
+        await cspExpect(actions.locator('fd-shellbar-actions-mobile button')).toHaveCount(1);
+        await actions.locator('fd-shellbar-actions-mobile button').click();
+        await cspExpect(page.locator('[fd-menu-interactive]:visible').filter({ hasText: 'Overflow one' })).toHaveCount(
+            1
+        );
+        await page.keyboard.press('Escape');
+        await page.getByTestId('real-overflow-wide').click();
+        await cspExpect(actions.locator('fd-shellbar-actions-mobile button')).toHaveCount(0);
+        await cspExpect(actions.getByRole('button', { name: 'Overflow one' })).toBeVisible();
+        await settle(page);
+        const componentViolations = await page.evaluate(() => (window as any).__styleCsp.violations);
+        await info.attach('shellbar-csp-before-control.json', {
+            body: JSON.stringify(componentViolations, null, 2),
+            contentType: 'application/json'
+        });
+        cspExpect(
+            componentViolations,
+            'The isolated overflow fixture must have zero CSP violations before the negative control'
+        ).toEqual([]);
+        const violationsBeforeControl = await page.evaluate(() => (window as any).__styleCsp.violations.length);
+
+        await page.evaluate(() => {
+            const control = document.createElement('div');
+            control.id = 'strict-style-control';
+            control.setAttribute('style', 'position: fixed; width: 123px');
+            document.body.append(control);
+        });
+        const controlLocator = page.locator('#strict-style-control');
+        await cspExpect(controlLocator).toHaveCSS('position', 'static');
+        await cspExpect
+            .poll(() =>
+                page.evaluate(
+                    (offset) =>
+                        (window as any).__styleCsp.violations
+                            .slice(offset)
+                            .some((violation: { directive: string }) => violation.directive === 'style-src-attr'),
+                    violationsBeforeControl
+                )
+            )
+            .toBe(true);
+    }
+);
 
 test('core/shellbar generated assistive entry updates a stable plain-button projection', async ({ page }, info) => {
     await page.getByTestId('semantic-buttons-1').click();
@@ -663,6 +855,7 @@ for (const target of ['action', 'assistive']) {
             if (activation === 'pointer') {
                 await row.click();
             } else {
+                await expect(page.locator('[fd-menu-interactive]:visible').first()).toBeFocused();
                 await page.keyboard.press('Home');
                 await page.keyboard.press(target === 'action' ? 'ArrowDown' : 'End');
                 await expect(row).toBeFocused();

@@ -163,9 +163,11 @@ export class ShellbarActionsComponent implements OnDestroy {
     /** @hidden */
     protected readonly shellbarLabel = resolveTranslationSignal('coreShellbar.shellbarLabel');
 
-    private readonly _projectedActions = contentChildren<ShellbarActionComponent>(FD_SHELLBAR_ACTION_COMPONENT);
+    private readonly _projectedActions = contentChildren<ShellbarActionComponent>(FD_SHELLBAR_ACTION_COMPONENT, {
+        descendants: true
+    });
 
-    private readonly _projectedButtons = contentChildren<ButtonComponent>(FD_BUTTON_COMPONENT);
+    private readonly _projectedButtons = contentChildren<ButtonComponent>(FD_BUTTON_COMPONENT, { descendants: true });
 
     /** @hidden */
     private readonly _cd = inject(ChangeDetectorRef);
@@ -261,15 +263,30 @@ export class ShellbarActionsComponent implements OnDestroy {
     protected hasMultipleActions(): boolean {
         // Read plain generated flags on every host evaluation as well as reactive projected membership.
         const count =
-            this._projectedActions().length +
-            this._projectedButtons().length +
+            this._projectedActions().filter((action) => this._isLogicalEntry(action._elRef.nativeElement)).length +
+            this._projectedButtons().filter((button) => this._isLogicalEntry(button.elementRef.nativeElement)).length +
             Number(!!this.comboboxComponent) +
-            Number(!!this.userItem) +
+            Number(!!(this.userItem || this.userComponent?._shellbarUserMenuButton)) +
             Number(!!this.userMenuComponent) +
             Number(!!this.productSwitchComponent) +
             Number(this._addSearchIcon) +
             Number(this.assistiveTools);
         return count > 1;
+    }
+
+    private _isLogicalEntry(element: HTMLElement): boolean {
+        let parent = element.parentElement;
+        while (parent && parent !== this._elRef.nativeElement) {
+            if (
+                parent.matches(
+                    'fd-shellbar-action, fd-shellbar-user-menu, fd-user-menu, fd-combobox, fd-product-switch'
+                )
+            ) {
+                return false;
+            }
+            parent = parent.parentElement;
+        }
+        return parent === this._elRef.nativeElement;
     }
 
     /** @hidden */
