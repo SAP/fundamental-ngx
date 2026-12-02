@@ -1,3 +1,13 @@
+## 0.66.2-rc.8 (2026-12-02)
+
+### 🩹 Fixes
+
+- **core:** multi-input does not display values correctly ([#14723](https://github.com/SAP/fundamental-ngx/pull/14723))
+
+### ❤️ Thank You
+
+- Maria Dineva @MariaIDineva
+
 ## 0.66.2-rc.7 (2026-11-27)
 
 This was a version bump only for core to align it with other projects, there were no code changes.
