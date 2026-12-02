@@ -485,6 +485,7 @@ export default {
         detailsActionAriaLabel: 'detail'
     },
     platformSearchField: {
+        advancedFilterButtonTitle: 'Advanced filter',
         allButtonLabel: 'All',
         cancelLabel: 'Cancel',
         clearButtonTitle: 'Clear Search',

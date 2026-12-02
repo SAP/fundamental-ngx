@@ -487,6 +487,7 @@ export default {
         detailsActionAriaLabel: 'мәлімет'
     },
     platformSearchField: {
+        advancedFilterButtonTitle: 'Advanced filter',
         allButtonLabel: 'Барлығы',
         cancelLabel: 'Болдырмау',
         clearButtonTitle: 'Іздеуді тазарту',
