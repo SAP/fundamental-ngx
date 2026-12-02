@@ -235,6 +235,9 @@ export class TokenizerComponent implements AfterViewInit, OnDestroy, CssClassBui
     private _inputElementFocused = false;
 
     /** @hidden */
+    private _hideTokensPending = false;
+
+    /** @hidden */
     private _tokenElementFocusedSub: Nullable<Subscription>;
 
     /** @hidden */
@@ -337,6 +340,7 @@ export class TokenizerComponent implements AfterViewInit, OnDestroy, CssClassBui
 
     /** @hidden */
     ngOnDestroy(): void {
+        this._hideTokensPending = false;
         this.tokenListChangesSubscription?.unsubscribe();
         this._tokenElementFocusedSub?.unsubscribe();
         this._eventListeners.forEach((e) => e());
@@ -468,10 +472,12 @@ export class TokenizerComponent implements AfterViewInit, OnDestroy, CssClassBui
 
     /** @hidden */
     _showAllTokens(): void {
+        this._hideTokensPending = false;
         this._forceAllTokensToDisplay = true;
         this._inputElementFocused = true;
         this.tokenList.forEach((token) => {
             this._makeElementVisible(token.elementRef);
+            token._viewContainer()!.clear();
             token._viewContainer()!.createEmbeddedView(token._content()!);
         });
         this._tokensContainerWidth = 'auto';
@@ -481,7 +487,12 @@ export class TokenizerComponent implements AfterViewInit, OnDestroy, CssClassBui
 
     /** @hidden */
     _hideTokens(): void {
+        this._hideTokensPending = true;
         setTimeout(() => {
+            if (!this._hideTokensPending) {
+                return;
+            }
+            this._hideTokensPending = false;
             this._inputElementFocused = false;
             const tokenFocused = this._getFocusedTokenIndex() > -1;
 
@@ -583,6 +594,12 @@ export class TokenizerComponent implements AfterViewInit, OnDestroy, CssClassBui
     /** @hidden */
     private _collapseTokens(side?: string): void {
         if (this._forceAllTokensToDisplay) {
+            this.tokenList.forEach((token) => {
+                if (token._viewContainer()!.length === 0) {
+                    token._viewContainer()!.createEmbeddedView(token._content()!);
+                    this._makeElementVisible(token.elementRef);
+                }
+            });
             return;
         }
         if (!this._contentDensityObserver.isCompact && !this.compactCollapse) {
@@ -595,7 +612,10 @@ export class TokenizerComponent implements AfterViewInit, OnDestroy, CssClassBui
         this._tokensContainerWidth = 'auto';
         this._checkMoreElementVisibility();
 
-        this.tokenList.forEach((token) => token._viewContainer()!.createEmbeddedView(token._content()!));
+        this.tokenList.forEach((token) => {
+            token._viewContainer()!.clear();
+            token._viewContainer()!.createEmbeddedView(token._content()!);
+        });
 
         let elementWidth = this.elementRef.nativeElement.getBoundingClientRect().width;
         let combinedTokenWidth = this.getCombinedTokenWidth(); // the combined width of all tokens, the "____ more" text, and the input
