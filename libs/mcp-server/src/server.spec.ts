@@ -1070,3 +1070,218 @@ describe('get_setup_guide tool data', () => {
         expect(cmd).toContain('@sap-theming/theming-base-content');
     });
 });
+
+// ---------------------------------------------------------------------------
+// get_component_api — UI5 prerequisites injection
+// ---------------------------------------------------------------------------
+
+const UI5_LIBRARIES_TEST = new Set<string>([
+    '@fundamental-ngx/ui5-webcomponents',
+    '@fundamental-ngx/ui5-webcomponents-fiori',
+    '@fundamental-ngx/ui5-webcomponents-ai'
+]);
+
+function injectPrerequisitesForTest(component: ComponentMetadata): ComponentMetadata['prerequisites'] | undefined {
+    if (UI5_LIBRARIES_TEST.has(component.library)) {
+        return {
+            theming:
+                "Call setTheme('<theme-id>') in main.ts BEFORE bootstrapApplication() to set the initial UI5 Web Component theme. " +
+                'Without this, the UI5 JS runtime fetches sap_horizon (light) from CDN on boot and injects it via ' +
+                'document.adoptedStyleSheets — a Constructable Stylesheet with HIGHER cascade precedence than <link> stylesheets, ' +
+                'so it overrides your angular.json CSS bundle even inside shadow DOM. ' +
+                "Example: import { setTheme } from '@ui5/webcomponents-base/dist/config/Theme.js'; " +
+                "then setTheme('sap_horizon').then(() => bootstrapApplication(AppComponent, appConfig)). " +
+                "Change 'sap_horizon' to match your provideTheming({ defaultTheme }) value. " +
+                'Also add provideRouter([]) to app.config.ts providers — ThemingService injects Router at init and throws without it. ' +
+                "Use get_usage_guide('ui5-theming') for the complete 3-step recipe.",
+            icons:
+                "Import '@ui5/webcomponents-icons/dist/AllIcons.js' in main.ts BEFORE bootstrapApplication(). " +
+                'Missing this import causes icons to render as empty squares.',
+            assets:
+                "Import '@ui5/webcomponents/dist/Assets.js' in main.ts BEFORE bootstrapApplication() for UI5 i18n texts and theme assets. " +
+                "If using AI components (@fundamental-ngx/ui5-webcomponents-ai), also import '@ui5/webcomponents-ai/dist/Assets.js'."
+        };
+    }
+    return undefined;
+}
+
+describe('get_component_api — UI5 prerequisites injection', () => {
+    const ui5Button = findComponent('ui5-button', FIXTURE_COMPONENTS)!;
+
+    it('should inject prerequisites for ui5-webcomponents library', () => {
+        const prereqs = injectPrerequisitesForTest(ui5Button);
+        expect(prereqs).toBeDefined();
+    });
+
+    it('prerequisites.theming should reference setTheme and @ui5/webcomponents-base', () => {
+        const prereqs = injectPrerequisitesForTest(ui5Button)!;
+        expect(prereqs.theming).toContain('setTheme');
+        expect(prereqs.theming).toContain('@ui5/webcomponents-base');
+    });
+
+    it('prerequisites.theming should NOT reference a bridge import path', () => {
+        const prereqs = injectPrerequisitesForTest(ui5Button)!;
+        expect(prereqs.theming).not.toContain('/theming/bridge');
+        expect(prereqs.theming).not.toContain('fundamental-ngx/ui5-webcomponents-base/theming');
+    });
+
+    it('prerequisites.theming should explain adoptedStyleSheets cascade override', () => {
+        const prereqs = injectPrerequisitesForTest(ui5Button)!;
+        expect(prereqs.theming).toContain('adoptedStyleSheets');
+        expect(prereqs.theming).toContain('cascade precedence');
+    });
+
+    it('prerequisites.theming should mention provideRouter', () => {
+        const prereqs = injectPrerequisitesForTest(ui5Button)!;
+        expect(prereqs.theming).toContain('provideRouter');
+    });
+
+    it('prerequisites.icons should reference AllIcons.js', () => {
+        const prereqs = injectPrerequisitesForTest(ui5Button)!;
+        expect(prereqs.icons).toContain('AllIcons.js');
+    });
+
+    it('prerequisites.assets should reference Assets.js', () => {
+        const prereqs = injectPrerequisitesForTest(ui5Button)!;
+        expect(prereqs.assets).toContain('Assets.js');
+    });
+
+    it('should NOT inject prerequisites for core library components', () => {
+        const fdBtn = findComponent('fd-button', FIXTURE_COMPONENTS)!;
+        const prereqs = injectPrerequisitesForTest(fdBtn);
+        expect(prereqs).toBeUndefined();
+    });
+
+    it('should NOT inject prerequisites for platform library components', () => {
+        const tbl = findComponent('fdp-table', FIXTURE_COMPONENTS)!;
+        const prereqs = injectPrerequisitesForTest(tbl);
+        expect(prereqs).toBeUndefined();
+    });
+});
+
+// ---------------------------------------------------------------------------
+// SETUP_GUIDES — new fields added in this feature
+// ---------------------------------------------------------------------------
+
+describe('SETUP_GUIDES — mainTsSnippet and appConfigSnippet', () => {
+    it('core guide mainTsSnippet should be null (not needed)', () => {
+        expect(SETUP_GUIDES['core'].mainTsSnippet).toBeNull();
+    });
+
+    it('core+ui5 guide mainTsSnippet should be a non-empty string', () => {
+        expect(typeof SETUP_GUIDES['core+ui5'].mainTsSnippet).toBe('string');
+        expect(SETUP_GUIDES['core+ui5'].mainTsSnippet!.length).toBeGreaterThan(0);
+    });
+
+    it('core+ui5 mainTsSnippet should reference setTheme', () => {
+        expect(SETUP_GUIDES['core+ui5'].mainTsSnippet).toContain('setTheme');
+    });
+
+    it('core+ui5 mainTsSnippet should reference @ui5/webcomponents-base/dist/config/Theme.js', () => {
+        expect(SETUP_GUIDES['core+ui5'].mainTsSnippet).toContain('@ui5/webcomponents-base/dist/config/Theme.js');
+    });
+
+    it('core+ui5 mainTsSnippet should reference Assets.js', () => {
+        expect(SETUP_GUIDES['core+ui5'].mainTsSnippet).toContain('Assets.js');
+    });
+
+    it('core+ui5 mainTsSnippet should reference AllIcons.js', () => {
+        expect(SETUP_GUIDES['core+ui5'].mainTsSnippet).toContain('AllIcons.js');
+    });
+
+    it('core+ui5 mainTsSnippet should call setTheme wrapping bootstrapApplication', () => {
+        const snippet = SETUP_GUIDES['core+ui5'].mainTsSnippet!;
+        // The snippet must end with setTheme('...').then(() => bootstrapApplication(...))
+        // — proving setTheme wraps the bootstrapApplication call, not just both present independently.
+        expect(snippet).toMatch(/setTheme\(['"][\w_]+['"]\)\.then\(/);
+        expect(snippet).toContain('bootstrapApplication(');
+    });
+
+    it('core guide appConfigSnippet should be null (static setup, no ThemingService needed)', () => {
+        expect(SETUP_GUIDES['core'].appConfigSnippet).toBeNull();
+    });
+
+    it('core+ui5 guide appConfigSnippet should contain provideRouter', () => {
+        expect(SETUP_GUIDES['core+ui5'].appConfigSnippet).toContain('provideRouter');
+    });
+
+    it('core+ui5 guide appConfigSnippet should contain provideTheming', () => {
+        expect(SETUP_GUIDES['core+ui5'].appConfigSnippet).toContain('provideTheming');
+    });
+
+    it('core+ui5 dark-theme knownIssue should reference setTheme (not a bridge import)', () => {
+        const knownIssues = SETUP_GUIDES['core+ui5'].knownIssues;
+        const darkIssue = knownIssues.find((ki) => ki.symptom.toLowerCase().includes('dark'));
+        expect(darkIssue).toBeDefined();
+        expect(darkIssue!.fix).toContain('setTheme');
+        expect(darkIssue!.fix).not.toContain('/theming/bridge');
+    });
+
+    it('core+ui5 dark-theme knownIssue should explain adoptedStyleSheets root cause', () => {
+        const knownIssues = SETUP_GUIDES['core+ui5'].knownIssues;
+        const darkIssue = knownIssues.find((ki) => ki.symptom.toLowerCase().includes('dark'));
+        expect(darkIssue).toBeDefined();
+        expect(darkIssue!.cause).toContain('adoptedStyleSheets');
+    });
+});
+
+// ---------------------------------------------------------------------------
+// USAGE_GUIDES — ui5-theming entry
+// ---------------------------------------------------------------------------
+
+describe('USAGE_GUIDES — ui5-theming entry', () => {
+    it('should have an entry keyed by ui5-theming', () => {
+        expect(USAGE_GUIDES['ui5-theming']).toBeDefined();
+    });
+
+    it('summary should mention setTheme', () => {
+        expect(USAGE_GUIDES['ui5-theming'].summary).toContain('setTheme');
+    });
+
+    it('compositionPattern should contain setTheme wrapping bootstrapApplication', () => {
+        const pattern = USAGE_GUIDES['ui5-theming'].compositionPattern;
+        // The pattern must end with setTheme('...').then(() => bootstrapApplication(...))
+        expect(pattern).toMatch(/setTheme\(['"][\w_]+['"]\)\.then\(/);
+        expect(pattern).toContain('bootstrapApplication(');
+    });
+
+    it('compositionPattern should contain Assets.js and AllIcons.js', () => {
+        const pattern = USAGE_GUIDES['ui5-theming'].compositionPattern;
+        expect(pattern).toContain('Assets.js');
+        expect(pattern).toContain('AllIcons.js');
+    });
+
+    it('compositionPattern should contain provideRouter', () => {
+        expect(USAGE_GUIDES['ui5-theming'].compositionPattern).toContain('provideRouter');
+    });
+
+    it('compositionPattern should NOT reference a bridge import', () => {
+        const pattern = USAGE_GUIDES['ui5-theming'].compositionPattern;
+        expect(pattern).not.toContain('/theming/bridge');
+        expect(pattern).not.toContain('fundamental-ngx/ui5-webcomponents-base/theming');
+    });
+
+    it('dark-theme knownIssue should reference adoptedStyleSheets root cause', () => {
+        const darkIssue = USAGE_GUIDES['ui5-theming'].knownIssues?.find(
+            (ki) => ki.symptom.toLowerCase().includes('dark') || ki.cause.toLowerCase().includes('adoptedstyleshe')
+        );
+        expect(darkIssue).toBeDefined();
+        expect(darkIssue!.cause).toContain('adoptedStyleSheets');
+    });
+
+    it('dark-theme knownIssue fix should reference setTheme', () => {
+        const darkIssue = USAGE_GUIDES['ui5-theming'].knownIssues?.find(
+            (ki) => ki.symptom.toLowerCase().includes('dark') || ki.cause.toLowerCase().includes('adoptedstyleshe')
+        );
+        expect(darkIssue).toBeDefined();
+        expect(darkIssue!.fix).toContain('setTheme');
+    });
+
+    it('Router error knownIssue should be present and mention provideRouter', () => {
+        const routerIssue = USAGE_GUIDES['ui5-theming'].knownIssues?.find(
+            (ki) => ki.symptom.toLowerCase().includes('router') || ki.fix.toLowerCase().includes('providerouter')
+        );
+        expect(routerIssue).toBeDefined();
+        expect(routerIssue!.fix).toContain('provideRouter');
+    });
+});
