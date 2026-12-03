@@ -21,6 +21,7 @@ import { DatetimePickerComplexI18nExampleComponent } from './examples/datetime-p
 import { DatetimePickerLegendExample } from './examples/datetime-picker-legend-example/datetime-picker-legend-example';
 import { DateTimePickerUpdateOnBlurExampleComponent } from './examples/datetime-picker-update-on-blur-example/datetime-picker-update-on-blur-example.component';
 import { DatetimeProgramExampleComponent } from './examples/datetime-program-example/datetime-program-example.component';
+import { DatetimeReadonlyExampleComponent } from './examples/datetime-readonly-example/datetime-readonly-example.component';
 
 const datetimeUpdateOnBlurSrcTs =
     'datetime-picker-update-on-blur-example/datetime-picker-update-on-blur-example.component.ts';
@@ -41,6 +42,8 @@ const datetimeI18nComplexH = 'datetime-picker-complex-i18n-example/datetime-pick
 
 const dateTimeDisabledHtml = 'datetime-disabled-example/datetime-disabled-example.component.html';
 const dateTimeDisabledTs = 'datetime-disabled-example/datetime-disabled-example.component.ts';
+const dateTimeReadonlyHtml = 'datetime-readonly-example/datetime-readonly-example.component.html';
+const dateTimeReadonlyTs = 'datetime-readonly-example/datetime-readonly-example.component.ts';
 const dateTimeFormHtml = 'datetime-form-example/datetime-form-example.component.html';
 const dateTimeFormTs = 'datetime-form-example/datetime-form-example.component.ts';
 
@@ -64,6 +67,7 @@ const dateTimeLegendHtml = 'datetime-picker-legend-example/datetime-picker-legen
         DatetimePickerAllowNullExampleComponent,
         DatetimeFormatExampleComponent,
         DatetimeDisabledExampleComponent,
+        DatetimeReadonlyExampleComponent,
         DatetimeFormExampleComponent,
         DatetimeImportantComponent,
         DatetimePickerComplexI18nExampleComponent,
@@ -127,6 +131,20 @@ export class DatetimePickerDocsComponent {
             code: getAssetFromModuleAssets(dateTimeDisabledTs),
             fileName: 'datetime-disabled-example',
             component: 'DatetimeDisabledExampleComponent'
+        }
+    ];
+
+    datetimeReadonly: ExampleFile[] = [
+        {
+            language: 'html',
+            code: getAssetFromModuleAssets(dateTimeReadonlyHtml),
+            fileName: 'datetime-readonly-example'
+        },
+        {
+            language: 'typescript',
+            code: getAssetFromModuleAssets(dateTimeReadonlyTs),
+            fileName: 'datetime-readonly-example',
+            component: 'DatetimeReadonlyExampleComponent'
         }
     ];
 
