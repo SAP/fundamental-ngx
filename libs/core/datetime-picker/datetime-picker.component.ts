@@ -394,7 +394,7 @@ export class DatetimePickerComponent<D>
     private readonly _pickerTemplate: TemplateRef<any>;
 
     /** Whether the datetime picker is readonly. */
-    readonly = input(false, { transform: booleanAttribute });
+    readonly readonly = input(false, { transform: booleanAttribute });
 
     /**
      * Special days mark, it can be used by passing array of object with

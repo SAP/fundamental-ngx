@@ -18,6 +18,7 @@ const INPUT_GROUP_IDENTIFIER = 'platform-input-group-unit-test';
             name="example"
             [fdContentDensity]="contentDensity"
             [disabled]="disabled"
+            [readonly]="readonly"
             id="${INPUT_GROUP_IDENTIFIER}"
         >
             <fdp-input-group-addon>$</fdp-input-group-addon>
@@ -36,6 +37,7 @@ class InputGroupHostComponent {
 
     contentDensity: ContentDensityMode = ContentDensityMode.COZY;
     disabled = false;
+    readonly = false;
 }
 describe('InputGroup component', () => {
     let host: InputGroupHostComponent;
@@ -87,6 +89,39 @@ describe('InputGroup component', () => {
         host.disabled = true;
         fixture.detectChanges();
         expect(fixture.debugElement.query(By.css('.is-disabled'))).toBeTruthy();
+    });
+
+    describe('readonly', () => {
+        it('should default readonly to false', () => {
+            expect(host.readonly).toBeFalsy();
+            expect(fixture.debugElement.query(By.css('.is-readonly'))).toBeFalsy();
+        });
+
+        it('should add the is-readonly class when readonly', () => {
+            host.readonly = true;
+            fixture.detectChanges();
+            expect(fixture.debugElement.query(By.css('.is-readonly'))).toBeTruthy();
+        });
+
+        it('should set the native input to readonly', () => {
+            host.readonly = true;
+            fixture.detectChanges();
+            const inputEl = fixture.debugElement.query(By.css('input:not([type="button"])'));
+            expect(inputEl.nativeElement.readOnly).toBe(true);
+        });
+
+        it('should hide button add-ons when readonly', () => {
+            const hostElement = fixture.debugElement.nativeElement as HTMLElement;
+            expect(hostElement.textContent?.includes('Button')).toBeTruthy();
+
+            host.readonly = true;
+            fixture.detectChanges();
+
+            expect(hostElement.textContent?.includes('Button')).toBeFalsy();
+            // Non-button add-ons remain visible.
+            expect(hostElement.textContent?.includes('$')).toBeTruthy();
+            expect(hostElement.textContent?.includes('0.00')).toBeTruthy();
+        });
     });
 });
 
