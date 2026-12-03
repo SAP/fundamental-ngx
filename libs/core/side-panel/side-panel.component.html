@@ -23,8 +23,8 @@
     @if (!isSingleAction()) {
         <div
             class="fd-side-panel__toolbar"
-            role="toolbar"
-            aria-orientation="vertical"
+            [attr.role]="toolbarRole()"
+            [attr.aria-orientation]="toolbarRole() === 'toolbar' ? 'vertical' : null"
             [attr.aria-label]="ariaLabel() || actionsLabel()"
             (keydown)="onKeydown($event)"
         >

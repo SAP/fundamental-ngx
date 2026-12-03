@@ -205,6 +205,12 @@ export class SidePanelComponent {
     protected readonly isSingleAction = computed(() => this.items().length === 1);
 
     /**
+     * @hidden ARIA role for the toolbar wrapper.
+     * `toolbar` requires at least 3 interactive controls per ARIA spec; fall back to `group`.
+     */
+    protected readonly toolbarRole = computed(() => (this.items().length >= 3 ? 'toolbar' : 'group'));
+
+    /**
      * @hidden Whether the nav arrow should render in its "expanded" state.
      * - Single-action: expanded = content panel open.
      * - Multi-action: expanded = icons+label mode active.
@@ -590,11 +596,11 @@ export class SidePanelComponent {
                 nextIndex = this._nextNavSlot(currentSlot, -1);
                 break;
             case 'Home':
-                nextIndex = this._nextEnabledIndex(-1, 1);
+                nextIndex = 0;
                 break;
             case 'End':
                 // Land on the overflow toggle (last slot) when it exists.
-                nextIndex = hasOverflow ? visible : this._nextEnabledIndex(visible, -1);
+                nextIndex = visible + (hasOverflow ? 1 : 0) - 1;
                 break;
             case 'Enter':
             case ' ':
@@ -868,23 +874,13 @@ export class SidePanelComponent {
     /**
      * @hidden Find the next keyboard-navigable slot, including the overflow toggle.
      * Slot indices 0..(visibleItemCount-1) are action buttons; slot `visibleItemCount` is the toggle.
+     * Disabled items are included — per ARIA menuitem spec they must be focusable via keyboard.
      */
     private _nextNavSlot(current: number, step: number): number {
         const visible = this.visibleItemCount();
         const hasOverflow = this.overflowItems().length > 0;
         const navCount = visible + (hasOverflow ? 1 : 0);
-        const items = this.items();
-        let index = current;
-        for (let i = 0; i < navCount; i++) {
-            index = (index + step + navCount) % navCount;
-            if (index === visible) {
-                return index; // overflow toggle is always enabled
-            }
-            if (!items[index].disabled()) {
-                return index;
-            }
-        }
-        return current;
+        return (current + step + navCount) % navCount;
     }
 
     /** @hidden Move roving focus to the given index. */

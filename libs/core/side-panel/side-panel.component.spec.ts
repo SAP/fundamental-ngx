@@ -167,7 +167,7 @@ describe('SidePanelComponent', () => {
         expect(second.getAttribute('tabindex')).toBe('-1');
     });
 
-    it('should move roving focus with ArrowDown and skip disabled items', () => {
+    it('should move roving focus with ArrowDown, visiting disabled items', () => {
         const [first, second, disabled] = getOptions(fixture);
         const toolbar = getToolbar(fixture);
 
@@ -176,11 +176,11 @@ describe('SidePanelComponent', () => {
         expect(second.getAttribute('tabindex')).toBe('0');
         expect(first.getAttribute('tabindex')).toBe('-1');
 
-        // Wraps past the disabled third item back to the first.
+        // ARIA menuitem spec: disabled items must remain keyboard-focusable.
         toolbar.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
         fixture.detectChanges();
-        expect(first.getAttribute('tabindex')).toBe('0');
-        expect(disabled.getAttribute('tabindex')).toBe('-1');
+        expect(disabled.getAttribute('tabindex')).toBe('0');
+        expect(second.getAttribute('tabindex')).toBe('-1');
     });
 
     describe('mode toggle (multi-action)', () => {

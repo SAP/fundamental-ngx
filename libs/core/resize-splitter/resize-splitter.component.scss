@@ -1,4 +1,23 @@
+@mixin fd-reset {
+    font-size: var(--sapFontSize);
+    line-height: var(--sapContent_LineHeight);
+    color: var(--sapTextColor);
+    font-family: var(--sapFontFamily);
+    font-weight: normal;
+    box-sizing: border-box;
+    padding: 0;
+    margin: 0;
+    border: 0;
+
+    &::before,
+    &::after {
+        box-sizing: inherit;
+        font-size: inherit;
+    }
+}
+
 .fd-resize-splitter {
+    @include fd-reset();
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -11,6 +30,7 @@
     // ── Lines: gradient fade from grip outward, short and decorative ─────────
 
     &__line-before {
+        @include fd-reset();
         flex: 0 0 4rem;
         inline-size: 1rem;
         background-image: linear-gradient(to top, var(--sapGroup_ContentBorderColor), transparent);
@@ -23,6 +43,7 @@
     }
 
     &__line-after {
+        @include fd-reset();
         flex: 0 0 4rem;
         inline-size: 1rem;
         background-image: linear-gradient(to bottom, var(--sapGroup_ContentBorderColor), transparent);
@@ -53,6 +74,7 @@
     // ── Grip ─────────────────────────────────────────────────────────────────
 
     &__grip {
+        @include fd-reset();
         flex-shrink: 0;
         display: flex;
         align-items: center;
@@ -62,6 +84,7 @@
     }
 
     &__grip-icon {
+        @include fd-reset();
         color: var(--sapButton_Lite_TextColor, #0064d9);
         font-size: 1rem;
     }

@@ -1,4 +1,7 @@
-import { Directive, TemplateRef, inject } from '@angular/core';
+import { Directive, InjectionToken, TemplateRef, inject } from '@angular/core';
+
+/** Token for querying `SidePanelContentDirective` without a hard class reference. */
+export const FD_SIDE_PANEL_CONTENT = new InjectionToken<SidePanelContentDirective>('FdSidePanelContent');
 
 /**
  * Marks the content template of a side panel item (content group).
@@ -16,7 +19,8 @@ import { Directive, TemplateRef, inject } from '@angular/core';
  * ```
  */
 @Directive({
-    selector: '[fdSidePanelContent]'
+    selector: '[fdSidePanelContent]',
+    providers: [{ provide: FD_SIDE_PANEL_CONTENT, useExisting: SidePanelContentDirective }]
 })
 export class SidePanelContentDirective {
     /** Reference to the captured content template. */

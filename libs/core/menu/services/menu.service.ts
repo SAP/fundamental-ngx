@@ -293,24 +293,24 @@ export class MenuService implements OnDestroy {
                 this.setFocused(this.focusedNode.parent.item);
             }
         } else if (KeyUtil.isKeyCode(event, DOWN_ARROW)) {
-            const closest = this._closestEnabled(this.focusedNode, 'down');
-            if (closest) {
-                this.setFocused(closest.item);
+            const next = this._closestItem(this.focusedNode, 'down');
+            if (next) {
+                this.setFocused(next.item);
             }
         } else if (KeyUtil.isKeyCode(event, UP_ARROW)) {
-            const closest = this._closestEnabled(this.focusedNode, 'up');
-            if (closest) {
-                this.setFocused(closest.item);
+            const prev = this._closestItem(this.focusedNode, 'up');
+            if (prev) {
+                this.setFocused(prev.item);
             }
         } else if (KeyUtil.isKeyCode(event, HOME)) {
-            const firstEnabled = this._boundaryEnabled(this.focusedNode, 'start');
-            if (firstEnabled) {
-                this.setFocused(firstEnabled.item);
+            const first = this._boundaryItem(this.focusedNode, 'start');
+            if (first) {
+                this.setFocused(first.item);
             }
         } else if (KeyUtil.isKeyCode(event, END)) {
-            const lastEnabled = this._boundaryEnabled(this.focusedNode, 'end');
-            if (lastEnabled) {
-                this.setFocused(lastEnabled.item);
+            const last = this._boundaryItem(this.focusedNode, 'end');
+            if (last) {
+                this.setFocused(last.item);
             }
         } else if (KeyUtil.isKeyCode(event, ESCAPE) && this.menuComponent.closeOnEscapeKey()) {
             this.menuComponent.close();
@@ -343,8 +343,8 @@ export class MenuService implements OnDestroy {
         this.menuComponent?.activePath.emit(this.activeNodePath.map((node) => node.item) as MenuItemComponent[]);
     }
 
-    /** @hidden Depending on direction returns closest enabled sibling of given node */
-    private _closestEnabled(node: MenuNode, direction: 'up' | 'down'): MenuNode | null {
+    /** @hidden Depending on direction returns closest sibling (including disabled) of given node */
+    private _closestItem(node: MenuNode, direction: 'up' | 'down'): MenuNode | null {
         const siblings =
             direction === 'up' ? [...(this._nodeSiblings(node) ?? [])].reverse() : this._nodeSiblings(node);
 
@@ -352,7 +352,7 @@ export class MenuService implements OnDestroy {
             const startIndex = siblings.indexOf(node) + 1;
 
             for (let i = startIndex; i < siblings.length; i++) {
-                if (siblings[i].item && !siblings[i].item?.disabled) {
+                if (siblings[i].item) {
                     return siblings[i];
                 }
             }
@@ -361,8 +361,8 @@ export class MenuService implements OnDestroy {
         return null;
     }
 
-    /** @hidden Returns first/last enabled sibling for Home/End keyboard support */
-    private _boundaryEnabled(node: MenuNode, position: 'start' | 'end'): MenuNode | null {
+    /** @hidden Returns first/last sibling (including disabled) for Home/End keyboard support */
+    private _boundaryItem(node: MenuNode, position: 'start' | 'end'): MenuNode | null {
         const siblings = this._nodeSiblings(node);
 
         if (!siblings?.length) {
@@ -370,6 +370,6 @@ export class MenuService implements OnDestroy {
         }
 
         const items = position === 'start' ? siblings : [...siblings].reverse();
-        return items.find((sibling) => sibling.item && !sibling.item.disabled) ?? null;
+        return items.find((sibling) => sibling.item) ?? null;
     }
 }

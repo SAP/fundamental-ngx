@@ -1,5 +1,5 @@
 import { booleanAttribute, Component, contentChild, input, ViewEncapsulation } from '@angular/core';
-import { SidePanelContentDirective } from './side-panel-content.directive';
+import { FD_SIDE_PANEL_CONTENT } from './side-panel-content.directive';
 
 let sidePanelItemId = 0;
 
@@ -38,5 +38,5 @@ export class SidePanelItemComponent {
     readonly disabled = input(false, { transform: booleanAttribute });
 
     /** @hidden Captured content template, rendered by the parent while the item is active. */
-    readonly content = contentChild(SidePanelContentDirective);
+    readonly content = contentChild(FD_SIDE_PANEL_CONTENT);
 }
