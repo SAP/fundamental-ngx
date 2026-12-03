@@ -1,3 +1,13 @@
+## 0.66.2-rc.10 (2026-12-03)
+
+### 🚀 Features
+
+- **mcp:** surface UI5 prerequisites and theming recipe in MCP tools ([#14724](https://github.com/SAP/fundamental-ngx/pull/14724))
+
+### ❤️ Thank You
+
+- Maria Dineva @MariaIDineva
+
 ## 0.66.2-rc.9 (2026-12-02)
 
 This was a version bump only for mcp-server to align it with other projects, there were no code changes.

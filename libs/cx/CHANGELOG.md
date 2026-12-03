@@ -1,3 +1,7 @@
+## 0.66.2-rc.10 (2026-12-03)
+
+This was a version bump only for cx to align it with other projects, there were no code changes.
+
 ## 0.66.2-rc.9 (2026-12-02)
 
 This was a version bump only for cx to align it with other projects, there were no code changes.
