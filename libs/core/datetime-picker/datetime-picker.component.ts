@@ -103,7 +103,8 @@ import { FD_DATETIME_PICKER_COMPONENT, FD_DATETIME_PICKER_MOBILE_CONFIG } from '
     encapsulation: ViewEncapsulation.None,
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: {
-        class: 'fd-datetime'
+        class: 'fd-datetime',
+        '[class.fd-datetime--readonly]': 'readonly()'
     },
     imports: [
         NgTemplateOutlet,
@@ -392,6 +393,9 @@ export class DatetimePickerComponent<D>
     @ViewChild('pickerTemplate')
     private readonly _pickerTemplate: TemplateRef<any>;
 
+    /** Whether the datetime picker is readonly. */
+    readonly readonly = input(false, { transform: booleanAttribute });
+
     /**
      * Special days mark, it can be used by passing array of object with
      * Special day number, list 1-20 [class:`fd-calendar__item--legend-{{number}}`] is available there:
@@ -567,7 +571,9 @@ export class DatetimePickerComponent<D>
 
     /** @hidden */
     ngAfterViewInit(): void {
-        this._InitialiseVariablesInMessageService();
+        if (!this.readonly()) {
+            this._InitialiseVariablesInMessageService();
+        }
 
         if (this.mobile) {
             this._setUpMobileMode();
@@ -596,6 +602,9 @@ export class DatetimePickerComponent<D>
 
     /** Toggles the popover. */
     togglePopover(): void {
+        if (this.disabled || this.readonly()) {
+            return;
+        }
         if (this.isOpen) {
             this.closePopover();
         } else {
@@ -622,7 +631,7 @@ export class DatetimePickerComponent<D>
 
     /** Opens the popover. */
     openPopover(): void {
-        if (!this.isOpen && !this.disabled) {
+        if (!this.isOpen && !this.disabled && !this.readonly()) {
             this._focusTrapService?.pauseCurrentFocusTrap();
             this._showPopoverContents = true;
             this._changeDetRef.detectChanges();

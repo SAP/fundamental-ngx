@@ -1,0 +1,12 @@
+<fdp-form-group columnLayout="XL1-L1-M1-S1">
+    <fdp-form-field id="readonlyDatePicker" [column]="1" [rank]="1" label="Readonly Date Picker:">
+        <fdp-date-picker
+            name="readonlyDatePicker"
+            type="single"
+            [readonly]="true"
+            [(ngModel)]="date"
+            dateInputLabel="date input mm/dd/yyyy"
+        >
+        </fdp-date-picker>
+    </fdp-form-field>
+</fdp-form-group>

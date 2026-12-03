@@ -402,6 +402,9 @@ export class DatePickerComponent<D>
     @ViewChildren(CalendarComponent)
     private readonly _calendars: QueryList<CalendarComponent<D>>;
 
+    /** Whether the date picker is readonly. */
+    readonly readonly = input(false, { transform: booleanAttribute });
+
     /** Whether to display the calendar legend below the calendar. Default is false. */
     showCalendarLegend = input(false, { transform: booleanAttribute });
 
@@ -597,7 +600,9 @@ export class DatePickerComponent<D>
 
     /** @hidden */
     ngAfterViewInit(): void {
-        this._InitialiseVariablesInMessageService();
+        if (!this.readonly()) {
+            this._InitialiseVariablesInMessageService();
+        }
 
         this._calendars.changes.pipe(startWith(null), takeUntilDestroyed(this._destroyRef)).subscribe(() => {
             const calendar = this._calendars.first;
@@ -642,7 +647,7 @@ export class DatePickerComponent<D>
 
     /** Opens the calendar */
     openCalendar(): void {
-        if (this.disabled) {
+        if (this.disabled || this.readonly()) {
             return;
         }
         this._setOpenState(true);
@@ -651,7 +656,7 @@ export class DatePickerComponent<D>
 
     /** Toggles the calendar open or closed */
     toggleCalendar(): void {
-        if (this.disabled) {
+        if (this.disabled || this.readonly()) {
             return;
         }
         this._setOpenState(!this.isOpen);
@@ -1004,6 +1009,9 @@ export class DatePickerComponent<D>
 
     /** @hidden */
     _changeMessageVisibility(): void {
+        if (this.readonly()) {
+            return;
+        }
         if (this.isOpen) {
             this._popoverFormMessage.hide();
         } else {

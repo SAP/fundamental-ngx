@@ -52,6 +52,44 @@ describe('TimePickerComponent', () => {
         expect(retVal).toEqual(newTime);
     });
 
+    describe('readonly', () => {
+        it('should default readonly to false', () => {
+            expect(component.readonly()).toBe(false);
+        });
+
+        it('should not open the popover on input group click when readonly', () => {
+            fixture.componentRef.setInput('readonly', true);
+            fixture.detectChanges();
+            component.isOpen = false;
+            component._inputGroupClicked(new MouseEvent('click'));
+            expect(component.isOpen).toBeFalsy();
+        });
+
+        it('should not toggle the popover on add-on button click when readonly', () => {
+            fixture.componentRef.setInput('readonly', true);
+            fixture.detectChanges();
+            component.isOpen = false;
+            component._addOnButtonClicked();
+            expect(component.isOpen).toBeFalsy();
+        });
+
+        it('should not initialise the message service on view init when readonly', () => {
+            fixture.componentRef.setInput('readonly', true);
+            fixture.detectChanges();
+            const initSpy = jest.spyOn(component as any, 'initialiseVariablesInMessageService');
+            component.ngAfterViewInit();
+            expect(initSpy).not.toHaveBeenCalled();
+        });
+
+        it('should initialise the message service on view init when not readonly', () => {
+            fixture.componentRef.setInput('readonly', false);
+            fixture.detectChanges();
+            const initSpy = jest.spyOn(component as any, 'initialiseVariablesInMessageService');
+            component.ngAfterViewInit();
+            expect(initSpy).toHaveBeenCalled();
+        });
+    });
+
     describe('handles input field changes', () => {
         it('should be in valid state if input value can be parsed', () => {
             const newTime = new FdDate().setTime(15, 30, 0);

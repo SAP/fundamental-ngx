@@ -61,6 +61,56 @@ describe('DatetimePickerComponent', () => {
         expect(component.isOpen).toBe(false);
     });
 
+    describe('readonly', () => {
+        it('should default readonly to false', () => {
+            expect(component.readonly()).toBe(false);
+        });
+
+        it('should not open the popover when readonly', () => {
+            fixture.componentRef.setInput('readonly', true);
+            fixture.detectChanges();
+            component.isOpen = false;
+            component.openPopover();
+            expect(component.isOpen).toBe(false);
+        });
+
+        it('should not toggle the popover open when readonly', () => {
+            fixture.componentRef.setInput('readonly', true);
+            fixture.detectChanges();
+            component.isOpen = false;
+            component.togglePopover();
+            expect(component.isOpen).toBe(false);
+        });
+
+        it('should apply the fd-datetime--readonly host class when readonly', () => {
+            fixture.componentRef.setInput('readonly', true);
+            fixture.detectChanges();
+            expect(fixture.nativeElement.classList.contains('fd-datetime--readonly')).toBe(true);
+        });
+
+        it('should not apply the fd-datetime--readonly host class when not readonly', () => {
+            fixture.componentRef.setInput('readonly', false);
+            fixture.detectChanges();
+            expect(fixture.nativeElement.classList.contains('fd-datetime--readonly')).toBe(false);
+        });
+
+        it('should not initialise the message service on view init when readonly', () => {
+            fixture.componentRef.setInput('readonly', true);
+            fixture.detectChanges();
+            const initSpy = jest.spyOn(component as any, '_InitialiseVariablesInMessageService');
+            component.ngAfterViewInit();
+            expect(initSpy).not.toHaveBeenCalled();
+        });
+
+        it('should initialise the message service on view init when not readonly', () => {
+            fixture.componentRef.setInput('readonly', false);
+            fixture.detectChanges();
+            const initSpy = jest.spyOn(component as any, '_InitialiseVariablesInMessageService');
+            component.ngAfterViewInit();
+            expect(initSpy).toHaveBeenCalled();
+        });
+    });
+
     it('should close the calendar', () => {
         component.isOpen = true;
         component.setInvalidDateInputHandler(true);
