@@ -7,34 +7,39 @@
     }
 </ng-template>
 <ng-template #desktopTemplate>
-    <fd-popover
-        [(isOpen)]="isOpen"
-        (beforeOpen)="_beforePopoverOpen()"
-        (isOpenChange)="_onOpenStateChanged($event)"
-        [triggers]="[]"
-        [placement]="placement"
-        [disabled]="disabled"
-        [focusTrapped]="true"
-        [focusAutoCapture]="false"
-        [appendTo]="appendTo"
-    >
-        <fd-popover-control>
-            <ng-template [ngTemplateOutlet]="controlTemplate"></ng-template>
-        </fd-popover-control>
-        <fd-popover-body [attr.aria-expanded]="isOpen" [attr.aria-hidden]="!isOpen">
-            @if (_showPopoverContents) {
-                <ng-template [ngTemplateOutlet]="popoverMessageTemplate"></ng-template>
-                <ng-content></ng-content>
-                <ng-template [ngTemplateOutlet]="calendarTemplate"></ng-template>
-            }
-        </fd-popover-body>
-    </fd-popover>
+    @if (readonly()) {
+        <ng-template [ngTemplateOutlet]="controlTemplate"></ng-template>
+    } @else {
+        <fd-popover
+            [(isOpen)]="isOpen"
+            (beforeOpen)="_beforePopoverOpen()"
+            (isOpenChange)="_onOpenStateChanged($event)"
+            [triggers]="[]"
+            [placement]="placement"
+            [disabled]="disabled"
+            [focusTrapped]="true"
+            [focusAutoCapture]="false"
+            [appendTo]="appendTo"
+        >
+            <fd-popover-control>
+                <ng-template [ngTemplateOutlet]="controlTemplate"></ng-template>
+            </fd-popover-control>
+            <fd-popover-body [attr.aria-expanded]="isOpen" [attr.aria-hidden]="!isOpen">
+                @if (_showPopoverContents) {
+                    <ng-template [ngTemplateOutlet]="popoverMessageTemplate"></ng-template>
+                    <ng-content></ng-content>
+                    <ng-template [ngTemplateOutlet]="calendarTemplate"></ng-template>
+                }
+            </fd-popover-body>
+        </fd-popover>
+    }
 </ng-template>
 <ng-template #controlTemplate>
     <fd-input-group
         #inputGroupComponent
         [state]="state"
         [disabled]="disabled"
+        [readonly]="readonly()"
         [isControl]="true"
         [button]="true"
         [buttonFocusable]="buttonFocusable"
@@ -49,6 +54,7 @@
             class="fd-input"
             fd-input-group-input
             [disabled]="disabled"
+            [readonly]="readonly()"
             [placeholder]="placeholder"
             [attr.id]="inputId"
             aria-haspopup="grid"

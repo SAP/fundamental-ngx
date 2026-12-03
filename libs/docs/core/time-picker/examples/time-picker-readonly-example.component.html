@@ -1,0 +1,6 @@
+<fd-time-picker [readonly]="true" [(ngModel)]="timeObject"></fd-time-picker>
+<br />
+Selected Time:
+@if (timeObject) {
+    {{ timeObject.toDate() | date: 'shortTime' }}
+}
