@@ -300,8 +300,28 @@ export class PlatformMultiInputComponent extends BaseMultiInput implements OnIni
         this.detectChanges();
     }
 
+    /** @hidden Called on input focus — mark as touched, then expand the tokenizer unless readonly. */
+    onInputFocus(): void {
+        this.onTouched();
+        if (this.readonly) {
+            return;
+        }
+        this.tokenizer._showAllTokens();
+    }
+
+    /** @hidden Called on input blur — collapse the tokenizer unless readonly. */
+    onInputBlur(): void {
+        if (this.readonly) {
+            return;
+        }
+        this.tokenizer._hideTokens();
+    }
+
     /** @hidden */
     addOnButtonClick(event: Event): void {
+        if (this.readonly) {
+            return;
+        }
         if (isFunction(this.addOnButtonClickFn)) {
             this.addOnButtonClickFn();
             return;
@@ -325,6 +345,9 @@ export class PlatformMultiInputComponent extends BaseMultiInput implements OnIni
 
     /** @hidden */
     moreClicked(): void {
+        if (this.readonly) {
+            return;
+        }
         this.open();
         this._suggestions = this.selected;
         this.markForCheck();

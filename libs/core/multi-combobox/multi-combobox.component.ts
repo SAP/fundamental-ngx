@@ -663,6 +663,11 @@ export class MultiComboboxComponent<T = any> extends BaseMultiCombobox<T> implem
 
     /** @hidden */
     _moreClicked(): void {
+        // In readonly mode the tokenizer shows hidden tokens in its own overflow popover;
+        // the selection dropdown must stay closed.
+        if (this._cva.readonly) {
+            return;
+        }
         const selectedSuggestions = this._selectedSuggestions();
         this._suggestions.set(
             this.isGroup()

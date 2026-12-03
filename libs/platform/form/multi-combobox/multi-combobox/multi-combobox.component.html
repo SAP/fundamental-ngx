@@ -28,11 +28,12 @@
             [state]="state"
             [buttonFocusable]="buttonFocusable"
             [button]="!readonly"
-            [glyph]="!readonly ? 'navigation-down-arrow' : ' '"
+            [glyph]="!readonly ? 'navigation-down-arrow' : ''"
             [isControl]="true"
-            [disabled]="disabled || readonly"
+            [disabled]="disabled"
+            [readonly]="readonly"
             [isExpanded]="!mobile && isOpen && _suggestions.length > 0"
-            [attr.aria-disabled]="disabled || readonly"
+            [attr.aria-disabled]="disabled"
             [attr.aria-readonly]="readonly"
             [glyphAriaLabel]="ariaLabel || ('platformMultiCombobox.inputGlyphAriaLabel' | fdTranslate)()"
             [iconTitle]="addonIconTitle || ('platformMultiCombobox.inputGlyphAriaLabel' | fdTranslate)()"
@@ -44,14 +45,16 @@
                 #tokenizer
                 [compactCollapse]="true"
                 [tokenizerFocusable]="false"
-                [showOverflowPopover]="false"
+                [showOverflowPopover]="readonly"
+                [disableKeyboardDeletion]="readonly"
+                [class.fd-tokenizer--readonly]="readonly"
                 class="fdp-multi-combobox-tokenizer-custom"
                 (moreClickedEvent)="moreClicked()"
                 fdMultiAnnouncer
                 [multiAnnouncerOptions]="_suggestions"
             >
                 @for (token of _selectedSuggestions; track token.label) {
-                    <fd-token [readOnly]="disabled" (onCloseClick)="removeToken(token, $event)">
+                    <fd-token [readOnly]="readonly" [disabled]="disabled" (onCloseClick)="removeToken(token, $event)">
                         {{ token.label }}
                     </fd-token>
                 }
@@ -81,8 +84,8 @@
                     [(ngModel)]="inputText"
                     (ngModelChange)="searchTermChanged()"
                     [attr.placeholder]="_selectedSuggestions.length ? null : placeholder"
-                    (focus)="onTouched(); tokenizer._showAllTokens()"
-                    (blur)="!mobile && onBlur($event); tokenizer._hideTokens()"
+                    (focus)="onTouched(); !readonly && tokenizer._showAllTokens()"
+                    (blur)="!mobile && onBlur($event); !readonly && tokenizer._hideTokens()"
                     [attr.aria-expanded]="isOpen"
                     [readonly]="readonly"
                     [attr.aria-readonly]="readonly"
@@ -103,9 +106,10 @@
         [state]="state"
         [buttonFocusable]="false"
         [isControl]="true"
-        [disabled]="disabled || readonly"
+        [disabled]="disabled"
+        [readonly]="readonly"
         [isExpanded]="!mobile && isOpen && _suggestions.length > 0"
-        [attr.aria-disabled]="disabled || readonly"
+        [attr.aria-disabled]="disabled"
         [attr.aria-readonly]="readonly"
         [glyphAriaLabel]="ariaLabel"
     >
