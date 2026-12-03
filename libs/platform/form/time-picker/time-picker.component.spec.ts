@@ -141,6 +141,55 @@ describe('PlatformTimePickerComponent', () => {
     });
 });
 
+@Component({
+    selector: 'fdp-test-time-picker-readonly',
+    template: ` <fdp-time-picker [readonly]="readonly"></fdp-time-picker> `,
+    standalone: true,
+    imports: [PlatformTimePickerModule, FdDatetimeModule]
+})
+class TestTimePickerReadonlyComponent {
+    @ViewChild(PlatformTimePickerComponent) timePicker: PlatformTimePickerComponent<FdDate>;
+
+    readonly = false;
+}
+
+describe('TestTimePickerReadonlyComponent', () => {
+    let component: TestTimePickerReadonlyComponent;
+    let fixture: ComponentFixture<TestTimePickerReadonlyComponent>;
+
+    beforeEach(() => {
+        TestBed.configureTestingModule({
+            imports: [TestTimePickerReadonlyComponent]
+        }).compileComponents();
+
+        fixture = TestBed.createComponent(TestTimePickerReadonlyComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+    });
+
+    it('should default readonly to false', () => {
+        expect(component.timePicker.timePickerComponent.readonly()).toBe(false);
+    });
+
+    it('should pass readonly to the underlying time picker', () => {
+        component.readonly = true;
+        fixture.detectChanges();
+
+        expect(component.timePicker.readonly).toBe(true);
+        expect(component.timePicker.timePickerComponent.readonly()).toBe(true);
+    });
+
+    it('should not open the popover on input group click when readonly', () => {
+        component.readonly = true;
+        fixture.detectChanges();
+
+        const fdTimePicker = component.timePicker.timePickerComponent;
+        fdTimePicker.isOpen = false;
+        fdTimePicker._inputGroupClicked(new MouseEvent('click'));
+        expect(fdTimePicker.isOpen).toBeFalsy();
+    });
+});
+
 const TIME_PICKER_IDENTIFIER = 'platform-time-picker-unit-test';
 
 runValueAccessorTests({

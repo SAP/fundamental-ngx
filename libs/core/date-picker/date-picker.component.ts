@@ -403,7 +403,7 @@ export class DatePickerComponent<D>
     private readonly _calendars: QueryList<CalendarComponent<D>>;
 
     /** Whether the date picker is readonly. */
-    readonly = input(false, { transform: booleanAttribute });
+    readonly readonly = input(false, { transform: booleanAttribute });
 
     /** Whether to display the calendar legend below the calendar. Default is false. */
     showCalendarLegend = input(false, { transform: booleanAttribute });
