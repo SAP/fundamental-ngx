@@ -3,6 +3,11 @@ $block: fd-datetime;
 .#{$block} {
     display: block;
 
+    &--readonly {
+        display: inline-block;
+        max-width: 100%;
+    }
+
     &__bar {
         overflow: hidden;
     }

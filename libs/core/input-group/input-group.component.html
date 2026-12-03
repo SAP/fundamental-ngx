@@ -14,40 +14,42 @@
     <ng-content></ng-content>
     @if (!addOnElement && (glyph || addOnText)) {
         @if (button) {
-            <span
-                fd-input-group-addon
-                [button]="true"
-                [placement]="placement"
-                [class.fd-shellbar__input-group-addon]="inShellbar"
-            >
-                <button
-                    fd-button
-                    fdInputGroupAddonButton
-                    type="button"
-                    [attr.aria-hidden]="addonButtonAriaHidden"
-                    [fdType]="inShellbar ? 'standard' : 'transparent'"
-                    [id]="_addOnButtonId"
-                    [attr.tabindex]="buttonFocusable ? 0 : -1"
-                    [glyph]="glyph"
-                    [glyphFont]="glyphFont"
-                    [class.fd-shellbar__button]="inShellbar"
-                    [class.is-expanded]="isExpanded"
-                    [attr.aria-haspopup]="isControl"
-                    [attr.aria-expanded]="inShellbar ? isExpanded : null"
-                    [ariaLabel]="glyphAriaLabel || glyph || addOnText"
-                    [attr.aria-controls]="_inputId"
-                    [attr.title]="glyphAriaLabel || glyph"
-                    [disabled]="_cvaControl.cvaDirective?.disabled"
-                    (mousedown)="_preventFocus($event)"
-                    (keydown.enter)="$event.preventDefault()"
-                    (keyup.enter)="_buttonClicked($event)"
-                    (click)="_buttonClicked($event)"
+            @if (!_cvaControl.cvaDirective?.readonly) {
+                <span
+                    fd-input-group-addon
+                    [button]="true"
+                    [placement]="placement"
+                    [class.fd-shellbar__input-group-addon]="inShellbar"
                 >
-                    @if (!glyph) {
-                        {{ addOnText }}
-                    }
-                </button>
-            </span>
+                    <button
+                        fd-button
+                        fdInputGroupAddonButton
+                        type="button"
+                        [attr.aria-hidden]="addonButtonAriaHidden"
+                        [fdType]="inShellbar ? 'standard' : 'transparent'"
+                        [id]="_addOnButtonId"
+                        [attr.tabindex]="buttonFocusable ? 0 : -1"
+                        [glyph]="glyph"
+                        [glyphFont]="glyphFont"
+                        [class.fd-shellbar__button]="inShellbar"
+                        [class.is-expanded]="isExpanded"
+                        [attr.aria-haspopup]="isControl"
+                        [attr.aria-expanded]="inShellbar ? isExpanded : null"
+                        [ariaLabel]="glyphAriaLabel || glyph || addOnText"
+                        [attr.aria-controls]="_inputId"
+                        [attr.title]="glyphAriaLabel || glyph"
+                        [disabled]="_cvaControl.cvaDirective?.disabled"
+                        (mousedown)="_preventFocus($event)"
+                        (keydown.enter)="$event.preventDefault()"
+                        (keyup.enter)="_buttonClicked($event)"
+                        (click)="_buttonClicked($event)"
+                    >
+                        @if (!glyph) {
+                            {{ addOnText }}
+                        }
+                    </button>
+                </span>
+            }
         } @else {
             <span fd-input-group-addon [id]="_addOnNonButtonId" [placement]="placement">
                 @if (!glyph) {
@@ -73,6 +75,7 @@
         fd-input-group-input
         [type]="type"
         [class.is-disabled]="!!_cvaControl.cvaDirective?.disabled"
+        [class.is-readonly]="!!_cvaControl.cvaDirective?.readonly"
         [disabled]="!!_cvaControl.cvaDirective?.disabled"
         [readonly]="_cvaControl.cvaDirective?.readonly"
         [attr.placeholder]="_cvaControl.cvaDirective?.placeholder || null"

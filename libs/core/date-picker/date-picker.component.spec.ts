@@ -66,6 +66,44 @@ describe('DatePickerComponent', () => {
         expect(component.isOpen).toBeFalsy();
     });
 
+    describe('readonly', () => {
+        it('should default readonly to false', () => {
+            expect(component.readonly()).toBe(false);
+        });
+
+        it('should not open the calendar when readonly', () => {
+            fixture.componentRef.setInput('readonly', true);
+            fixture.detectChanges();
+            component.isOpen = false;
+            component.openCalendar();
+            expect(component.isOpen).toBeFalsy();
+        });
+
+        it('should not toggle the calendar open when readonly', () => {
+            fixture.componentRef.setInput('readonly', true);
+            fixture.detectChanges();
+            component.isOpen = false;
+            component.toggleCalendar();
+            expect(component.isOpen).toBeFalsy();
+        });
+
+        it('should not initialise the message service on view init when readonly', () => {
+            fixture.componentRef.setInput('readonly', true);
+            fixture.detectChanges();
+            const initSpy = jest.spyOn(component as any, '_InitialiseVariablesInMessageService');
+            component.ngAfterViewInit();
+            expect(initSpy).not.toHaveBeenCalled();
+        });
+
+        it('should initialise the message service on view init when not readonly', () => {
+            fixture.componentRef.setInput('readonly', false);
+            fixture.detectChanges();
+            const initSpy = jest.spyOn(component as any, '_InitialiseVariablesInMessageService');
+            component.ngAfterViewInit();
+            expect(initSpy).toHaveBeenCalled();
+        });
+    });
+
     it('should close the calendar', () => {
         component.isOpen = true;
         component._isInvalidDateInput = true;

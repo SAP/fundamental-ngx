@@ -75,10 +75,26 @@
 <separator></separator>
 
 <fd-docs-section-title id="disabled" componentName="datetime-picker"> Disabled State </fd-docs-section-title>
+<description>
+    The datetime picker can be disabled by setting the <code>[disabled]="true"</code> input property. When disabled, the
+    user cannot interact with the datetime picker or open the calendar.
+</description>
 <component-example>
     <fd-datetime-disabled-example></fd-datetime-disabled-example>
 </component-example>
 <code-example [exampleFiles]="datetimeDisabled"></code-example>
+
+<separator></separator>
+
+<fd-docs-section-title id="readonly" componentName="datetime-picker"> Readonly State </fd-docs-section-title>
+<description>
+    The datetime picker can be set to readonly by setting the <code>[readonly]="true"</code> input property. When
+    readonly, the user can view the selected date and time but cannot modify it or open the calendar.
+</description>
+<component-example>
+    <fd-datetime-readonly-example></fd-datetime-readonly-example>
+</component-example>
+<code-example [exampleFiles]="datetimeReadonly"></code-example>
 
 <separator></separator>
 

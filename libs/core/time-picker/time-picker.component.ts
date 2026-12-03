@@ -1,5 +1,6 @@
 import {
     AfterViewInit,
+    booleanAttribute,
     ChangeDetectionStrategy,
     ChangeDetectorRef,
     Component,
@@ -276,6 +277,9 @@ export class TimePickerComponent<D>
      */
     readonly minuteStep = input<number>(1);
 
+    /** Whether the time picker is readonly. */
+    readonly readonly = input(false, { transform: booleanAttribute });
+
     /** @hidden */
     _message: string | null = null;
 
@@ -376,7 +380,9 @@ export class TimePickerComponent<D>
 
     /** @hidden */
     ngAfterViewInit(): void {
-        this.initialiseVariablesInMessageService();
+        if (!this.readonly()) {
+            this.initialiseVariablesInMessageService();
+        }
     }
 
     /**
@@ -473,7 +479,7 @@ export class TimePickerComponent<D>
 
     /** @hidden */
     _inputGroupClicked($event: MouseEvent): void {
-        if (!this.isOpen && !this.disabled) {
+        if (!this.isOpen && !this.disabled && !this.readonly()) {
             $event.stopPropagation();
             this._setIsOpen(true);
         }
@@ -481,7 +487,7 @@ export class TimePickerComponent<D>
 
     /** @hidden */
     _addOnButtonClicked(): void {
-        if (!this.disabled) {
+        if (!this.disabled && !this.readonly()) {
             this._setIsOpen(!this.isOpen);
         }
     }
