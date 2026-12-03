@@ -5,7 +5,7 @@
     <button fd-button value="xl">XL</button>
 </fd-segmented-button>
 <div [style.margin-top.px]="60" [style.maxWidth]="sizesWidth[currentSize] + 'px'">
-    <fd-shellbar [size]="currentSize">
+    <fd-shellbar role="group" [size]="currentSize">
         <fd-shellbar-branding [interactiveBranding]="true" ariaLabel="SAP Product Identifier Home">
             <fd-shellbar-logo>
                 <a class="fd-shellbar__logo fd-shellbar__logo--image-replaced" aria-label="SAP"></a>
