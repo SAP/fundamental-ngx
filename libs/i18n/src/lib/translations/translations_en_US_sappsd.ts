@@ -488,7 +488,7 @@ export default {
         detailsActionAriaLabel: '[[[ƌēţąįĺ∙∙∙∙∙∙∙∙]]]'
     },
     platformSearchField: {
-        advancedFilterButtonTitle: 'Advanced filter',
+        advancedFilterButtonTitle: '[[[Āƌʋąŋċēƌ ƒįĺţēŗ∙∙∙∙]]]',
         allButtonLabel: '[[[Āĺĺ∙]]]',
         cancelLabel: '[[[Ĉąŋċēĺ∙∙∙∙∙∙∙∙]]]',
         clearButtonTitle: '[[[Ĉĺēąŗ Ŝēąŗċĥ∙∙∙∙∙∙∙]]]',
