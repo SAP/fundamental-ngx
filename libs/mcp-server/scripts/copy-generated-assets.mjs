@@ -4,8 +4,8 @@
  * Nx's @nx/js:tsc asset globber which silently skips gitignored files.
  * Fails the build if the catalog is missing or empty.
  */
-import { readFileSync, copyFileSync, mkdirSync, existsSync } from 'fs';
-import { join, dirname } from 'path';
+import { copyFileSync, existsSync, mkdirSync, readFileSync } from 'fs';
+import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 
 const root = join(fileURLToPath(import.meta.url), '../../../..');
