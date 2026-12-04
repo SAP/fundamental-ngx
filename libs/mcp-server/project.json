@@ -19,7 +19,7 @@
         "ui5-webcomponents"
     ],
     "targets": {
-        "build": {
+        "build-tsc": {
             "executor": "@nx/js:tsc",
             "outputs": ["{options.outputPath}"],
             "dependsOn": ["extract-metadata"],
@@ -35,6 +35,16 @@
                         "output": "./src"
                     }
                 ]
+            }
+        },
+        "build": {
+            "executor": "nx:run-commands",
+            "cache": false,
+            "dependsOn": ["build-tsc"],
+            "outputs": ["{workspaceRoot}/dist/libs/mcp-server"],
+            "options": {
+                "command": "node libs/mcp-server/scripts/copy-generated-assets.mjs",
+                "cwd": "{workspaceRoot}"
             }
         },
         "prepare": {
