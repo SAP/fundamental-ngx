@@ -16,18 +16,3 @@ fd-menu {
 .fd-menu__subtitle:not(.fd-menu__subtitle--truncate) {
     white-space: normal;
 }
-
-// ARIA menuitem spec: disabled items must remain keyboard-navigable via arrow keys.
-// The focus ring (::after on .fd-menu__link) is obscured by the disabled opacity.
-// Draw it on .fd-menu__item (<li>, position: relative) instead so it renders at full
-// opacity independent of the link's disabled opacity.
-.fd-menu__item:has(.fd-menu__link.is-disabled:focus)::after,
-.fd-menu__item:has(.fd-menu__link[aria-disabled='true']:focus)::after {
-    border-width: var(--sapContent_FocusWidth);
-    border-color: var(--sapContent_FocusColor);
-    border-style: var(--sapContent_FocusStyle);
-    content: '';
-    position: absolute;
-    pointer-events: none;
-    inset: 0.125rem;
-}
