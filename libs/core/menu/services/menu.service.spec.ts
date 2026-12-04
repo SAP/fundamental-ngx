@@ -268,7 +268,7 @@ describe('MenuService', () => {
             expect(closeSpy).toHaveBeenCalled();
         });
 
-        it('should skip disabled item on arrow up', () => {
+        it('should navigate to disabled item on arrow up (ARIA menuitem spec)', () => {
             fixture.componentRef.setInput('disabled', true);
             fixture.detectChanges();
             const menuItemsArray = menuItems.toArray();
@@ -277,10 +277,10 @@ describe('MenuService', () => {
             menuService.focusedNode = menuService.menuMap.get(menuItemsArray[2]);
             menuService['_handleKeydown'](new KeyboardEvent('keydown', { key: 'ArrowUp' }));
 
-            expect(setFocusedSpy).toHaveBeenCalledWith(menuItemsArray[0]);
+            expect(setFocusedSpy).toHaveBeenCalledWith(menuItemsArray[1]);
         });
 
-        it('should skip disabled item on arrow down', () => {
+        it('should navigate to disabled item on arrow down (ARIA menuitem spec)', () => {
             fixture.componentRef.setInput('disabled', true);
             fixture.detectChanges();
             const menuItemsArray = menuItems.toArray();
@@ -289,10 +289,10 @@ describe('MenuService', () => {
             menuService.focusedNode = menuService.menuMap.get(menuItemsArray[0]);
             menuService['_handleKeydown'](new KeyboardEvent('keydown', { key: 'ArrowDown' }));
 
-            expect(setFocusedSpy).toHaveBeenCalledWith(menuItemsArray[2]);
+            expect(setFocusedSpy).toHaveBeenCalledWith(menuItemsArray[1]);
         });
 
-        it('should skip disabled items and focus first enabled on Home', () => {
+        it('should focus first item on Home regardless of disabled state', () => {
             fixture.componentRef.setInput('disabled', true);
             fixture.detectChanges();
             const menuItemsArray = menuItems.toArray();
@@ -304,7 +304,7 @@ describe('MenuService', () => {
             expect(setFocusedSpy).toHaveBeenCalledWith(menuItemsArray[0]);
         });
 
-        it('should skip disabled items and focus last enabled on End', () => {
+        it('should focus last item on End regardless of disabled state', () => {
             fixture.componentRef.setInput('disabled', true);
             fixture.detectChanges();
             const menuItemsArray = menuItems.toArray();
