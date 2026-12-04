@@ -62,7 +62,7 @@
             "executor": "nx:run-commands",
             "dependsOn": ["^compile-typedoc"],
             "options": {
-                "command": "npx tsx libs/mcp-server/src/extractors/build-metadata.ts --dry-run",
+                "command": "npx tsx libs/mcp-server/src/extractors/build-metadata.ts",
                 "cwd": "{workspaceRoot}"
             }
         }

@@ -133,12 +133,6 @@ jobs:
               if: env.IS_MANUAL != 'true'
               run: node scripts/update-lerna-version.js ${{ steps.bumpVersion.outputs.newVersion }}
 
-            # Regenerate the component metadata catalog with the new version
-            - name: Regenerate component metadata catalog
-              run: npx nx run mcp-server:extract-metadata
-              env:
-                  NX_CLOUD_DISTRIBUTED_EXECUTION: false
-
             - name: Build webc-generator before UI5 regeneration
               run: npx nx run webc-generator:build
               env:
@@ -146,6 +140,13 @@ jobs:
 
             - name: Generate ui5-webcomponents wrappers
               run: npx nx run-many --target=generate --projects=ui5-webcomponents-base,ui5-webcomponents,ui5-webcomponents-fiori,ui5-webcomponents-ai --skip-nx-cache
+              env:
+                  NX_CLOUD_DISTRIBUTED_EXECUTION: false
+
+            # Regenerate the component metadata catalog after UI5 wrappers are updated,
+            # so newly-added UI5 components are included in the catalog for this release.
+            - name: Regenerate component metadata catalog
+              run: npx nx run mcp-server:extract-metadata --skip-nx-cache
               env:
                   NX_CLOUD_DISTRIBUTED_EXECUTION: false
 
@@ -158,7 +159,7 @@ jobs:
 
             - name: Verify components.json in dist
               run: |
-                  node -e "const c = require('./dist/libs/mcp-server/src/data/components.json'); console.log('OK:', c.components.length, 'components in catalog'); if (c.components.length === 0) process.exit(1);"
+                  node -e "const c = require('./dist/libs/mcp-server/src/data/components.json'); if (!c?.components?.length) { console.error('ERR: components.json is empty or malformed'); process.exit(1); } console.log('OK:', c.components.length, 'components in catalog');"
 
             - name: Extract Angular version
               id: angularVersion
