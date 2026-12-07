@@ -280,7 +280,7 @@ export class MenuService implements OnDestroy {
             (KeyUtil.isKeyCode(event, RIGHT_ARROW) && !this._isRtl) ||
             (KeyUtil.isKeyCode(event, LEFT_ARROW) && this._isRtl)
         ) {
-            if (this.focusedNode?.children.length) {
+            if (this.focusedNode?.children.length && !this.focusedNode.item?.disabled) {
                 this.setActive(true, this.focusedNode.item);
                 setTimeout(() => this.setFocused(this.focusedNode!.children[0].item));
             }
@@ -329,12 +329,15 @@ export class MenuService implements OnDestroy {
 
         if (KeyUtil.isKeyCode(event, [SPACE, ENTER])) {
             const focusedNode = this.focusedNode;
+            event.preventDefault();
+            if (focusedNode?.item?.disabled) {
+                return; // ← new guard
+            }
             this.setActive(true, focusedNode?.item);
             focusedNode.item?.click();
             if (focusedNode?.children.length) {
                 setTimeout(() => this.setFocused(focusedNode.children[0].item));
             }
-            event.preventDefault();
         }
     }
 

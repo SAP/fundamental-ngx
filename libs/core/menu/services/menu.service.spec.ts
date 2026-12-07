@@ -315,6 +315,17 @@ describe('MenuService', () => {
 
             expect(setFocusedSpy).toHaveBeenCalledWith(menuItemsArray[2]);
         });
+
+        it('should not open submenu on ArrowRight when parent item is disabled', fakeAsync(() => {
+            const setFocusedSpy = jest.spyOn(menuService, 'setFocused');
+            menuItems.first.disabled = true;
+            menuService.focusedNode = menuService.menuMap.get(menuItems.first);
+
+            menuService['_handleKeydown'](new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+            tick();
+
+            expect(setFocusedSpy).not.toHaveBeenCalled();
+        }));
     });
 
     describe('_handleKeyup', () => {
@@ -381,5 +392,47 @@ describe('MenuService', () => {
 
             expect(clickSpy).not.toHaveBeenCalled();
         });
+
+        it('should not click disabled item on Enter', () => {
+            menuItems.first.disabled = true;
+            const clickSpy = jest.spyOn(menuItems.first, 'click');
+            menuService.focusedNode = menuService.menuMap.get(menuItems.first);
+
+            menuService['_handleKeyup'](new KeyboardEvent('keyup', { key: 'Enter' }));
+
+            expect(clickSpy).not.toHaveBeenCalled();
+        });
+
+        it('should not click disabled item on Space', () => {
+            menuItems.first.disabled = true;
+            const clickSpy = jest.spyOn(menuItems.first, 'click');
+            menuService.focusedNode = menuService.menuMap.get(menuItems.first);
+
+            menuService['_handleKeyup'](new KeyboardEvent('keyup', { key: ' ' }));
+
+            expect(clickSpy).not.toHaveBeenCalled();
+        });
+
+        it('should not focus first child of disabled item with submenu on Enter', fakeAsync(() => {
+            const setFocusedSpy = jest.spyOn(menuService, 'setFocused');
+            menuItems.first.disabled = true;
+            menuService.focusedNode = menuService.menuMap.get(menuItems.first);
+
+            menuService['_handleKeyup'](new KeyboardEvent('keyup', { key: 'Enter' }));
+            tick();
+
+            expect(setFocusedSpy).not.toHaveBeenCalled();
+        }));
+
+        it('should not focus first child of disabled item with submenu on Space', fakeAsync(() => {
+            const setFocusedSpy = jest.spyOn(menuService, 'setFocused');
+            menuItems.first.disabled = true;
+            menuService.focusedNode = menuService.menuMap.get(menuItems.first);
+
+            menuService['_handleKeyup'](new KeyboardEvent('keyup', { key: ' ' }));
+            tick();
+
+            expect(setFocusedSpy).not.toHaveBeenCalled();
+        }));
     });
 });
