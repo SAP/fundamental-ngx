@@ -39,8 +39,8 @@
             [glyphAriaLabel]="_cva.ariaLabel || ('platformMultiCombobox.inputGlyphAriaLabel' | fdTranslate)()"
             [iconTitle]="addonIconTitle() || ('platformMultiCombobox.inputGlyphAriaLabel' | fdTranslate)()"
             (addOnButtonClicked)="_addOnClicked($event)"
-            (click)="mobile() && !isOpen && _onPrimaryButtonClick(false)"
-            (keydown)="_navigateByTokens($event)"
+            (click)="!_cva.readonly && mobile() && !isOpen && _onPrimaryButtonClick(false)"
+            (keydown)="!_cva.readonly && _navigateByTokens($event)"
         >
             <fd-tokenizer
                 [tokenizerFocusable]="false"
@@ -92,7 +92,6 @@
                     (blur)="!mobile() && _onBlur($event); !_cva.readonly && tokenizer._hideTokens()"
                     [attr.aria-expanded]="isOpen"
                     [readonly]="_cva.readonly"
-                    [attr.aria-readonly]="_cva.readonly"
                     [attr.aria-required]="_cva.required"
                     [displayFn]="_displayFn"
                     class="fd-tokenizer__input fd-input-group__input"

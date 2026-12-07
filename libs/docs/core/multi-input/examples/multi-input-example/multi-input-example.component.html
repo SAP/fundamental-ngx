@@ -24,19 +24,6 @@ Selected: {{ secondSelected | json }}
 
 <br /><br />
 
-<label fd-label for="readonlyMultiInput1">Readonly Multi Input</label>
-<fd-multi-input
-    inputId="readonlyMultiInput1"
-    [dropdownValues]="['Apple', 'Banana', 'Pineapple', 'Tomato']"
-    placeholder="Search here..."
-    [(ngModel)]="readonlySelected"
-    readonly
-></fd-multi-input>
-
-Selected: {{ readonlySelected | json }}
-
-<br /><br />
-
 <label fd-label for="noAddonMultiInput1">Hidden Addon Button</label>
 <fd-multi-input
     inputId="noAddonMultiInput1"
@@ -76,3 +63,19 @@ Selected: {{ selectedDisabledAutoComplete | json }}
 ></fd-multi-input>
 
 Selected: {{ selectedObjectValues | json }}
+
+<br /><br />
+
+<label fd-label for="readonlyMultiInput1">Readonly Multi Input</label>
+
+<fd-checkbox [ngModel]="readonlyMode()" (ngModelChange)="readonlyMode.set($event)" label="Read-only"></fd-checkbox>
+
+<fd-multi-input
+    inputId="readonlyMultiInput1"
+    [dropdownValues]="['Apple', 'Banana', 'Pineapple', 'Tomato']"
+    placeholder="Search here..."
+    [(ngModel)]="readonlySelected"
+    [readonly]="readonlyMode()"
+></fd-multi-input>
+
+Selected: {{ readonlySelected | json }}

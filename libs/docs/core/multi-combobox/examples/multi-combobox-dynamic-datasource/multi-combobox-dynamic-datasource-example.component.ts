@@ -5,6 +5,7 @@ import { DataSourceDirective } from '@fundamental-ngx/cdk/data-source';
 import { CvaDirective } from '@fundamental-ngx/cdk/forms';
 import { FocusableItemDirective } from '@fundamental-ngx/cdk/utils';
 import { ButtonComponent } from '@fundamental-ngx/core/button';
+import { CheckboxComponent } from '@fundamental-ngx/core/checkbox';
 import { FormItemComponent, FormLabelComponent } from '@fundamental-ngx/core/form';
 import { MultiComboboxComponent, MultiComboboxSelectionChangeEvent } from '@fundamental-ngx/core/multi-combobox';
 import { SegmentedButtonComponent } from '@fundamental-ngx/core/segmented-button';
@@ -54,6 +55,7 @@ const DATASETS: Record<string, ExampleItem[]> = {
         MultiComboboxComponent,
         SegmentedButtonComponent,
         ButtonComponent,
+        CheckboxComponent,
         FocusableItemDirective,
         JsonPipe
     ]
@@ -62,6 +64,7 @@ export class MultiComboboxDynamicDatasourceExampleComponent {
     dataSource = signal<ExampleItem[]>([]);
     selectedItems: ExampleItem[] = [];
     activeDataset = signal('');
+    readonlyMode = signal(true);
 
     readonlySelectedItems: ExampleItem[] = [...DATASETS['fruits']];
 

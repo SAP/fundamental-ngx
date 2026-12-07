@@ -1,14 +1,16 @@
 import { JsonPipe } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { CheckboxComponent } from '@fundamental-ngx/core/checkbox';
 import { MultiInputComponent } from '@fundamental-ngx/core/multi-input';
 
 @Component({
     selector: 'fd-multi-input-example',
     templateUrl: './multi-input-example.component.html',
-    imports: [MultiInputComponent, FormsModule, JsonPipe]
+    imports: [MultiInputComponent, FormsModule, JsonPipe, CheckboxComponent]
 })
 export class MultiInputExampleComponent {
+    readonlyMode = signal(true);
     selected = ['Apple', 'Banana', 'Pineapple', 'Tomato', 'Kiwi', 'Strawberry', 'Blueberry'];
     secondSelected = ['Pineapple'];
     thirdSelected = ['Kiwi'];

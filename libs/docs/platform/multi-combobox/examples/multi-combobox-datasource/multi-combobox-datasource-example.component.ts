@@ -1,8 +1,10 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { of } from 'rxjs';
 
 import { JsonPipe } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { ButtonComponent } from '@fundamental-ngx/core/button';
+import { CheckboxComponent } from '@fundamental-ngx/core/checkbox';
 import {
     FdpFormGroupModule,
     MultiComboboxSelectionChangeEvent,
@@ -15,9 +17,24 @@ import { ArrayComboBoxDataSource, DATA_PROVIDERS } from '@fundamental-ngx/platfo
     templateUrl: './multi-combobox-datasource-example.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [{ provide: DATA_PROVIDERS, useValue: new Map() }],
-    imports: [FdpFormGroupModule, PlatformMultiComboboxModule, ButtonComponent, JsonPipe]
+    imports: [
+        FdpFormGroupModule,
+        PlatformMultiComboboxModule,
+        ButtonComponent,
+        CheckboxComponent,
+        FormsModule,
+        JsonPipe
+    ],
+    styles: [
+        `
+            .fd-docs-text-wrap {
+                white-space: wrap;
+            }
+        `
+    ]
 })
 export class MultiComboboxDatasourceExampleComponent {
+    readonlyMode = signal(true);
     isLimitless = true;
 
     dataSourceStrings = [

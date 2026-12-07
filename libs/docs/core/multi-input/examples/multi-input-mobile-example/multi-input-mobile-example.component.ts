@@ -23,4 +23,17 @@ export class MultiInputMobileExampleComponent {
     };
 
     values: any[] = ['Apple', 'Banana', 'Pineapple', 'Tomato', 'Kiwi', 'Strawberry', 'Blueberry', 'Orange'];
+
+    selectedValuesReadonly: any[] = ['Apple', 'Banana', 'Pineapple'];
+
+    secondConfigReadonly: MobileModeConfig = {
+        approveButtonText: 'Approve',
+        cancelButtonText: 'Cancel',
+        hasCloseButton: true,
+        dialogConfig: {
+            ariaLabel: 'Select fruits dialog'
+        }
+    };
+
+    valuesReadonly: any[] = ['Apple', 'Banana', 'Pineapple', 'Tomato', 'Kiwi', 'Strawberry', 'Blueberry', 'Orange'];
 }

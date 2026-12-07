@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
+import { CheckboxComponent } from '@fundamental-ngx/core/checkbox';
 import { FdpFormGroupModule, PlatformMultiInputModule } from '@fundamental-ngx/platform/form';
 import { DATA_PROVIDERS } from '@fundamental-ngx/platform/shared';
 
@@ -9,9 +10,11 @@ import { DATA_PROVIDERS } from '@fundamental-ngx/platform/shared';
     templateUrl: './platform-multi-input-readonly-example.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [{ provide: DATA_PROVIDERS, useValue: new Map() }],
-    imports: [FdpFormGroupModule, PlatformMultiInputModule, FormsModule]
+    imports: [FdpFormGroupModule, PlatformMultiInputModule, FormsModule, CheckboxComponent]
 })
 export class PlatformMultiInputReadonlyExampleComponent {
+    readonlyMode = signal(true);
+
     _datasource = [
         { state: 'Alabama', city: 'Montgomery' },
         { state: 'Alaska', city: 'Juneau' },

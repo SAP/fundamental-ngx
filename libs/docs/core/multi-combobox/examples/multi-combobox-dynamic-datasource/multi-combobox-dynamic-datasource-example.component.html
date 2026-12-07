@@ -25,6 +25,10 @@
 
 <br /><br />
 
+<fd-checkbox [ngModel]="readonlyMode()" (ngModelChange)="readonlyMode.set($event)" label="Read-only"></fd-checkbox>
+
+<br /><br />
+
 <div fd-form-item>
     <label fd-form-label for="readonly-dynamic-ds">Readonly Multi Combobox:</label>
     <fd-multi-combobox
@@ -35,7 +39,7 @@
         [dataSource]="dataSource()"
         displayKey="name"
         [selectedItems]="readonlySelectedItems"
-        [readonly]="true"
+        [readonly]="readonlyMode()"
     ></fd-multi-combobox>
 </div>
 

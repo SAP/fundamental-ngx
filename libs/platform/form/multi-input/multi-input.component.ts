@@ -338,6 +338,9 @@ export class PlatformMultiInputComponent extends BaseMultiInput implements OnIni
 
     /** @hidden */
     onInputGroupClicked(): void {
+        if (this.readonly || this.disabled) {
+            return;
+        }
         if (this.mobile && !this.isOpen) {
             this.open();
         }

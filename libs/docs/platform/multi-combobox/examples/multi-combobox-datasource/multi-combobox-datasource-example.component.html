@@ -82,6 +82,12 @@
     </fdp-form-field>
 
     <fdp-form-field id="readonly" label="Readonly">
+        <fd-checkbox
+            [ngModel]="readonlyMode()"
+            (ngModelChange)="readonlyMode.set($event)"
+            label="Read-only"
+            name="readonlyToggle"
+        ></fd-checkbox>
         <fdp-multi-combobox
             [autoResize]="true"
             name="readonly"
@@ -90,8 +96,8 @@
             displayKey="name"
             lookupKey="id"
             [selectedItems]="selectedItemsReadonly"
-            [readonly]="true"
+            [readonly]="readonlyMode()"
         ></fdp-multi-combobox>
-        <p style="white-space: wrap">Selected: {{ selectedItemsReadonly | json }}</p>
+        <p class="fd-docs-text-wrap">Selected: {{ selectedItemsReadonly | json }}</p>
     </fdp-form-field>
 </fdp-form-group>

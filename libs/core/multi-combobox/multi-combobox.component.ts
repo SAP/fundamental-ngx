@@ -786,6 +786,11 @@ export class MultiComboboxComponent<T = any> extends BaseMultiCombobox<T> implem
 
     /** @hidden */
     _showList(isOpen: boolean): void {
+        // In readonly mode the control must never open the selection dropdown/dialog.
+        if (isOpen && this._cva.readonly) {
+            return;
+        }
+
         if (this.isOpen !== isOpen) {
             this.isOpen = isOpen;
             this._cva.onTouched();
@@ -824,6 +829,10 @@ export class MultiComboboxComponent<T = any> extends BaseMultiCombobox<T> implem
      * @hidden
      */
     _onPrimaryButtonClick(isOpen: boolean): void {
+        if (this._cva.readonly) {
+            return;
+        }
+
         if (!isOpen) {
             this._searchTermChanged('');
         }
