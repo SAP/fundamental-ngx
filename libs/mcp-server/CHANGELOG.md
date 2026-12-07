@@ -1,3 +1,15 @@
+## 0.66.2-rc.11 (2026-12-07)
+
+### 🩹 Fixes
+
+- **mcp:** declare extract-metadata outputs and re-enable build cache for NX Cloud distribution ([#14731](https://github.com/SAP/fundamental-ngx/pull/14731))
+- **mcp:** ship components.json in published package ([#14730](https://github.com/SAP/fundamental-ngx/pull/14730))
+
+### ❤️ Thank You
+
+- droshev
+- Maria Dineva @MariaIDineva
+
 ## 0.66.2-rc.10 (2026-12-03)
 
 ### 🚀 Features

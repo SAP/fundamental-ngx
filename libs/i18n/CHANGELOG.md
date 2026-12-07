@@ -1,3 +1,7 @@
+## 0.66.2-rc.11 (2026-12-07)
+
+This was a version bump only for i18n to align it with other projects, there were no code changes.
+
 ## 0.66.2-rc.10 (2026-12-03)
 
 This was a version bump only for i18n to align it with other projects, there were no code changes.
