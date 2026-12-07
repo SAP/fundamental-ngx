@@ -39,7 +39,6 @@
         },
         "build": {
             "executor": "nx:run-commands",
-            "cache": false,
             "dependsOn": ["build-tsc"],
             "outputs": ["{workspaceRoot}/dist/libs/mcp-server"],
             "options": {
@@ -53,6 +52,7 @@
         "extract-metadata": {
             "executor": "nx:run-commands",
             "dependsOn": ["^compile-typedoc"],
+            "outputs": ["{workspaceRoot}/libs/mcp-server/src/data/components.json"],
             "options": {
                 "command": "npx tsx libs/mcp-server/src/extractors/build-metadata.ts",
                 "cwd": "{workspaceRoot}"
