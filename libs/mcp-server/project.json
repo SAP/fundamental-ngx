@@ -19,7 +19,7 @@
         "ui5-webcomponents"
     ],
     "targets": {
-        "build": {
+        "build-tsc": {
             "executor": "@nx/js:tsc",
             "outputs": ["{options.outputPath}"],
             "dependsOn": ["extract-metadata"],
@@ -37,6 +37,16 @@
                 ]
             }
         },
+        "build": {
+            "executor": "nx:run-commands",
+            "cache": false,
+            "dependsOn": ["build-tsc"],
+            "outputs": ["{workspaceRoot}/dist/libs/mcp-server"],
+            "options": {
+                "command": "node libs/mcp-server/scripts/copy-generated-assets.mjs",
+                "cwd": "{workspaceRoot}"
+            }
+        },
         "prepare": {
             "command": "npx nx g @fundamental-ngx/nx-plugin:sync-versions --project=mcp-server --files=dist/libs/mcp-server --verbose"
         },
@@ -52,7 +62,7 @@
             "executor": "nx:run-commands",
             "dependsOn": ["^compile-typedoc"],
             "options": {
-                "command": "npx tsx libs/mcp-server/src/extractors/build-metadata.ts --dry-run",
+                "command": "npx tsx libs/mcp-server/src/extractors/build-metadata.ts",
                 "cwd": "{workspaceRoot}"
             }
         }
