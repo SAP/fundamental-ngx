@@ -143,19 +143,18 @@ jobs:
               env:
                   NX_CLOUD_DISTRIBUTED_EXECUTION: false
 
-            # Regenerate the component metadata catalog after UI5 wrappers are updated,
-            # so newly-added UI5 components are included in the catalog for this release.
-            - name: Regenerate component metadata catalog
-              run: npx nx run mcp-server:extract-metadata --skip-nx-cache
-              env:
-                  NX_CLOUD_DISTRIBUTED_EXECUTION: false
-
             - name: Lint and build
               uses: ./.github/actions/parallel-commands
               with:
                   parallel-commands: |
                       npx nx run-many --target=lint --skip-nx-cache --projects=${{ env.RELEASE_PACKAGES }} --parallel=3
-                      npx nx run-many --target=build --projects=${{ env.RELEASE_PACKAGES }} --parallel=1
+                      npx nx run-many --target=build --projects=${{ env.RELEASE_PACKAGES }} --exclude=mcp-server --parallel=1
+
+            # mcp-server:build runs build-tsc -> extract-metadata after the UI5 wrappers are generated.
+            - name: Build MCP package locally
+              run: npx nx run mcp-server:build --skip-nx-cache
+              env:
+                  NX_CLOUD_DISTRIBUTED_EXECUTION: false
 
             - name: Verify components.json in dist
               run: |
@@ -168,7 +167,15 @@ jobs:
                   echo "major=${ANGULAR_VERSION}" >> $GITHUB_OUTPUT
 
             - name: Pack libraries
-              run: npx nx run-many --target=prepare --projects=${{ env.RELEASE_PACKAGES }} --parallel=3
+              run: npx nx run-many --target=prepare --projects=${{ env.RELEASE_PACKAGES }} --exclude=mcp-server --parallel=3
+              env:
+                  NX_CLOUD_DISTRIBUTED_EXECUTION: false
+                  FD_ENV_VERSION_PLACEHOLDER: ${{ steps.bumpVersion.outputs.newVersion }}
+                  FD_ENV_ANGULAR_VER_PLACEHOLDER: ^${{ steps.angularVersion.outputs.major }}.0.0
+
+            # MCP prepare defaults to running build; skip its task dependencies to reuse the local dist output.
+            - name: Prepare MCP package from existing dist
+              run: npx nx run mcp-server:prepare --excludeTaskDependencies --skip-nx-cache
               env:
                   NX_CLOUD_DISTRIBUTED_EXECUTION: false
                   FD_ENV_VERSION_PLACEHOLDER: ${{ steps.bumpVersion.outputs.newVersion }}
