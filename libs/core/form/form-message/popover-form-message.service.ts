@@ -42,6 +42,18 @@ export class PopoverFormMessageService {
         this._updatePopover();
     }
 
+    /**
+     * Enables or disables the message popover entirely.
+     * When disabled the popover will not open on its triggers and any open instance is closed, so
+     * there is no empty overlay (and no stray focus-trap-anchor pixel) when there is no message to show.
+     */
+    setDisabled(disabled: boolean): void {
+        this._popoverService.disabled.set(disabled);
+        if (disabled && this._popoverService.isOpen()) {
+            this._popoverService.close();
+        }
+    }
+
     /** @hidden */
     private _getAdditionalClass(): string[] {
         return [this._shouldBeHidden() ? 'fd-popover__body--hidden' : ''].filter((v): v is string => !!v);

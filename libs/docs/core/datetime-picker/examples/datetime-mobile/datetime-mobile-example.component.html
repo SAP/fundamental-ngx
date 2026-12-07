@@ -1,9 +1,14 @@
+<label fd-form-label for="dateTimePickerMobileReadonly">Readonly</label>
+<fd-checkbox label="Readonly" [(ngModel)]="readonly" inputId="dateTimePickerMobileReadonly"></fd-checkbox>
+
+<br />
 <p>Landscape Datetime picker:</p>
 <label fd-form-label for="dateTimePickerMobileLandscape">DateTime Picker</label>
 <fd-datetime-picker
     [mobile]="true"
     [mobileConfig]="mobileLandscapeConfig"
     [mobileLandscape]="true"
+    [readonly]="readonly"
     inputId="dateTimePickerMobileLandscape"
     [(ngModel)]="date1"
 ></fd-datetime-picker>
@@ -19,6 +24,7 @@
     [mobile]="true"
     [mobileConfig]="mobilePortraitConfig"
     [mobilePortrait]="true"
+    [readonly]="readonly"
     inputId="dateTimePickerMobilePortrait"
     [(ngModel)]="date2"
 ></fd-datetime-picker>

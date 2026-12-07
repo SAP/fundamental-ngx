@@ -7,6 +7,7 @@ import {
     Component,
     ComponentRef,
     DestroyRef,
+    effect,
     ElementRef,
     EventEmitter,
     forwardRef,
@@ -158,6 +159,7 @@ export class DatePickerComponent<D>
     @Input()
     set message(message: string) {
         this._message = message;
+        this._updateMessagePopoverState();
     }
 
     /** The trigger events that will open/close the message box.
@@ -600,9 +602,7 @@ export class DatePickerComponent<D>
 
     /** @hidden */
     ngAfterViewInit(): void {
-        if (!this.readonly()) {
-            this._InitialiseVariablesInMessageService();
-        }
+        this._setUpMessageServiceReactivity();
 
         this._calendars.changes.pipe(startWith(null), takeUntilDestroyed(this._destroyRef)).subscribe(() => {
             const calendar = this._calendars.first;
@@ -1138,8 +1138,35 @@ export class DatePickerComponent<D>
     /** @hidden */
     private _InitialiseVariablesInMessageService(): void {
         this._popoverFormMessage.init(this._inputGroupElement);
-        this._popoverFormMessage.triggers = this._messageTriggers;
         this._popoverFormMessage.message = this._messagePopoverTemplate;
+    }
+
+    /**
+     * @hidden
+     * Wires the form message popover and keeps it in sync with the readonly / message state.
+     * The popover must be disabled whenever the picker is readonly or has no message, otherwise
+     * focusing the input opens an empty message popover whose focus-trap anchor renders as a stray
+     * on-screen pixel.
+     */
+    private _setUpMessageServiceReactivity(): void {
+        this._InitialiseVariablesInMessageService();
+
+        effect(
+            () => {
+                // Read the readonly signal so the effect re-runs on toggle; message changes are
+                // pushed in separately through _updateMessagePopoverState().
+                this.readonly();
+                this._updateMessagePopoverState();
+            },
+            { injector: this._injector }
+        );
+    }
+
+    /** @hidden */
+    private _updateMessagePopoverState(): void {
+        const shouldBeActive = !this.readonly() && !!this._message;
+        this._popoverFormMessage.setDisabled(!shouldBeActive);
+        this._popoverFormMessage.triggers = shouldBeActive ? this._messageTriggers : [];
     }
 
     /** @hidden */

@@ -4,10 +4,13 @@ import {
     ChangeDetectionStrategy,
     ChangeDetectorRef,
     Component,
+    effect,
     ElementRef,
     EventEmitter,
     forwardRef,
     Inject,
+    inject,
+    Injector,
     input,
     Input,
     OnChanges,
@@ -176,6 +179,7 @@ export class TimePickerComponent<D>
     @Input()
     set message(message: string) {
         this._message = message;
+        this._updateMessagePopoverState();
     }
 
     /** Type of the message. Can be 'success' | 'error' | 'warning' | 'information' */
@@ -326,6 +330,9 @@ export class TimePickerComponent<D>
     private _state: FormStates | null = null;
 
     /** @hidden */
+    private readonly _injector = inject(Injector);
+
+    /** @hidden */
     get _placeholder(): string {
         return this.placeholder || this._getPlaceholder();
     }
@@ -380,9 +387,7 @@ export class TimePickerComponent<D>
 
     /** @hidden */
     ngAfterViewInit(): void {
-        if (!this.readonly()) {
-            this.initialiseVariablesInMessageService();
-        }
+        this._setUpMessageServiceReactivity();
     }
 
     /**
@@ -627,6 +632,33 @@ export class TimePickerComponent<D>
     private initialiseVariablesInMessageService(): void {
         this._popoverFormMessage.init(this._inputGroupElement);
         this._popoverFormMessage.message = this._formMessageTemplate;
-        this._popoverFormMessage.triggers = this._messageTriggers;
+    }
+
+    /**
+     * @hidden
+     * Wires the form message popover and keeps it in sync with the readonly / message state.
+     * The popover must be disabled whenever the picker is readonly or has no message, otherwise
+     * focusing the input opens an empty message popover whose focus-trap anchor renders as a stray
+     * on-screen pixel.
+     */
+    private _setUpMessageServiceReactivity(): void {
+        this.initialiseVariablesInMessageService();
+
+        effect(
+            () => {
+                // Read the readonly signal so the effect re-runs on toggle; message changes are
+                // pushed in separately through _updateMessagePopoverState().
+                this.readonly();
+                this._updateMessagePopoverState();
+            },
+            { injector: this._injector }
+        );
+    }
+
+    /** @hidden */
+    private _updateMessagePopoverState(): void {
+        const shouldBeActive = !this.readonly() && !!this._message;
+        this._popoverFormMessage.setDisabled(!shouldBeActive);
+        this._popoverFormMessage.triggers = shouldBeActive ? this._messageTriggers : [];
     }
 }

@@ -73,20 +73,43 @@ describe('TimePickerComponent', () => {
             expect(component.isOpen).toBeFalsy();
         });
 
-        it('should not initialise the message service on view init when readonly', () => {
+        it('should disable the message popover on view init when readonly', () => {
             fixture.componentRef.setInput('readonly', true);
+            component.message = 'Some message';
             fixture.detectChanges();
-            const initSpy = jest.spyOn(component as any, 'initialiseVariablesInMessageService');
+            const messageService = (component as any)._popoverFormMessage;
+            const triggersSpy = jest.spyOn(messageService, 'triggers', 'set');
+            const disabledSpy = jest.spyOn(messageService, 'setDisabled');
             component.ngAfterViewInit();
-            expect(initSpy).not.toHaveBeenCalled();
+            fixture.detectChanges();
+            expect(disabledSpy).toHaveBeenCalledWith(true);
+            expect(triggersSpy).toHaveBeenCalledWith([]);
         });
 
-        it('should initialise the message service on view init when not readonly', () => {
+        it('should disable the message popover when not readonly but there is no message', () => {
             fixture.componentRef.setInput('readonly', false);
+            component.message = '';
             fixture.detectChanges();
-            const initSpy = jest.spyOn(component as any, 'initialiseVariablesInMessageService');
+            const messageService = (component as any)._popoverFormMessage;
+            const triggersSpy = jest.spyOn(messageService, 'triggers', 'set');
+            const disabledSpy = jest.spyOn(messageService, 'setDisabled');
             component.ngAfterViewInit();
-            expect(initSpy).toHaveBeenCalled();
+            fixture.detectChanges();
+            expect(disabledSpy).toHaveBeenCalledWith(true);
+            expect(triggersSpy).toHaveBeenCalledWith([]);
+        });
+
+        it('should enable the message popover when not readonly and a message is present', () => {
+            fixture.componentRef.setInput('readonly', false);
+            component.message = 'Some message';
+            fixture.detectChanges();
+            const messageService = (component as any)._popoverFormMessage;
+            const triggersSpy = jest.spyOn(messageService, 'triggers', 'set');
+            const disabledSpy = jest.spyOn(messageService, 'setDisabled');
+            component.ngAfterViewInit();
+            fixture.detectChanges();
+            expect(disabledSpy).toHaveBeenCalledWith(false);
+            expect(triggersSpy).toHaveBeenCalledWith((component as any)._messageTriggers);
         });
     });
 
