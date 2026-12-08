@@ -70,10 +70,8 @@ Deploy older version documentation to Netlify so users can access historical doc
 
 **Prerequisites:**
 
-- Netlify admin access to [Fundamental NGX](https://app.netlify.com/sites/fundamental-ngx/configuration/deploys)
+- Netlify admin access to Fundamental NGX
 - Version tag to deploy (e.g., `v0.63.0`)
-
-**Reference:** [Sprint Reviews Wiki - Netlify Deploying Previews](https://github.tools.sap/TI-DX-Fundamental/sprint-reviews/wiki/Netlify-deploying-previews)
 
 ---
 
