@@ -8,8 +8,6 @@
 
 Release a new version of the library with updated UI5 Web Components.
 
-**Reference:** [Fundamental Library Wiki - Create Release of Fundamental NGX](https://github.tools.sap/Fundamental-Library/fundamental-library/wiki/Create-release-of-Fundamental-NGX)
-
 **Prerequisites:**
 
 - Access to the GitHub repository and Actions
