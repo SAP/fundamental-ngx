@@ -226,6 +226,12 @@ export class FdGuideChatService {
         this._abortController?.abort();
         this._abortController = null;
     }
+
+    /** Clears the retained conversation history so the next request starts a fresh context. */
+    reset(): void {
+        this.stop();
+        this._history = [];
+    }
 }
 
 function selectNewestCompletePairs(

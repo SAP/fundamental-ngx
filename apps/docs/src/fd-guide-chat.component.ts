@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { ButtonComponent } from '@fundamental-ngx/core/button';
+import { ContentDensityDirective } from '@fundamental-ngx/core/content-density';
 import { IconComponent } from '@fundamental-ngx/core/icon';
 import { injectCopyButtons, isAllowedChatUrl, renderChatMarkdown } from './fd-guide-chat-markdown';
 import { ChatEvent, ChatSource } from './fd-guide-chat-stream';
@@ -28,6 +29,8 @@ import {
 
 const MAXIMUM_CHAT_ATTACHMENTS = 3;
 const CHAT_RATE_LIMIT_MESSAGE = 'Too many requests. Please wait a moment and try again.';
+// How close (in px) to the bottom of the message list still counts as "near the bottom" for auto-scroll.
+const NEAR_BOTTOM_THRESHOLD_PX = 80;
 const IS_APPLE_PLATFORM = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/i.test(navigator.platform);
 
 type ChatStatus = 'idle' | 'submitted' | 'streaming' | 'error';
@@ -95,7 +98,7 @@ const TRANSPARENT_IMAGE_PREVIEW = 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAA
 
 @Component({
     selector: 'fd-guide-chat',
-    imports: [IconComponent, ButtonComponent],
+    imports: [IconComponent, ButtonComponent, ContentDensityDirective],
     templateUrl: './fd-guide-chat.component.html',
     styleUrls: ['./fd-guide-chat.component.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -114,7 +117,12 @@ const TRANSPARENT_IMAGE_PREVIEW = 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAA
 export class FdGuideChatComponent {
     readonly isOpen = signal(false);
     readonly isExpanded = signal(false);
-    readonly isApiKeyEditorOpen = signal(true);
+    readonly suggestedPrompts: readonly string[] = [
+        "What's the difference between core and platform components?",
+        'How do I build a reactive form with validation using fdp-form-group?',
+        'Which component should I use for a dismissible notification?'
+    ];
+    readonly isApiKeyEditorOpen = signal(false);
     readonly userInput = signal('');
     readonly apiKey = signal('');
     readonly provider = signal<ChatProvider>('google');
@@ -131,12 +139,26 @@ export class FdGuideChatComponent {
     readonly error = signal<string | null>(null);
     readonly catalogVersion = signal<string | null>(null);
     readonly statusMessage = signal('Chat ready.');
+    // Holds the last question (and attachments) that failed, so it can be retried without retyping.
+    readonly failedRequest = signal<{ question: string; attachments: ChatAttachment[] } | null>(null);
+    // Whether the message list is scrolled near the bottom; drives auto-scroll and the jump control's direction.
+    readonly isNearBottom = signal(true);
+    // Whether the message list is tall enough to scroll at all; the jump control only shows when it can.
+    readonly canScroll = signal(false);
+    readonly hasMessages = computed(() => this.messages().length > 0);
     readonly attachmentLimitLabel = computed(() => formatAttachmentLimit(this.attachmentLimitBytes()));
     readonly attachmentsSizeLabel = computed(() =>
         formatBytes(this.attachments().reduce((total, attachment) => total + attachment.size, 0))
     );
     readonly providerName = computed(() => (this.provider() === 'google' ? 'Gemini' : 'Groq'));
     readonly apiKeyLabel = computed(() => `${this.providerName()} API key`);
+    readonly keyConnected = computed(() => Boolean(this.apiKey().trim()) || this.localProviderAvailable());
+    readonly keyStatusLabel = computed(() => {
+        if (this.localProviderAvailable()) {
+            return 'Local server active';
+        }
+        return this.keyConnected() ? 'Key connected' : 'Key required';
+    });
     readonly canAttachFiles = computed(() => this.provider() !== 'groq');
     readonly isBusy = computed(() => this.status() === 'submitted' || this.status() === 'streaming');
     readonly chatToggleShortcut = IS_APPLE_PLATFORM ? '⌘B' : 'Ctrl+Shift+G';
@@ -183,6 +205,7 @@ export class FdGuideChatComponent {
     private readonly _fileReaders = new Set<FileReader>();
     private readonly _pendingTimeouts = new Set<number>();
     private _activeAssistantId: string | null = null;
+    private _inFlightRequest: { question: string; attachments: ChatAttachment[] } | null = null;
     private _attachmentSequence = 0;
     private _messageSequence = 0;
     private _requestSequence = 0;
@@ -201,7 +224,12 @@ export class FdGuideChatComponent {
                 this.isOpen();
                 const container = this._messagesContainer()?.nativeElement;
                 if (container) {
-                    container.scrollTop = container.scrollHeight;
+                    // Only pull to the bottom when the user is already near it, so a long streaming
+                    // answer never yanks someone away from text they scrolled up to re-read.
+                    if (this.isNearBottom()) {
+                        container.scrollTop = container.scrollHeight;
+                    }
+                    this._updateScrollState(container);
                     injectCopyButtons(container);
                 }
                 if (this._shouldFocusInput && this.isOpen()) {
@@ -268,6 +296,58 @@ export class FdGuideChatComponent {
         this.isExpanded.update((expanded) => !expanded);
     }
 
+    usePrompt(prompt: string): void {
+        this.userInput.set(prompt);
+        this._lastInputWasVoice = false;
+        if (this.canSend()) {
+            void this.sendMessage();
+        } else {
+            this._chatInput()?.nativeElement.focus();
+        }
+    }
+
+    newChat(): void {
+        this._stopActiveRequest('Chat ready.');
+        this._chatService.reset();
+        this.messages.set([]);
+        this.error.set(null);
+        this.failedRequest.set(null);
+        this.userInput.set('');
+        this.attachments.set([]);
+        this.attachmentError.set(null);
+        this.isNearBottom.set(true);
+        this._shouldFocusInput = true;
+    }
+
+    retryLastRequest(): void {
+        const failed = this.failedRequest();
+        if (!failed || this.isBusy()) {
+            return;
+        }
+        this.failedRequest.set(null);
+        void this._dispatchRequest(failed.question, failed.attachments);
+    }
+
+    onMessagesScroll(event: Event): void {
+        this._updateScrollState(event.target as HTMLElement);
+    }
+
+    jumpToLatest(): void {
+        const container = this._messagesContainer()?.nativeElement;
+        if (container) {
+            container.scrollTop = container.scrollHeight;
+            this.isNearBottom.set(true);
+        }
+    }
+
+    jumpToTop(): void {
+        const container = this._messagesContainer()?.nativeElement;
+        if (container) {
+            container.scrollTop = 0;
+            this.isNearBottom.set(false);
+        }
+    }
+
     toggleApiKeyEditor(): void {
         this.isApiKeyEditorOpen.update((isOpen) => !isOpen);
     }
@@ -298,58 +378,11 @@ export class FdGuideChatComponent {
             this._stopSpeechRecognition();
         }
 
-        const requestSequence = ++this._requestSequence;
-        const assistantId = this._nextMessageId();
-        this._activeAssistantId = assistantId;
         this.isApiKeyEditorOpen.set(false);
         this.userInput.set('');
         this.attachments.set([]);
         this.attachmentError.set(null);
-        this.error.set(null);
-        this.status.set('submitted');
-        this.statusMessage.set('Searching the component docs…');
-        this.messages.update((messages) => [
-            ...messages,
-            {
-                id: this._nextMessageId(),
-                role: 'user',
-                content: question,
-                renderedHtml: null,
-                sources: [],
-                attachments
-            },
-            { id: assistantId, role: 'assistant', content: '', renderedHtml: null, sources: [], attachments: [] }
-        ]);
-
-        try {
-            const onEvent = (event: ChatEvent): void => this._handleEvent(event, assistantId, requestSequence);
-            if (attachments.length) {
-                await this._chatService.send(question, key, onEvent, attachments, this.provider());
-            } else {
-                await this._chatService.send(question, key, onEvent, [], this.provider());
-            }
-        } catch (error) {
-            if (requestSequence === this._requestSequence) {
-                this._speechResponsePending = false;
-                this._lastSpokenLength = 0;
-                this.error.set(
-                    isChatRateLimitError(error)
-                        ? CHAT_RATE_LIMIT_MESSAGE
-                        : 'The assistant could not complete this request. Please try again.'
-                );
-                this.status.set('error');
-                this.statusMessage.set(
-                    isChatRateLimitError(error)
-                        ? CHAT_RATE_LIMIT_MESSAGE
-                        : 'The assistant could not complete this request.'
-                );
-            }
-        } finally {
-            if (requestSequence === this._requestSequence && this.isBusy()) {
-                this.status.set('idle');
-                this.statusMessage.set('Chat ready.');
-            }
-        }
+        await this._dispatchRequest(question, attachments);
     }
 
     onEnterKey(event: Event): void {
@@ -369,9 +402,8 @@ export class FdGuideChatComponent {
         this.apiKey.set((event.target as HTMLInputElement).value);
     }
 
-    onProviderChange(event: Event): void {
-        const provider = (event.target as HTMLSelectElement).value;
-        if ((provider !== 'google' && provider !== 'groq') || provider === this.provider()) {
+    selectProvider(provider: ChatProvider): void {
+        if (provider === this.provider()) {
             return;
         }
 
@@ -379,6 +411,14 @@ export class FdGuideChatComponent {
         this.apiKey.set('');
         this.attachments.set([]);
         this.attachmentError.set(null);
+    }
+
+    connectKey(): void {
+        if (!this.apiKey().trim()) {
+            return;
+        }
+        this.isApiKeyEditorOpen.set(false);
+        this._chatInput()?.nativeElement.focus();
     }
 
     toggleSpeechRecognition(): void {
@@ -602,6 +642,90 @@ export class FdGuideChatComponent {
         return source.docsUrl.startsWith('https://');
     }
 
+    private async _dispatchRequest(question: string, attachments: ChatAttachment[]): Promise<void> {
+        const key = this.apiKey().trim();
+        if (!question || (!key && !this.localProviderAvailable()) || this.isBusy()) {
+            return;
+        }
+
+        // A new send clears any prior failure; a fresh failure is recorded below so Retry can resend.
+        this.failedRequest.set(null);
+        // A freshly sent message should always scroll into view.
+        this.isNearBottom.set(true);
+
+        const requestSequence = ++this._requestSequence;
+        const assistantId = this._nextMessageId();
+        this._activeAssistantId = assistantId;
+        this._inFlightRequest = { question, attachments };
+        this.error.set(null);
+        this.status.set('submitted');
+        this.statusMessage.set('Searching the component docs…');
+        this.messages.update((messages) => [
+            ...messages,
+            {
+                id: this._nextMessageId(),
+                role: 'user',
+                content: question,
+                renderedHtml: null,
+                sources: [],
+                attachments
+            },
+            { id: assistantId, role: 'assistant', content: '', renderedHtml: null, sources: [], attachments: [] }
+        ]);
+
+        try {
+            const onEvent = (event: ChatEvent): void => this._handleEvent(event, assistantId, requestSequence);
+            if (attachments.length) {
+                await this._chatService.send(question, key, onEvent, attachments, this.provider());
+            } else {
+                await this._chatService.send(question, key, onEvent, [], this.provider());
+            }
+        } catch (error) {
+            if (requestSequence === this._requestSequence) {
+                this._speechResponsePending = false;
+                this._lastSpokenLength = 0;
+                this._recordFailure(question, attachments, isChatRateLimitError(error));
+            }
+        } finally {
+            if (requestSequence === this._requestSequence && this.isBusy()) {
+                this.status.set('idle');
+                this.statusMessage.set('Chat ready.');
+            }
+        }
+    }
+
+    private _recordFailure(question: string, attachments: ChatAttachment[], rateLimited: boolean): void {
+        this._dropEmptyAssistantPlaceholder();
+        this.failedRequest.set({ question, attachments });
+        this.error.set(
+            rateLimited ? CHAT_RATE_LIMIT_MESSAGE : 'The assistant could not complete this request. Please try again.'
+        );
+        this.status.set('error');
+        this.statusMessage.set(
+            rateLimited ? CHAT_RATE_LIMIT_MESSAGE : 'The assistant could not complete this request.'
+        );
+    }
+
+    // Recomputes whether the list overflows and whether it is scrolled near the bottom.
+    private _updateScrollState(container: HTMLElement): void {
+        const distanceFromBottom = container.scrollHeight - container.scrollTop - container.clientHeight;
+        this.canScroll.set(container.scrollHeight - container.clientHeight > NEAR_BOTTOM_THRESHOLD_PX);
+        this.isNearBottom.set(distanceFromBottom <= NEAR_BOTTOM_THRESHOLD_PX);
+    }
+
+    /** Removes the in-flight assistant bubble when it never received content, so a failure shows only the error. */
+    private _dropEmptyAssistantPlaceholder(): void {
+        const assistantId = this._activeAssistantId;
+        if (!assistantId) {
+            return;
+        }
+        const message = this.messages().find((item) => item.id === assistantId);
+        if (!message?.content) {
+            this.messages.update((messages) => messages.filter((item) => item.id !== assistantId));
+        }
+        this._activeAssistantId = null;
+    }
+
     private _startSpeechRecognition(): void {
         if (!this.isSpeechRecognitionSupported()) {
             this.speechError.set('Speech recognition is not supported in your browser.');
@@ -754,11 +878,17 @@ export class FdGuideChatComponent {
             case 'error':
                 this._speechResponsePending = false;
                 this._lastSpokenLength = 0;
-                this.error.set(event.message);
                 this.status.set('error');
+                this.error.set(event.message);
                 this.statusMessage.set(event.message);
+                // Preserve the question/attachments so the user can retry without retyping.
+                if (this._inFlightRequest) {
+                    this.failedRequest.set(this._inFlightRequest);
+                }
+                this._dropEmptyAssistantPlaceholder();
                 break;
             case 'done':
+                this._inFlightRequest = null;
                 this._completeAssistant(assistantId);
                 this._activeAssistantId = null;
                 if (!this.error()) {
@@ -868,9 +998,6 @@ export class FdGuideChatComponent {
                 ? LOCAL_ATTACHMENT_LIMIT_BYTES
                 : DEPLOYED_ATTACHMENT_LIMIT_BYTES
         );
-        if (capabilities.localProvider && !this.apiKey()) {
-            this.isApiKeyEditorOpen.set(false);
-        }
     }
 }
 

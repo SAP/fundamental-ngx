@@ -31,16 +31,16 @@
                 }
             </div>
 
-            @if (!localProviderAvailable()) {
+            @if (hasMessages()) {
                 <button
                     class="fd-guide-chat__header-button"
                     fdType="transparent"
                     fd-button
-                    glyph="action-settings"
-                    [attr.aria-pressed]="isApiKeyEditorOpen()"
-                    [ariaLabel]="isApiKeyEditorOpen() ? 'Hide AI provider settings' : 'Configure AI provider'"
-                    [title]="isApiKeyEditorOpen() ? 'Hide AI provider settings' : 'Configure AI provider'"
-                    (click)="toggleApiKeyEditor()"
+                    fdCompact
+                    glyph="create"
+                    ariaLabel="New chat"
+                    title="New chat"
+                    (click)="newChat()"
                 ></button>
             }
 
@@ -48,6 +48,7 @@
                 class="fd-guide-chat__header-button"
                 fdType="transparent"
                 fd-button
+                fdCompact
                 [glyph]="isExpanded() ? 'exitfullscreen' : 'full-screen'"
                 [ariaLabel]="isExpanded() ? 'Collapse chat' : 'Expand chat'"
                 [title]="isExpanded() ? 'Collapse chat' : 'Expand chat'"
@@ -58,6 +59,7 @@
                 class="fd-guide-chat__header-button"
                 fdType="transparent"
                 fd-button
+                fdCompact
                 glyph="decline"
                 ariaLabel="Close chat"
                 title="Close chat"
@@ -73,6 +75,7 @@
             role="log"
             aria-live="polite"
             aria-atomic="false"
+            (scroll)="onMessagesScroll($event)"
         >
             @if (messages().length === 0) {
                 <div class="fd-guide-chat__message-group">
@@ -83,12 +86,14 @@
                                 Hi! I'm your Fundamental NGX assistant. I can help you find the right components, show
                                 code examples, or answer API questions.
                             </p>
-                            <p><strong>Try asking:</strong></p>
-                            <ul>
-                                <li>"Which component should I use for a dismissible notification?"</li>
-                                <li>"How do I open a dialog with fd-dialog?"</li>
-                                <li>"What's the difference between fd-table and fdp-table?"</li>
-                            </ul>
+                            <p class="fd-guide-chat__suggestions-label"><strong>Try asking:</strong></p>
+                            <div class="fd-guide-chat__suggestions">
+                                @for (prompt of suggestedPrompts; track prompt) {
+                                    <button type="button" class="fd-guide-chat__suggestion" (click)="usePrompt(prompt)">
+                                        {{ prompt }}
+                                    </button>
+                                }
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -167,6 +172,22 @@
                     <div class="fd-guide-chat__message fd-guide-chat__message--error">
                         <div class="fd-guide-chat__message-content">
                             <p role="alert">Error: {{ error() }}</p>
+                            @if (failedRequest()) {
+                                <button
+                                    type="button"
+                                    class="fd-guide-chat__retry-btn"
+                                    fdType="transparent"
+                                    fd-button
+                                    fdCompact
+                                    glyph="refresh"
+                                    [disabled]="isBusy()"
+                                    ariaLabel="Retry the last question"
+                                    title="Retry the last question"
+                                    (click)="retryLastRequest()"
+                                >
+                                    Retry
+                                </button>
+                            }
                         </div>
                     </div>
                 </div>
@@ -174,56 +195,151 @@
             <p class="fd-guide-sr-only" role="status">{{ statusMessage() }}</p>
         </div>
 
+        @if (hasMessages() && canScroll()) {
+            @if (isNearBottom()) {
+                <button
+                    type="button"
+                    class="fd-guide-chat__jump"
+                    fd-button
+                    fdCompact
+                    glyph="arrow-top"
+                    ariaLabel="Jump to the first message"
+                    title="Jump to the first message"
+                    (click)="jumpToTop()"
+                ></button>
+            } @else {
+                <button
+                    type="button"
+                    class="fd-guide-chat__jump"
+                    fd-button
+                    fdCompact
+                    glyph="arrow-bottom"
+                    ariaLabel="Jump to the latest message"
+                    title="Jump to the latest message"
+                    (click)="jumpToLatest()"
+                ></button>
+            }
+        }
+
         <form class="fd-guide-chat__input-form" (submit)="sendMessage(); $event.preventDefault()">
-            @if (isApiKeyEditorOpen()) {
-                <div class="fd-guide-chat__key-wrapper">
-                    <label for="fd-guide-provider" class="fd-guide-sr-only">AI provider</label>
-                    <select
-                        id="fd-guide-provider"
-                        name="provider"
-                        class="fd-guide-chat__input fd-guide-chat__provider-select"
-                        aria-label="AI provider"
-                        [value]="provider()"
-                        (change)="onProviderChange($event)"
-                    >
-                        <option value="google">Gemini</option>
-                        <option value="groq">Groq (Qwen)</option>
-                    </select>
-                    <label for="fd-guide-api-key" class="fd-guide-sr-only">{{ apiKeyLabel() }}</label>
-                    <input
-                        id="fd-guide-api-key"
-                        name="apiKey"
-                        class="fd-guide-chat__input fd-guide-chat__api-key"
-                        type="password"
-                        autocomplete="off"
-                        [attr.aria-label]="apiKeyLabel()"
-                        [placeholder]="apiKeyLabel()"
-                        [value]="apiKey()"
-                        (input)="onApiKeyInput($event)"
-                    />
-                    <button
-                        type="button"
-                        class="fd-guide-chat__clear-key-btn"
-                        fdType="transparent"
-                        fd-button
-                        ariaLabel="Clear API key"
-                        title="Clear API key"
-                        (click)="clearApiKey()"
-                    >
-                        Clear
-                    </button>
-                </div>
-                <p class="fd-guide-chat__key-notice">
-                    @if (localProviderAvailable()) {
+            @if (localProviderAvailable()) {
+                @if (isApiKeyEditorOpen()) {
+                    <p class="fd-guide-chat__key-notice">
                         The local server provider is active.
-                    } @else {
-                        Your key stays in this page's memory and is sent through this site's Function to
-                        {{ provider() === 'google' ? 'Google' : 'Groq' }}.
+                        @if (!canAttachFiles()) {
+                            Attachments are unavailable with Groq.
+                        }
+                    </p>
+                }
+            } @else {
+                <div class="fd-guide-chat__settings">
+                    <div class="fd-guide-chat__status-bar">
+                        <span class="fd-guide-chat__status-info">
+                            <span
+                                class="fd-guide-chat__status-dot"
+                                [class.fd-guide-chat__status-dot--connected]="keyConnected()"
+                                aria-hidden="true"
+                            ></span>
+                            <span class="fd-guide-chat__status-provider">{{ providerName() }}</span>
+                            <span class="fd-guide-chat__status-sep" aria-hidden="true">·</span>
+                            <span class="fd-guide-chat__status-state">{{ keyStatusLabel() }}</span>
+                        </span>
+                        <button
+                            type="button"
+                            class="fd-guide-chat__status-toggle"
+                            fdType="transparent"
+                            fd-button
+                            fdCompact
+                            [attr.aria-expanded]="isApiKeyEditorOpen()"
+                            aria-controls="fd-guide-settings-panel"
+                            [ariaLabel]="
+                                isApiKeyEditorOpen() ? 'Hide AI provider settings' : 'Edit AI provider settings'
+                            "
+                            [title]="isApiKeyEditorOpen() ? 'Hide AI provider settings' : 'Edit AI provider settings'"
+                            (click)="toggleApiKeyEditor()"
+                        >
+                            {{ isApiKeyEditorOpen() ? 'Done' : 'Edit' }}
+                            <fd-icon
+                                class="fd-guide-chat__status-chevron"
+                                [class.fd-guide-chat__status-chevron--open]="isApiKeyEditorOpen()"
+                                glyph="slim-arrow-down"
+                            ></fd-icon>
+                        </button>
+                    </div>
+
+                    @if (isApiKeyEditorOpen()) {
+                        <div id="fd-guide-settings-panel" class="fd-guide-chat__connect">
+                            <p class="fd-guide-chat__connect-title">Connect your AI model to start</p>
+                            <div class="fd-guide-chat__provider-tabs" role="radiogroup" aria-label="AI provider">
+                                <button
+                                    type="button"
+                                    class="fd-guide-chat__provider-tab"
+                                    [class.fd-guide-chat__provider-tab--active]="provider() === 'google'"
+                                    role="radio"
+                                    [attr.aria-checked]="provider() === 'google'"
+                                    (click)="selectProvider('google')"
+                                >
+                                    Gemini
+                                </button>
+                                <button
+                                    type="button"
+                                    class="fd-guide-chat__provider-tab"
+                                    [class.fd-guide-chat__provider-tab--active]="provider() === 'groq'"
+                                    role="radio"
+                                    [attr.aria-checked]="provider() === 'groq'"
+                                    (click)="selectProvider('groq')"
+                                >
+                                    Groq (Qwen)
+                                </button>
+                            </div>
+                            <label for="fd-guide-api-key" class="fd-guide-sr-only">{{ apiKeyLabel() }}</label>
+                            <input
+                                id="fd-guide-api-key"
+                                name="apiKey"
+                                class="fd-guide-chat__input fd-guide-chat__connect-input"
+                                type="password"
+                                autocomplete="off"
+                                [attr.aria-label]="apiKeyLabel()"
+                                [placeholder]="'Paste ' + apiKeyLabel() + '…'"
+                                [value]="apiKey()"
+                                (input)="onApiKeyInput($event)"
+                                (keydown.enter)="connectKey(); $event.preventDefault()"
+                            />
+                            <div class="fd-guide-chat__connect-actions">
+                                <button
+                                    type="button"
+                                    class="fd-guide-chat__connect-btn"
+                                    fdType="emphasized"
+                                    fd-button
+                                    [disabled]="!apiKey().trim()"
+                                    (click)="connectKey()"
+                                >
+                                    Connect &amp; Start Chatting
+                                </button>
+                                @if (keyConnected()) {
+                                    <button
+                                        type="button"
+                                        class="fd-guide-chat__clear-key-btn"
+                                        fdType="transparent"
+                                        fd-button
+                                        ariaLabel="Clear API key"
+                                        title="Clear API key"
+                                        (click)="clearApiKey()"
+                                    >
+                                        Clear
+                                    </button>
+                                }
+                            </div>
+                            <p class="fd-guide-chat__key-notice">
+                                Your key stays in this page's memory and is sent through this site's Function to
+                                {{ provider() === 'google' ? 'Google' : 'Groq' }}.
+                                @if (!canAttachFiles()) {
+                                    Attachments are unavailable with Groq.
+                                }
+                            </p>
+                        </div>
                     }
-                    @if (!canAttachFiles()) {
-                        Attachments are unavailable with Groq.
-                    }
-                </p>
+                </div>
             }
             <label for="fd-guide-input" class="fd-guide-sr-only"> Type your question about Fundamental NGX </label>
             @if (attachments().length) {
@@ -243,6 +359,7 @@
                                 class="fd-guide-chat__attachment-remove"
                                 fdType="transparent"
                                 fd-button
+                                fdCompact
                                 glyph="decline"
                                 [ariaLabel]="'Remove ' + attachment.name"
                                 [title]="'Remove ' + attachment.name"
@@ -269,44 +386,6 @@
                 <p class="fd-guide-chat__attachment-error" role="alert">{{ speechError() }}</p>
             }
             <div class="fd-guide-chat__input-wrapper">
-                <div class="fd-guide-chat__input-wrapper-controls">
-                    <button
-                        type="button"
-                        class="fd-guide-chat__attach-btn"
-                        [class.fd-guide-chat__attach-btn--listening]="speechStatus() === 'listening'"
-                        [class.fd-guide-chat__attach-btn--speaking]="isSpeaking()"
-                        [class.fd-guide-chat__attach-btn--paused]="isSpeechPaused()"
-                        fdType="transparent"
-                        fd-button
-                        [glyph]="speechButtonGlyph()"
-                        [ariaLabel]="speechButtonLabel()"
-                        [title]="speechButtonLabel()"
-                        [disabled]="isBusy() || !isSpeechRecognitionSupported()"
-                        (click)="toggleSpeechRecognition()"
-                    ></button>
-                    <button
-                        type="button"
-                        class="fd-guide-chat__attach-btn"
-                        fdType="transparent"
-                        fd-button
-                        glyph="attachment"
-                        [ariaLabel]="'Attach files (' + attachShortcut + ')'"
-                        [title]="'Attach PNG, JPEG, WebP, GIF, or PDF files (' + attachShortcut + ')'"
-                        [disabled]="isBusy() || !canAttachFiles() || attachments().length >= 3"
-                        (click)="openFilePicker()"
-                    ></button>
-                    <input
-                        #fileInput
-                        type="file"
-                        class="fd-guide-sr-only"
-                        accept="image/png,image/jpeg,image/webp,image/gif,application/pdf"
-                        multiple
-                        tabindex="-1"
-                        aria-hidden="true"
-                        [disabled]="isBusy() || !canAttachFiles()"
-                        (change)="onFilesSelected($event)"
-                    />
-                </div>
                 <textarea
                     #chatInput
                     id="fd-guide-input"
@@ -319,30 +398,74 @@
                     (input)="onTextareaInput($event)"
                     (keydown.enter)="onEnterKey($event)"
                 ></textarea>
-                @if (isBusy()) {
-                    <button
-                        type="button"
-                        class="fd-guide-chat__stop-btn"
-                        fdType="emphasized"
-                        fd-button
-                        ariaLabel="Stop generating"
-                        title="Stop generating"
-                        (click)="stopGenerating()"
-                    >
-                        Stop
-                    </button>
-                } @else {
-                    <button
-                        type="submit"
-                        class="fd-guide-chat__send-btn"
-                        fdType="emphasized"
-                        fd-button
-                        glyph="paper-plane"
-                        ariaLabel="Send message"
-                        title="Send message"
-                        [disabled]="!canSend()"
-                    ></button>
-                }
+                <div class="fd-guide-chat__input-toolbar">
+                    <div class="fd-guide-chat__input-toolbar-start">
+                        <button
+                            type="button"
+                            class="fd-guide-chat__attach-btn"
+                            [class.fd-guide-chat__attach-btn--listening]="speechStatus() === 'listening'"
+                            [class.fd-guide-chat__attach-btn--speaking]="isSpeaking()"
+                            [class.fd-guide-chat__attach-btn--paused]="isSpeechPaused()"
+                            fdType="transparent"
+                            fd-button
+                            fdCompact
+                            [glyph]="speechButtonGlyph()"
+                            [ariaLabel]="speechButtonLabel()"
+                            [title]="speechButtonLabel()"
+                            [disabled]="isBusy() || !isSpeechRecognitionSupported()"
+                            (click)="toggleSpeechRecognition()"
+                        ></button>
+                        <button
+                            type="button"
+                            class="fd-guide-chat__attach-btn"
+                            fdType="transparent"
+                            fd-button
+                            fdCompact
+                            glyph="attachment"
+                            [ariaLabel]="'Attach files (' + attachShortcut + ')'"
+                            [title]="'Attach PNG, JPEG, WebP, GIF, or PDF files (' + attachShortcut + ')'"
+                            [disabled]="isBusy() || !canAttachFiles() || attachments().length >= 3"
+                            (click)="openFilePicker()"
+                        ></button>
+                        <input
+                            #fileInput
+                            type="file"
+                            class="fd-guide-sr-only"
+                            accept="image/png,image/jpeg,image/webp,image/gif,application/pdf"
+                            multiple
+                            tabindex="-1"
+                            aria-hidden="true"
+                            [disabled]="isBusy() || !canAttachFiles()"
+                            (change)="onFilesSelected($event)"
+                        />
+                    </div>
+                    @if (isBusy()) {
+                        <button
+                            type="button"
+                            class="fd-guide-chat__stop-btn"
+                            fdType="emphasized"
+                            fd-button
+                            fdCompact
+                            ariaLabel="Stop generating"
+                            title="Stop generating"
+                            (click)="stopGenerating()"
+                        >
+                            Stop
+                        </button>
+                    } @else {
+                        <button
+                            type="submit"
+                            class="fd-guide-chat__send-btn"
+                            fdType="emphasized"
+                            fd-button
+                            fdCompact
+                            glyph="paper-plane"
+                            ariaLabel="Send message"
+                            title="Send message"
+                            [disabled]="!canSend()"
+                        ></button>
+                    }
+                </div>
             </div>
         </form>
     </div>

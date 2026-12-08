@@ -137,7 +137,7 @@
 // Chat Window
 .fd-guide-chat {
     right: 2rem;
-    z-index: 999;
+    z-index: 1001;
     width: 28rem;
     bottom: 5rem;
     height: 36rem;
@@ -412,18 +412,45 @@
         }
     }
 
-    // Welcome-message example list: match the paragraph text style above.
-    > ul {
+    // Welcome-message "Try asking" label.
+    .fd-guide-chat__suggestions-label {
+        margin-block-end: 0.5rem;
+    }
+
+    // Welcome-message quick actions: clickable prompt pills.
+    .fd-guide-chat__suggestions {
+        gap: 0.5rem;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .fd-guide-chat__suggestion {
         margin: 0;
-        padding-inline-start: 1.25rem;
+        width: 100%;
+        cursor: pointer;
+        text-align: start;
+        line-height: 1.4;
+        padding: 0.625rem 0.875rem;
+        font-family: inherit;
+        font-size: var(--sapFontSize);
+        color: var(--fd-guide-chat-ai-purple);
+        background: rgba(93, 54, 255, 0.08);
+        border: 0.0625rem solid transparent;
+        border-radius: var(--sapElement_BorderCornerRadius);
+        transition:
+            background-color 0.15s ease,
+            border-color 0.15s ease;
 
-        > li {
-            line-height: 1.5;
-            font-size: var(--sapFontSize);
+        &:hover {
+            background: rgba(93, 54, 255, 0.14);
+            border-color: var(--fd-guide-chat-ai-purple-light);
+        }
 
-            &:not(:last-child) {
-                margin-block-end: 0.25rem;
-            }
+        &:focus-visible {
+            outline: none;
+            border-color: var(--fd-guide-chat-ai-purple);
+            box-shadow: 0 0 0 3px rgba(93, 54, 255, 0.15);
         }
     }
 
@@ -691,6 +718,78 @@
     border-color: var(--sapNegativeColor);
 }
 
+.fd-guide-chat__retry-btn {
+    margin-block-start: 0.5rem;
+}
+
+// Floating round arrow control to jump to the top or latest message, shown when the list can scroll.
+// Icon-only; the native title attribute provides the hover tooltip.
+.fd-guide-chat__jump {
+    left: 1rem;
+    bottom: 9rem;
+    z-index: 2;
+    width: 2.5rem;
+    height: 2.5rem;
+    min-width: 2.5rem;
+    max-height: 2.5rem;
+    padding: 0;
+    display: flex;
+    position: absolute;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    color: var(--sapButton_Emphasized_TextColor, #fff);
+    background: var(--fd-guide-chat-ai-purple);
+    border: none;
+    // Layered shadow — a tight contact shadow plus a wide, soft, purple-tinted ambient glow —
+    // lifts the button off the surface so it reads as floating rather than stuck to the panel.
+    box-shadow:
+        0 0.125rem 0.375rem rgba(45, 10, 120, 0.3),
+        0 0.5rem 1.25rem rgba(93, 54, 255, 0.35);
+    transition:
+        background-color 0.15s ease,
+        box-shadow 0.2s ease,
+        transform 0.2s ease;
+
+    &:hover {
+        color: var(--sapButton_Emphasized_TextColor, #fff);
+        background: var(--sapAssistant_Hover_Background, #2800cf);
+        transform: translateY(-0.125rem);
+        box-shadow:
+            0 0.25rem 0.5rem rgba(45, 10, 120, 0.3),
+            0 0.875rem 1.75rem rgba(93, 54, 255, 0.45);
+    }
+
+    &:active {
+        transform: translateY(0);
+        box-shadow:
+            0 0.0625rem 0.25rem rgba(45, 10, 120, 0.35),
+            0 0.25rem 0.625rem rgba(93, 54, 255, 0.3);
+    }
+
+    // SAP buttons draw their focus ring as an inset ::after border shaped to the button's corner
+    // radius. Make it a circular ring offset just outside the button: a white gap then a purple
+    // ring, so it stays visible against the light message background.
+    &:focus::after {
+        inset: -0.1875rem;
+        border-radius: 50%;
+        border-width: 0.125rem;
+        border-color: var(--fd-guide-chat-ai-purple);
+        box-shadow: 0 0 0 0.0625rem var(--sapBackgroundColor);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fd-guide-chat__jump {
+        transition-duration: 0.01ms;
+
+        &:hover,
+        &:active {
+            transform: none;
+        }
+    }
+}
+
 // Input Area
 .fd-guide-chat__input-form {
     padding: 1rem;
@@ -705,32 +804,151 @@
     }
 }
 
-.fd-guide-chat__key-wrapper {
+// Settings: a compact status bar above the input that expands into the provider/key panel.
+.fd-guide-chat__settings {
+    margin-block-end: 0.5rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--sapElement_BorderCornerRadius);
+    border: 1px solid var(--sapGroup_ContentBorderColor);
+}
+
+.fd-guide-chat__connect {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-block-start: 0.75rem;
+    margin-block-start: 0.5rem;
+}
+
+.fd-guide-chat__connect-title {
+    margin: 0;
+    font-size: var(--sapFontHeader6Size, 1rem);
+    font-weight: 700;
+    color: var(--sapTextColor);
+}
+
+.fd-guide-chat__provider-tabs {
+    display: flex;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border-radius: var(--sapElement_BorderCornerRadius);
+    background: var(--sapBackgroundColor);
+    border: 0.0625rem solid var(--sapGroup_ContentBorderColor);
+}
+
+.fd-guide-chat__provider-tab {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0.5rem 0.75rem;
+    border: none;
+    border-radius: calc(var(--sapElement_BorderCornerRadius) - 0.125rem);
+    background: transparent;
+    color: var(--sapContent_LabelColor);
+    font-family: inherit;
+    font-size: var(--sapFontSize);
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        background 0.15s ease,
+        color 0.15s ease;
+
+    &:hover:not(.fd-guide-chat__provider-tab--active) {
+        color: var(--sapTextColor);
+    }
+
+    &--active {
+        background: var(--sapGroup_ContentBackground, #fff);
+        color: var(--fd-guide-chat-ai-purple);
+        box-shadow: 0 0.0625rem 0.125rem rgba(45, 10, 120, 0.15);
+    }
+
+    &:focus-visible {
+        outline: 0.125rem solid var(--fd-guide-chat-ai-purple);
+        outline-offset: -0.125rem;
+    }
+}
+
+.fd-guide-chat__input.fd-guide-chat__connect-input {
+    min-height: 2.75rem;
+    max-height: 2.75rem;
+    line-height: 1.4;
+    padding: 0.5rem 0.75rem;
+    box-sizing: border-box;
+    font-size: var(--sapFontSize);
+}
+
+.fd-guide-chat__connect-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.fd-guide-chat__connect-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+}
+
+.fd-guide-chat__status-bar {
     gap: 0.5rem;
     display: flex;
     min-width: 0;
     align-items: center;
-    margin-block-end: 0.375rem;
+    justify-content: space-between;
+    padding-block: 0.25rem;
 }
 
-// The provider select and key input share .fd-guide-chat__input with the message
-// textarea; shrink them back to single-line controls so the key editor stays compact.
-.fd-guide-chat__input.fd-guide-chat__api-key,
-.fd-guide-chat__input.fd-guide-chat__provider-select {
-    min-height: 2.25rem;
-    max-height: 2.25rem;
-    line-height: 1.4;
-    padding: 0.25rem 0.5rem;
-    box-sizing: border-box;
+.fd-guide-chat__status-info {
+    gap: 0.375rem;
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    overflow: hidden;
     font-size: var(--sapFontSmallSize);
 }
 
-.fd-guide-chat__api-key {
-    min-width: 0;
+.fd-guide-chat__status-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--sapNegativeElementColor);
+
+    &--connected {
+        background: var(--sapPositiveElementColor);
+    }
 }
 
-.fd-guide-chat__provider-select {
-    flex: 0 0 6.5rem;
+.fd-guide-chat__status-provider {
+    font-weight: 600;
+    color: var(--sapTextColor);
+}
+
+.fd-guide-chat__status-sep {
+    color: var(--sapContent_LabelColor);
+}
+
+.fd-guide-chat__status-state {
+    color: var(--sapContent_LabelColor);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.fd-guide-chat__status-toggle {
+    gap: 0.25rem;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    color: var(--fd-guide-chat-ai-purple);
+}
+
+.fd-guide-chat__status-chevron {
+    font-size: 0.75rem;
+    transition: transform 0.2s ease;
+
+    &--open {
+        transform: rotate(180deg);
+    }
 }
 
 .fd-guide-chat__clear-key-btn {
@@ -772,20 +990,36 @@
 }
 
 .fd-guide-chat__input-wrapper {
-    gap: 0.5rem;
     display: flex;
     min-width: 0;
-    align-items: flex-end;
+    flex-direction: column;
+    background: var(--sapButton_Background);
+    border-radius: var(--sapButton_BorderCornerRadius);
+    border: 0.0625rem solid var(--sapAssistant_BorderColor);
+    transition: border-color 0.2s ease;
+
+    &:focus-within {
+        box-shadow: 0 0 0 3px rgba(93, 54, 255, 0.1);
+        border-color: var(--sapAssistant_BorderColor, #5d36ff);
+    }
 }
 
-.fd-guide-chat__input-wrapper-controls {
+.fd-guide-chat__input-toolbar {
     gap: 0.25rem;
     display: flex;
-    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.25rem 0.5rem 0.5rem;
+}
+
+.fd-guide-chat__input-toolbar-start {
+    gap: 0.25rem;
+    display: flex;
+    align-items: center;
 }
 
 .fd-guide-chat__input {
-    flex: 1;
+    width: 100%;
     min-width: 0;
     resize: none;
     line-height: 1.5;
@@ -793,16 +1027,14 @@
     max-height: 8rem;
     min-height: 3rem;
     font-family: inherit;
+    box-sizing: border-box;
     font-size: var(--sapFontSize);
-    transition: border-color 0.2s ease;
-    background: var(--sapButton_Background);
-    border-radius: var(--sapButton_BorderCornerRadius);
-    border: 0.0625rem solid var(--sapAssistant_BorderColor);
+    color: inherit;
+    background: transparent;
+    border: none;
 
     &:focus {
         outline: none;
-        box-shadow: 0 0 0 3px rgba(93, 54, 255, 0.1);
-        border-color: var(--sapAssistant_BorderColor, #5d36ff);
     }
 
     &::placeholder {
