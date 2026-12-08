@@ -79,8 +79,8 @@ Deploy older version documentation to Netlify so users can access historical doc
 
 **Step 1:** Configure Netlify branch deployment
 
-1. Go to [Netlify deployment configuration](https://app.netlify.com/sites/fundamental-ngx/configuration/deploys)
-2. Scroll to [Branches and deploy contexts](https://app.netlify.com/sites/fundamental-ngx/configuration/deploys#branches-and-deploy-contexts)
+1. Go to Netlify deployment configuration
+2. Scroll to Branches and deploy contexts
 3. Click **Configure**
 4. Add `docs/0.63` to the **Additional Branches** field
 5. Click **Save**
@@ -100,7 +100,7 @@ git push --set-upstream origin docs/0.63
 
 **Step 3:** Monitor deployment
 
-1. Go to [Netlify deploys](https://app.netlify.com/sites/fundamental-ngx/deploys)
+1. Go to Netlify deploys
 2. Look for `Branch Deploy: docs/0.63@...`
 3. Click to view deployment details
 4. Once complete, deployment link will be: `https://docs-0-63--fundamental-ngx.netlify.app/`

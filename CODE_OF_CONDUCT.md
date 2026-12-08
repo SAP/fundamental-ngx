@@ -6,7 +6,7 @@ This document makes a reference to the rules of behavior for all contributors an
 
 ## Code of conduct
 
-In the attempt to adopt the best practices from the most renowned open-source projects, our community members undertake to follow the rules outlined in the [Contributor Covenant](http://contributor-covenant.org), version 2.0, available [here](https://www.contributor-covenant.org/version/2/0/code_of_conduct/). Read it to learn about the harassment-free environment, examples of unacceptable behavior, and the responsibilities of the project maintainers.
+In the attempt to adopt the best practices from the most renowned open-source projects, our community members undertake to follow the rules outlined in the [Contributor Covenant](https://www.contributor-covenant.org), version 2.0, available [here](https://www.contributor-covenant.org/version/2/0/code_of_conduct/). Read it to learn about the harassment-free environment, examples of unacceptable behavior, and the responsibilities of the project maintainers.
 
 ## Violations
 
