@@ -1,4 +1,4 @@
-import { withDeadline } from '../src/_shared/deadline';
+import { withDeadline } from './deadline';
 
 type DeadlineOperation<T> = (signal: AbortSignal) => PromiseLike<T>;
 

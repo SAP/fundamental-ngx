@@ -3,11 +3,7 @@ const pluginTs = require('typescript-eslint');
 
 module.exports = pluginTs.config(
     {
-        // apps/chatbot is a loose Next.js app intentionally kept out of the NX
-        // graph (own package.json/node_modules, consumed via path alias +
-        // transpilePackages). The workspace rules — NX module boundaries, the
-        // Angular/TS config blocks — don't apply to it; it owns its own tooling.
-        ignores: ['**/dist', '.nx', '**/typedoc', '**/eslint.config.js', 'apps/chatbot/**']
+        ignores: ['**/dist', '.nx', '**/typedoc', '**/eslint.config.js']
     },
     ...nx.configs['flat/base'],
     ...nx.configs['flat/javascript'],
@@ -204,6 +200,11 @@ module.exports = pluginTs.config(
                                 'scope:cdk',
                                 'scope:ui5'
                             ]
+                        },
+                        {
+                            // NestJS assistant server: may only use the shared assistant handlers.
+                            sourceTag: 'scope:chatbot',
+                            onlyDependOnLibsWithTags: ['scope:docs']
                         },
                         {
                             sourceTag: 'scope:ui5',

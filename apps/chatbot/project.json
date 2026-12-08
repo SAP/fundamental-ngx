@@ -1,16 +1,41 @@
 {
-    "name": "@fundamental-ngx/chatbot",
+    "name": "chatbot",
+    "$schema": "../../node_modules/nx/schemas/project-schema.json",
+    "sourceRoot": "apps/chatbot/src",
+    "projectType": "application",
     "tags": ["scope:chatbot", "type:app"],
+    "implicitDependencies": ["assistant-core"],
     "targets": {
         "build": {
-            "dependsOn": ["mcp-server:extract-metadata"]
-        },
-        "test": {
             "executor": "nx:run-commands",
+            "outputs": ["{workspaceRoot}/dist/apps/chatbot"],
+            "dependsOn": ["mcp-server:extract-metadata"],
+            "defaultConfiguration": "production",
             "options": {
-                "command": "vitest run",
                 "cwd": "apps/chatbot",
-                "forwardAllArgs": false
+                "command": "webpack-cli build --config webpack.config.js --config-node-env=production"
+            },
+            "configurations": {
+                "development": {
+                    "command": "webpack-cli build --config webpack.config.js --config-node-env=development"
+                },
+                "production": {}
+            }
+        },
+        "serve": {
+            "executor": "@nx/js:node",
+            "defaultConfiguration": "development",
+            "options": {
+                "buildTarget": "chatbot:build:development",
+                "runBuildTargetDependencies": false,
+                "watch": true,
+                "inspect": false
+            },
+            "configurations": {
+                "production": {
+                    "buildTarget": "chatbot:build:production",
+                    "watch": false
+                }
             }
         }
     }

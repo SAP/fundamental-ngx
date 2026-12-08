@@ -1,0 +1,9 @@
+{
+    "name": "assistant-core",
+    "$schema": "../../node_modules/nx/schemas/project-schema.json",
+    "sourceRoot": "libs/assistant-core/src",
+    "projectType": "library",
+    "tags": ["scope:docs", "type:lib"],
+    "implicitDependencies": ["mcp-server"],
+    "targets": {}
+}

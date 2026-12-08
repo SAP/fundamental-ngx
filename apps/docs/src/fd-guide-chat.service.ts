@@ -4,7 +4,7 @@ import { ChatEvent, parseChatStream } from './fd-guide-chat-stream';
 export const DEPLOYED_ATTACHMENT_LIMIT_BYTES = 256 * 1024;
 export const LOCAL_ATTACHMENT_LIMIT_BYTES = 5 * 1024 * 1024;
 
-// Keep these attachment media types synchronized with apps/docs-functions/src/_shared/chat-contract.ts.
+// Keep these attachment media types synchronized with libs/assistant-core/src/lib/chat-contract.ts.
 export const CHAT_ATTACHMENT_MEDIA_TYPES = [
     'image/png',
     'image/jpeg',

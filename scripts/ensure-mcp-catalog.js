@@ -2,8 +2,8 @@
 'use strict';
 
 /**
- * Pre-start check for the integrated Netlify dev assistant (started by
- * `yarn start` / `yarn start:netlify`). The `/api/mcp` Netlify Function imports
+ * Pre-start check for the documentation assistant (run by
+ * `scripts/start-assistant.js` and `yarn start:netlify`). The `/api/mcp` handler imports
  * the generated MCP catalog, so this script makes sure that catalog exists.
  *
  * Behavior:
@@ -11,8 +11,7 @@
  *   - If it is missing → run `npx nx run mcp-server:extract-metadata` to build it.
  *
  * It NEVER deletes or overwrites an existing catalog. It does NOT check
- * `.env.local` or the standalone Next.js dependencies — BYOK via the UI works
- * without a local key, and Next is irrelevant to the integrated path.
+ * `.env.local` — BYOK via the UI works without a local key.
  */
 
 const fs = require('node:fs');

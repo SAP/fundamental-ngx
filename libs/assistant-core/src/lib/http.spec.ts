@@ -1,4 +1,4 @@
-import { readLimitedBody } from '../src/_shared/http';
+import { readLimitedBody } from './http';
 
 function requestWithBody(body: ReadableStream<Uint8Array>, headers: HeadersInit = {}): Request {
     return {
