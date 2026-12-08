@@ -1789,6 +1789,5 @@ describe('bounded chat-facing tool contracts', () => {
             expect(resourcePayload.components).toHaveLength(1015);
             expect(table?.examples).toHaveLength(40);
         });
-
     });
 });
