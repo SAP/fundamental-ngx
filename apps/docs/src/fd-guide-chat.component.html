@@ -139,6 +139,29 @@
                                             }
                                         </nav>
                                     }
+                                    @let remaining = remainingFollowUps(message);
+                                    @if (remaining.length && !isBusy()) {
+                                        <section
+                                            class="fd-guide-chat__follow-ups"
+                                            aria-label="Suggested follow-up questions"
+                                        >
+                                            <p class="fd-guide-chat__follow-ups-label">You might also ask</p>
+                                            @for (followUp of remaining; track followUp) {
+                                                <button
+                                                    type="button"
+                                                    class="fd-guide-chat__follow-up"
+                                                    (click)="usePrompt(followUp)"
+                                                >
+                                                    <fd-icon
+                                                        class="fd-guide-chat__follow-up-icon"
+                                                        glyph="arrow-right"
+                                                        aria-hidden="true"
+                                                    ></fd-icon>
+                                                    <span>{{ followUp }}</span>
+                                                </button>
+                                            }
+                                        </section>
+                                    }
                                 } @else {
                                     @if (message.attachments.length) {
                                         <ul class="fd-guide-chat__bubble-attachments" aria-label="Attached files">
@@ -195,7 +218,7 @@
             <p class="fd-guide-sr-only" role="status">{{ statusMessage() }}</p>
         </div>
 
-        @if (hasMessages() && canScroll()) {
+        @if (hasMessages() && canScroll() && !isBusy()) {
             @if (isNearBottom()) {
                 <button
                     type="button"

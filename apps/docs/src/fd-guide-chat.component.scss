@@ -712,6 +712,73 @@
     }
 }
 
+// "You might also ask" — clickable follow-up questions derived from the answer's cited components.
+.fd-guide-chat__follow-ups {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    margin-block-start: 0.75rem;
+    padding-block-start: 0.75rem;
+    border-block-start: 1px solid var(--sapGroup_ContentBorderColor);
+}
+
+.fd-guide-chat__follow-ups-label {
+    margin: 0 0 0.25rem;
+    color: var(--sapContent_LabelColor);
+    font-size: var(--sapFontSmallSize);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.fd-guide-chat__follow-up {
+    gap: 0.5rem;
+    width: 100%;
+    margin: 0;
+    display: flex;
+    cursor: pointer;
+    text-align: start;
+    align-items: center;
+    line-height: 1.4;
+    padding: 0.375rem 0.5rem;
+    font-family: inherit;
+    font-size: var(--sapFontSize);
+    color: var(--fd-guide-chat-ai-purple);
+    background: transparent;
+    border: 0.0625rem solid transparent;
+    border-radius: var(--sapElement_BorderCornerRadius);
+    transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+
+    &:hover {
+        background: rgba(93, 54, 255, 0.08);
+
+        .fd-guide-chat__follow-up-icon {
+            transform: translateX(0.125rem);
+        }
+    }
+
+    &:focus-visible {
+        outline: none;
+        border-color: var(--fd-guide-chat-ai-purple);
+        box-shadow: 0 0 0 3px rgba(93, 54, 255, 0.15);
+    }
+}
+
+.fd-guide-chat__follow-up-icon {
+    flex-shrink: 0;
+    font-size: 0.875rem;
+    color: var(--fd-guide-chat-ai-purple-light);
+    transition: transform 0.15s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fd-guide-chat__follow-up:hover .fd-guide-chat__follow-up-icon {
+        transform: none;
+    }
+}
+
 .fd-guide-chat__message--error .fd-guide-chat__message-content {
     color: var(--sapNegativeColor);
     background: color-mix(in srgb, var(--sapNegativeColor) 8%, var(--sapBackgroundColor));

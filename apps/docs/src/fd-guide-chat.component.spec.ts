@@ -265,6 +265,73 @@ describe('FdGuideChatComponent', () => {
         request.resolve();
     });
 
+    it('offers follow-up questions derived from the cited components and re-asks on click', () => {
+        openChat();
+        submitWith('core vs platform tables');
+        emit({ type: 'text-delta', text: 'Use the platform table for data grids.' });
+        emit({
+            type: 'sources',
+            items: [
+                { selector: 'fdp-table', docsUrl: 'https://sap.github.io/fundamental-ngx/fdp-table' },
+                { selector: 'fd-table', docsUrl: 'https://sap.github.io/fundamental-ngx/fd-table' }
+            ]
+        });
+        emit({ type: 'done' });
+        fixture.detectChanges();
+
+        const followUps = Array.from(
+            fixture.nativeElement.querySelectorAll<HTMLButtonElement>('.fd-guide-chat__follow-up')
+        );
+        // One question per distinct cited component, each with a different phrasing.
+        expect(followUps).toHaveLength(2);
+        expect(followUps[0].textContent).toContain('Show me a fdp-table example');
+        expect(followUps[1].textContent).toContain('fd-table');
+        expect(followUps[0].textContent).not.toBe(followUps[1].textContent);
+
+        // Clicking a follow-up re-asks it immediately through the normal send path.
+        service.send.mockClear();
+        followUps[0].click();
+        fixture.detectChanges();
+        expect(service.send).toHaveBeenCalledWith(
+            'Show me a fdp-table example',
+            TEST_ONLY_NOT_A_REAL_KEY,
+            expect.any(Function),
+            [],
+            'google'
+        );
+
+        // Finish the re-asked answer; the clicked question is now filtered out of every follow-up list,
+        // while the untouched one still shows.
+        emit({ type: 'text-delta', text: 'Here is an fdp-table example.' });
+        emit({ type: 'done' });
+        fixture.detectChanges();
+        const visibleFollowUps = Array.from(
+            fixture.nativeElement.querySelectorAll<HTMLButtonElement>('.fd-guide-chat__follow-up')
+        ).map((button) => button.textContent?.trim());
+        expect(visibleFollowUps).not.toContain('Show me a fdp-table example');
+        request.resolve();
+    });
+
+    it('hides the "You might also ask" section once every follow-up has been used', () => {
+        openChat();
+        submitWith('core vs platform tables');
+        emit({
+            type: 'sources',
+            items: [{ selector: 'fdp-table', docsUrl: 'https://sap.github.io/fundamental-ngx/fdp-table' }]
+        });
+        emit({ type: 'done' });
+        fixture.detectChanges();
+        expect(fixture.nativeElement.querySelector('.fd-guide-chat__follow-ups')).not.toBeNull();
+
+        // Use the only follow-up, then finish the re-asked answer: the section disappears entirely.
+        fixture.nativeElement.querySelector<HTMLButtonElement>('.fd-guide-chat__follow-up').click();
+        fixture.detectChanges();
+        emit({ type: 'done' });
+        fixture.detectChanges();
+        expect(fixture.nativeElement.querySelector('.fd-guide-chat__follow-ups')).toBeNull();
+        request.resolve();
+    });
+
     it('keeps the complete visible conversation while transport history is bounded', async () => {
         service.send.mockImplementation(
             (question: string, _key: string, onEvent: (event: unknown) => void): Promise<void> => {

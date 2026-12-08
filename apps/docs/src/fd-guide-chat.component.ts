@@ -28,6 +28,7 @@ import {
 } from './fd-guide-chat.service';
 
 const MAXIMUM_CHAT_ATTACHMENTS = 3;
+const MAXIMUM_FOLLOW_UPS = 3;
 const CHAT_RATE_LIMIT_MESSAGE = 'Too many requests. Please wait a moment and try again.';
 // How close (in px) to the bottom of the message list still counts as "near the bottom" for auto-scroll.
 const NEAR_BOTTOM_THRESHOLD_PX = 80;
@@ -83,6 +84,8 @@ interface ChatMessage {
     renderedHtml: string | null;
     sources: ChatSource[];
     attachments: ChatAttachment[];
+    // Suggested next questions derived from the answer's cited sources; clicking one re-asks immediately.
+    followUps: string[];
 }
 
 interface StagedChatAttachment {
@@ -141,6 +144,8 @@ export class FdGuideChatComponent {
     readonly statusMessage = signal('Chat ready.');
     // Holds the last question (and attachments) that failed, so it can be retried without retyping.
     readonly failedRequest = signal<{ question: string; attachments: ChatAttachment[] } | null>(null);
+    // Follow-up questions the user has already clicked; those are hidden from future "You might also ask" lists.
+    readonly usedPrompts = signal<ReadonlySet<string>>(new Set());
     // Whether the message list is scrolled near the bottom; drives auto-scroll and the jump control's direction.
     readonly isNearBottom = signal(true);
     // Whether the message list is tall enough to scroll at all; the jump control only shows when it can.
@@ -297,6 +302,7 @@ export class FdGuideChatComponent {
     }
 
     usePrompt(prompt: string): void {
+        this.usedPrompts.update((used) => new Set(used).add(prompt));
         this.userInput.set(prompt);
         this._lastInputWasVoice = false;
         if (this.canSend()) {
@@ -306,12 +312,19 @@ export class FdGuideChatComponent {
         }
     }
 
+    /** Follow-up questions for a message that the user has not already clicked. */
+    remainingFollowUps(message: { followUps: string[] }): string[] {
+        const used = this.usedPrompts();
+        return message.followUps.filter((followUp) => !used.has(followUp));
+    }
+
     newChat(): void {
         this._stopActiveRequest('Chat ready.');
         this._chatService.reset();
         this.messages.set([]);
         this.error.set(null);
         this.failedRequest.set(null);
+        this.usedPrompts.set(new Set());
         this.userInput.set('');
         this.attachments.set([]);
         this.attachmentError.set(null);
@@ -668,9 +681,18 @@ export class FdGuideChatComponent {
                 content: question,
                 renderedHtml: null,
                 sources: [],
-                attachments
+                attachments,
+                followUps: []
             },
-            { id: assistantId, role: 'assistant', content: '', renderedHtml: null, sources: [], attachments: [] }
+            {
+                id: assistantId,
+                role: 'assistant',
+                content: '',
+                renderedHtml: null,
+                sources: [],
+                attachments: [],
+                followUps: []
+            }
         ]);
 
         try {
@@ -869,12 +891,15 @@ export class FdGuideChatComponent {
                     };
                 });
                 break;
-            case 'sources':
+            case 'sources': {
+                const sources = event.items.filter((source) => isAllowedChatUrl(source.docsUrl));
                 this._updateAssistant(assistantId, (message) => ({
                     ...message,
-                    sources: event.items.filter((source) => isAllowedChatUrl(source.docsUrl))
+                    sources,
+                    followUps: this._buildFollowUps(sources)
                 }));
                 break;
+            }
             case 'error':
                 this._speechResponsePending = false;
                 this._lastSpokenLength = 0;
@@ -927,6 +952,33 @@ export class FdGuideChatComponent {
         this.messages.update((messages) =>
             messages.map((message) => (message.id === assistantId ? update(message) : message))
         );
+    }
+
+    /**
+     * Derives up to three "you might also ask" questions from the components the answer cited.
+     * Each cited selector gets a different question shape (example / API / usage) so the list reads
+     * naturally instead of repeating the same phrasing, and the final list is de-duplicated.
+     */
+    private _buildFollowUps(sources: ChatSource[]): string[] {
+        const templates = [
+            (selector: string): string => `Show me a ${selector} example`,
+            (selector: string): string => `What are the key inputs and outputs of ${selector}?`,
+            (selector: string): string => `When should I use ${selector}?`
+        ];
+        const seenSelectors = new Set<string>();
+        const followUps: string[] = [];
+        for (const source of sources) {
+            const selector = source.selector.trim();
+            if (!selector || seenSelectors.has(selector)) {
+                continue;
+            }
+            seenSelectors.add(selector);
+            followUps.push(templates[followUps.length % templates.length](selector));
+            if (followUps.length >= MAXIMUM_FOLLOW_UPS) {
+                break;
+            }
+        }
+        return followUps;
     }
 
     private _nextMessageId(): string {
