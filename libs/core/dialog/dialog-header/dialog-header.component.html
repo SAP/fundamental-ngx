@@ -1,6 +1,6 @@
 <div
     fd-bar
-    role="group"
+    role="region"
     class="fd-dialog__header"
     [class.fd-shellbar]="inShellbar()"
     [fdContentDensity]="dialogConfig.contentDensity ?? ''"
@@ -26,7 +26,7 @@
 @if (subHeaderTemplate()) {
     <div
         fd-bar
-        role="group"
+        role="region"
         class="fd-dialog__subheader"
         barDesign="subheader"
         [fdContentDensity]="dialogConfig.contentDensity ?? ''"
