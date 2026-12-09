@@ -138,7 +138,7 @@
 .fd-guide-chat {
     right: 2rem;
     z-index: 1001;
-    width: 28rem;
+    width: 32rem;
     bottom: 5rem;
     height: 36rem;
     display: flex;
@@ -154,7 +154,7 @@
     border-radius: var(--sapElement_BorderCornerRadius);
 
     &--expanded {
-        width: 48rem;
+        width: 52rem;
         height: calc(100vh - 8rem);
         max-width: calc(100vw - 4rem);
         animation: expandChat 0.3s ease;
@@ -185,7 +185,7 @@
 
 @keyframes expandChat {
     from {
-        width: 28rem;
+        width: 32rem;
         height: 36rem;
     }
 }
@@ -246,6 +246,13 @@
         &::after {
             border-color: var(--sapAssistant_TextColor);
         }
+    }
+}
+
+.fd-guide-chat__expand-button {
+    // The chat is already full-screen on mobile, so expanding has no effect there.
+    @media (max-width: 768px) {
+        display: none;
     }
 }
 
@@ -395,7 +402,7 @@
 
 .fd-guide-chat__message-content {
     min-width: 0;
-    max-width: 80%;
+    max-width: 88%;
     padding: 0.75rem;
     overflow-wrap: anywhere;
     word-break: break-word;
@@ -510,6 +517,8 @@
 :host ::ng-deep .fd-guide-chat__markdown {
     min-width: 0;
     overflow-wrap: anywhere;
+    // Match the prompt bubble; without this the rendered Markdown inherits the page's larger base size.
+    font-size: var(--sapFontSize);
 
     :is(a, code, pre) {
         overflow-wrap: anywhere;
@@ -645,13 +654,13 @@
     }
 
     h1 {
-        font-size: 1.5rem;
+        font-size: 1.25em;
     }
     h2 {
-        font-size: 1.25rem;
+        font-size: 1.125em;
     }
     h3 {
-        font-size: 1.125rem;
+        font-size: 1em;
     }
 
     blockquote {
