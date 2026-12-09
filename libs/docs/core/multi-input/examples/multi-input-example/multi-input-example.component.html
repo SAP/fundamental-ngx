@@ -72,7 +72,9 @@ Selected: {{ selectedObjectValues | json }}
 
 <fd-multi-input
     inputId="readonlyMultiInput1"
-    [dropdownValues]="['Apple', 'Banana', 'Pineapple', 'Tomato']"
+    [dropdownValues]="objectValues"
+    [displayFn]="objectValuesDisplayFn"
+    [valueFn]="objectValuesValueFn"
     placeholder="Search here..."
     [(ngModel)]="readonlySelected"
     [readonly]="readonlyMode()"

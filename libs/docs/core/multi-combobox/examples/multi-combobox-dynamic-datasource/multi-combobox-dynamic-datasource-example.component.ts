@@ -66,7 +66,7 @@ export class MultiComboboxDynamicDatasourceExampleComponent {
     activeDataset = signal('');
     readonlyMode = signal(true);
 
-    readonlySelectedItems: ExampleItem[] = [...DATASETS['fruits']];
+    readonlySelectedItems: ExampleItem[] = DATASETS['fruits'].slice(0, 10);
 
     constructor() {
         // Simulate async data load (e.g. HTTP request)

@@ -536,6 +536,13 @@ export class MultiInputComponent<ItemType = any, ValueType = any>
                 this.buildComponentCssClass();
             }
         });
+
+        effect(() => {
+            this.readonly();
+            this._onlySelected$.next(false);
+            this._renderAllTokens.set(false);
+            this.tokenizer?._hideTokens();
+        });
     }
 
     /** @hidden CssClassBuilder interface implementation
@@ -884,6 +891,9 @@ export class MultiInputComponent<ItemType = any, ValueType = any>
 
     /** @hidden */
     _moreClicked(): void {
+        if (this.readonly()) {
+            return;
+        }
         this._onlySelected$.next(true);
         this.openChangeHandle(true);
     }

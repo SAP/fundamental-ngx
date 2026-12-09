@@ -590,6 +590,15 @@ export class MultiComboboxComponent<T = any> extends BaseMultiCombobox<T> implem
                     this._setSelectedItems(this._cva.value);
                 }
             });
+
+        this._cva.stateChanges
+            .pipe(
+                filter((event) => event === 'readonly'),
+                takeUntilDestroyed(this._destroyRef)
+            )
+            .subscribe(() => {
+                this._tokenizer()?._hideTokens();
+            });
     }
 
     /** @hidden */

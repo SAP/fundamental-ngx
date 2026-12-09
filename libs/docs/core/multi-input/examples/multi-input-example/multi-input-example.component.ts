@@ -14,22 +14,6 @@ export class MultiInputExampleComponent {
     selected = ['Apple', 'Banana', 'Pineapple', 'Tomato', 'Kiwi', 'Strawberry', 'Blueberry'];
     secondSelected = ['Pineapple'];
     thirdSelected = ['Kiwi'];
-    readonlySelected = [
-        'Apple',
-        'Banana',
-        'Pineapple',
-        'Tomato',
-        'Kiwi',
-        'Strawberry',
-        'Blueberry',
-        'Orange',
-        'Mango',
-        'Grapes',
-        'Peach',
-        'Pear',
-        'Plum',
-        'Cherry'
-    ];
     selectedDisabledAutoComplete = ['Kiwi'];
 
     objectValues = [
@@ -55,6 +39,23 @@ export class MultiInputExampleComponent {
         { label: 'Papaya', value: 'papaya_value' }
     ];
     selectedObjectValues = ['apple_value', 'blueberry_value'];
+    // A subset of objectValues' values — enough selected items to overflow into the "+N more" indicator.
+    readonlySelected = [
+        'apple_value',
+        'banana_value',
+        'pineapple_value',
+        'tomato_value',
+        'kiwi_value',
+        'strawberry_value',
+        'blueberry_value',
+        'orange_value',
+        'mango_value',
+        'grapes_value',
+        'peach_value',
+        'pear_value',
+        'plum_value',
+        'cherry_value'
+    ];
     objectValuesDisplayFn = (v): string => v.label;
     objectValuesValueFn = (v): string => v.value;
 
