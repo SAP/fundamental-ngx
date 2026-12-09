@@ -14,6 +14,7 @@
                 "outputPath": "dist/apps/docs-functions",
                 "main": "apps/docs-functions/src/chat.ts",
                 "tsConfig": "apps/docs-functions/tsconfig.json",
+                "rootDir": ".",
                 "assets": [
                     {
                         "input": "libs/mcp-server/src/data",
