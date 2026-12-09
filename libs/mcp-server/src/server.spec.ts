@@ -1641,7 +1641,7 @@ describe('bounded chat-facing tool contracts', () => {
             const catalogIdentities = FULL_CATALOG.components.map(
                 (component) => `${component.name}\u0000${component.selector}`
             );
-            expect(identities).toHaveLength(1015);
+            expect(identities).toHaveLength(catalogIdentities.length);
             expect(identities.sort()).toEqual(catalogIdentities.sort());
         });
     });
@@ -1786,7 +1786,7 @@ describe('bounded chat-facing tool contracts', () => {
             const resourcePayload = JSON.parse(text ?? '{}') as ComponentCatalog;
             const table = resourcePayload.components.find((component) => component.selector === 'fdp-table');
 
-            expect(resourcePayload.components).toHaveLength(1015);
+            expect(resourcePayload.components).toHaveLength(FULL_CATALOG.components.length);
             expect(table?.examples).toHaveLength(40);
         });
     });
