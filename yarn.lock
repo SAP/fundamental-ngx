@@ -88,6 +88,18 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@ai-sdk/openai@npm:^4.0.111":
+  version: 4.0.130
+  resolution: "@ai-sdk/openai@npm:4.0.130"
+  dependencies:
+    "@ai-sdk/provider": "npm:4.0.40"
+    "@ai-sdk/provider-utils": "npm:5.0.88"
+  peerDependencies:
+    zod: ^3.25.76 || ^4.1.8
+  checksum: 10/4c8bb7e82d23648a5971aec844759345a8d2173fc5e1d5863ef54b05ff3776f27fe4f1fb2fa38f2ebb5a3b92c14d159037489aed529c8d2a9d3a70f0c1b4607e
+  languageName: node
+  linkType: hard
+
 "@ai-sdk/provider-utils@npm:5.0.56":
   version: 5.0.56
   resolution: "@ai-sdk/provider-utils@npm:5.0.56"
@@ -118,6 +130,20 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@ai-sdk/provider-utils@npm:5.0.88, @ai-sdk/provider-utils@npm:^5.0.76":
+  version: 5.0.88
+  resolution: "@ai-sdk/provider-utils@npm:5.0.88"
+  dependencies:
+    "@ai-sdk/provider": "npm:4.0.40"
+    "@standard-schema/spec": "npm:^1.1.0"
+    "@workflow/serde": "npm:4.1.0"
+    eventsource-parser: "npm:^3.1.1"
+  peerDependencies:
+    zod: ^3.25.76 || ^4.1.8
+  checksum: 10/de15072461fe151d59d9263766097705b1cc3dc01cd81be30c13162b5099b385e4ce55299f661bb27829f6e9624e50d4a5d655e9ce46342992961b3fcce326c3
+  languageName: node
+  linkType: hard
+
 "@ai-sdk/provider@npm:4.0.24":
   version: 4.0.24
   resolution: "@ai-sdk/provider@npm:4.0.24"
@@ -133,6 +159,15 @@ __metadata:
   dependencies:
     json-schema: "npm:^0.4.0"
   checksum: 10/2061e02ae22520798c13064c7568c512872e75e22e943493043c5552c49d80a4b7f3a11785f2041992f60d3eb40e3a911333063a9906cdca8efb1ee3d21555ef
+  languageName: node
+  linkType: hard
+
+"@ai-sdk/provider@npm:4.0.40, @ai-sdk/provider@npm:^4.0.37":
+  version: 4.0.40
+  resolution: "@ai-sdk/provider@npm:4.0.40"
+  dependencies:
+    json-schema: "npm:^0.4.0"
+  checksum: 10/0f2bf292daf40954fd670d1ac38b42e4800547e3c5098dbfc1c48da91c9bd7765fe4d7d91ad91d1ed018a815c0c59886f919e9a5dbb14d9d74085848f620134c
   languageName: node
   linkType: hard
 
@@ -5576,6 +5611,26 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@jerome-benoit/sap-ai-provider@npm:5.1.2":
+  version: 5.1.2
+  resolution: "@jerome-benoit/sap-ai-provider@npm:5.1.2"
+  dependencies:
+    "@ai-sdk/openai": "npm:^4.0.111"
+    "@ai-sdk/provider": "npm:^4.0.37"
+    "@ai-sdk/provider-utils": "npm:^5.0.76"
+    "@sap-ai-sdk/ai-api": "npm:^2.17.0"
+    "@sap-ai-sdk/core": "npm:^2.17.0"
+    "@sap-ai-sdk/foundation-models": "npm:^2.17.0"
+    "@sap-ai-sdk/orchestration": "npm:^2.17.0"
+    "@sap-cloud-sdk/connectivity": "npm:^4.10.0"
+    "@sap-cloud-sdk/util": "npm:^4.10.0"
+    zod: "npm:^4.6.7"
+  peerDependencies:
+    ai: ^5.0.0 || ^6.0.0 || ^7.0.0
+  checksum: 10/2b88146843945aa1942d55417a298d4499ad017f41c25be87c9429467fa1581e40a5ec1b990f2a81971163a2d1c2af1ef715539c67cab2a28ff7923ed2f94280
+  languageName: node
+  linkType: hard
+
 "@jest/console@npm:30.4.1":
   version: 30.4.1
   resolution: "@jest/console@npm:30.4.1"
@@ -9344,6 +9399,132 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@sap-ai-sdk/ai-api@npm:^2.17.0, @sap-ai-sdk/ai-api@npm:^2.19.1":
+  version: 2.19.1
+  resolution: "@sap-ai-sdk/ai-api@npm:2.19.1"
+  dependencies:
+    "@sap-ai-sdk/core": "npm:^2.19.1"
+    "@sap-cloud-sdk/connectivity": "npm:^4.10.0"
+    "@sap-cloud-sdk/util": "npm:^4.10.0"
+  checksum: 10/c896a3ac6adfdad905d3c85ab0b32246b5c6d0151f53b1bf82e37e25929605185088bd3b1dcf328f97f72d26460fa23876c88a05d5347a8bdeb525b60de4a3b8
+  languageName: node
+  linkType: hard
+
+"@sap-ai-sdk/core@npm:^2.17.0, @sap-ai-sdk/core@npm:^2.19.1":
+  version: 2.19.1
+  resolution: "@sap-ai-sdk/core@npm:2.19.1"
+  dependencies:
+    "@sap-cloud-sdk/connectivity": "npm:^4.10.0"
+    "@sap-cloud-sdk/http-client": "npm:^4.10.0"
+    "@sap-cloud-sdk/openapi": "npm:^4.10.0"
+    "@sap-cloud-sdk/util": "npm:^4.10.0"
+  checksum: 10/8fb3c328493aea810a60a248979cc9d87a44be677ad8684289ac91a21a934b60cfe9ad00c53995deb9520e1049c3900a5a48da5ec69d6eae62c8ead2bd527e94
+  languageName: node
+  linkType: hard
+
+"@sap-ai-sdk/foundation-models@npm:^2.17.0":
+  version: 2.19.1
+  resolution: "@sap-ai-sdk/foundation-models@npm:2.19.1"
+  dependencies:
+    "@sap-ai-sdk/ai-api": "npm:^2.19.1"
+    "@sap-ai-sdk/core": "npm:^2.19.1"
+    "@sap-cloud-sdk/connectivity": "npm:^4.10.0"
+    "@sap-cloud-sdk/http-client": "npm:^4.10.0"
+    "@sap-cloud-sdk/util": "npm:^4.10.0"
+  checksum: 10/e97da7494ddd404103dd61adfba19ef380aaaa0efc4f71f9598502211c5e3c4c282659e7e5ca701f79bee42d3428ef0f00564c533a152102f2251cff03cb62fc
+  languageName: node
+  linkType: hard
+
+"@sap-ai-sdk/orchestration@npm:^2.17.0":
+  version: 2.19.1
+  resolution: "@sap-ai-sdk/orchestration@npm:2.19.1"
+  dependencies:
+    "@sap-ai-sdk/ai-api": "npm:^2.19.1"
+    "@sap-ai-sdk/core": "npm:^2.19.1"
+    "@sap-ai-sdk/prompt-registry": "npm:^2.19.1"
+    "@sap-cloud-sdk/util": "npm:^4.10.0"
+    yaml: "npm:^2.9.0"
+  checksum: 10/866324a8c1bb7812375e40c51695b436bdb2c43553ddbe0ffc2aadbe98564e6304c3ef188d6b8b3dddc80ad3d0875924dbbd186db53f0c505c8b682fc8ea15e0
+  languageName: node
+  linkType: hard
+
+"@sap-ai-sdk/prompt-registry@npm:^2.19.1":
+  version: 2.19.1
+  resolution: "@sap-ai-sdk/prompt-registry@npm:2.19.1"
+  dependencies:
+    "@sap-ai-sdk/core": "npm:^2.19.1"
+    zod: "npm:^4.6.6"
+  checksum: 10/7831bde5cbec6c0a9147fc55f6cd0edd954457f71bab9f28dea3916fc6dd35681b2a069c82114020dfc0599703284d1ff924a5e1af042eef288ff11f8230fa64
+  languageName: node
+  linkType: hard
+
+"@sap-cloud-sdk/connectivity@npm:^4.10.0":
+  version: 4.10.0
+  resolution: "@sap-cloud-sdk/connectivity@npm:4.10.0"
+  dependencies:
+    "@sap-cloud-sdk/resilience": "npm:^4.10.0"
+    "@sap-cloud-sdk/util": "npm:^4.10.0"
+    "@sap/xsenv": "npm:^6.2.0"
+    "@sap/xssec": "npm:^4.13.0"
+    async-retry: "npm:^1.3.3"
+    axios: "npm:^1.15.0"
+    jks-js: "npm:^1.1.6"
+    jsonwebtoken: "npm:^9.0.3"
+    safe-stable-stringify: "npm:^2.5.0"
+  checksum: 10/04d4aba480a0bab80f495660bff870fb4a9381e1365a99df895adbfea1a0bcaba6d3ee1ff4b3622cae5de0b28c7c1ff7a86a2b6fc3c7a24fd45dc2c266dc923a
+  languageName: node
+  linkType: hard
+
+"@sap-cloud-sdk/http-client@npm:^4.10.0":
+  version: 4.10.0
+  resolution: "@sap-cloud-sdk/http-client@npm:4.10.0"
+  dependencies:
+    "@sap-cloud-sdk/connectivity": "npm:^4.10.0"
+    "@sap-cloud-sdk/resilience": "npm:^4.10.0"
+    "@sap-cloud-sdk/util": "npm:^4.10.0"
+    axios: "npm:^1.15.0"
+  checksum: 10/68188c160ab851754fea76dd7e44cd1c9707938e52101d5d41a0e1a774993ca111d4dc564f917388c53bde64ae30a2e90b8154675f86200e44beb76b5c61c12a
+  languageName: node
+  linkType: hard
+
+"@sap-cloud-sdk/openapi@npm:^4.10.0":
+  version: 4.10.0
+  resolution: "@sap-cloud-sdk/openapi@npm:4.10.0"
+  dependencies:
+    "@sap-cloud-sdk/connectivity": "npm:^4.10.0"
+    "@sap-cloud-sdk/http-client": "npm:^4.10.0"
+    "@sap-cloud-sdk/resilience": "npm:^4.10.0"
+    "@sap-cloud-sdk/util": "npm:^4.10.0"
+    axios: "npm:^1.15.0"
+  checksum: 10/df68dd79a992803c179eae766633a85d9e262df1274f57d495e8953b220167d715ac22976f172c36c55d192e71612c0fbeb3a5330f402fb3dfcb77f339c9ecae
+  languageName: node
+  linkType: hard
+
+"@sap-cloud-sdk/resilience@npm:^4.10.0":
+  version: 4.10.0
+  resolution: "@sap-cloud-sdk/resilience@npm:4.10.0"
+  dependencies:
+    "@sap-cloud-sdk/util": "npm:^4.10.0"
+    async-retry: "npm:^1.3.3"
+    axios: "npm:^1.15.0"
+    opossum: "npm:^10.0.0"
+  checksum: 10/b62153e6d1f4d19c21f18fe9c8d8a1f7fb56f08fa2df01a97d318e5da00a6f17b28c3b355d843c4573e44069ae25ab65931eb1446b7df26c1cd2544d08f2bd05
+  languageName: node
+  linkType: hard
+
+"@sap-cloud-sdk/util@npm:^4.10.0":
+  version: 4.10.0
+  resolution: "@sap-cloud-sdk/util@npm:4.10.0"
+  dependencies:
+    axios: "npm:^1.15.0"
+    logform: "npm:^2.7.0"
+    voca: "npm:^1.4.1"
+    winston: "npm:^3.19.0"
+    winston-transport: "npm:^4.9.0"
+  checksum: 10/8cc342eb80d6b7633f8d37ad624170eb32c7ddac661a2beb1c1fe7442a73e3997f2e358a3c60147adafeefbe73937a4689285f9410d1b52f5ecb33cd3bd0acfb
+  languageName: node
+  linkType: hard
+
 "@sap-theming/theming-base-content@npm:11.36.4":
   version: 11.36.4
   resolution: "@sap-theming/theming-base-content@npm:11.36.4"
@@ -9355,6 +9536,24 @@ __metadata:
   version: 11.36.5
   resolution: "@sap-theming/theming-base-content@npm:11.36.5"
   checksum: 10/94d5444f510cfd7a069c17beb288983c0e462c439604fb4c6aa3cd88375c0bac72c7d6b237ae05772805dff729bf018e7a47ec3aa2762b8d7fc15b27bf281ac1
+  languageName: node
+  linkType: hard
+
+"@sap/xsenv@npm:^6.2.0":
+  version: 6.2.2
+  resolution: "@sap/xsenv@npm:6.2.2"
+  dependencies:
+    debug: "npm:4.4.3"
+    node-cache: "npm:^5.1.2"
+    verror: "npm:1.10.1"
+  checksum: 10/f4534ad885d78bba2202f822f7f540008b0d343a8a6c160eaf5fb8a2fd730dad41c1e7736ae1da35128776e0b04302af9ba58444f8d1ae44b5e5d03c098fb6a9
+  languageName: node
+  linkType: hard
+
+"@sap/xssec@npm:^4.13.0":
+  version: 4.16.0
+  resolution: "@sap/xssec@npm:4.16.0"
+  checksum: 10/24efd918ad8a0014203f499d49d124b21f7926b74fce0a7887cb737be31fa24170b43fff0ce18080e4decf72b983e50b29aaeab88860f40516081f15d6f5017b
   languageName: node
   linkType: hard
 
@@ -12017,6 +12216,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"asn1@npm:^0.2.4":
+  version: 0.2.6
+  resolution: "asn1@npm:0.2.6"
+  dependencies:
+    safer-buffer: "npm:~2.1.0"
+  checksum: 10/cf629291fee6c1a6f530549939433ebf32200d7849f38b810ff26ee74235e845c0c12b2ed0f1607ac17383d19b219b69cefa009b920dab57924c5c544e495078
+  languageName: node
+  linkType: hard
+
 "asn1js@npm:^3.0.10, asn1js@npm:^3.0.6":
   version: 3.0.10
   resolution: "asn1js@npm:3.0.10"
@@ -12025,6 +12233,13 @@ __metadata:
     pvutils: "npm:^1.1.5"
     tslib: "npm:^2.8.1"
   checksum: 10/9cfbca89b1ac0f81aeba61c0af730d69f1214f0815eb1381ff6680f9b5bcb258cf0588f32175427faf1799eccc43d9111d1bbd98f0f01eb47af69413e4f85654
+  languageName: node
+  linkType: hard
+
+"assert-plus@npm:^1.0.0":
+  version: 1.0.0
+  resolution: "assert-plus@npm:1.0.0"
+  checksum: 10/f4f991ae2df849cc678b1afba52d512a7cbf0d09613ba111e72255409ff9158550c775162a47b12d015d1b82b3c273e8e25df0e4783d3ddb008a293486d00a07
   languageName: node
   linkType: hard
 
@@ -12046,6 +12261,15 @@ __metadata:
   version: 1.0.0
   resolution: "async-generator-function@npm:1.0.0"
   checksum: 10/3d49e7acbeee9e84537f4cb0e0f91893df8eba976759875ae8ee9e3d3c82f6ecdebdb347c2fad9926b92596d93cdfc78ecc988bcdf407e40433e8e8e6fe5d78e
+  languageName: node
+  linkType: hard
+
+"async-retry@npm:^1.3.3":
+  version: 1.3.3
+  resolution: "async-retry@npm:1.3.3"
+  dependencies:
+    retry: "npm:0.13.1"
+  checksum: 10/38a7152ff7265a9321ea214b9c69e8224ab1febbdec98efbbde6e562f17ff68405569b796b1c5271f354aef8783665d29953f051f68c1fc45306e61aec82fdc4
   languageName: node
   linkType: hard
 
@@ -12168,6 +12392,17 @@ __metadata:
   version: 4.12.1
   resolution: "axe-core@npm:4.12.1"
   checksum: 10/08c2ff348524b57dfb68f4e866b1a6363147203b721c734ed00090c16eb911cd015cf71fd96a8bafe42609715f649d21b2e188fae622ac8ef6144b144582f6c4
+  languageName: node
+  linkType: hard
+
+"axios@npm:^1.15.0":
+  version: 1.22.0
+  resolution: "axios@npm:1.22.0"
+  dependencies:
+    follow-redirects: "npm:^1.16.2"
+    form-data: "npm:^4.0.6"
+    https-proxy-agent: "npm:^5.0.1"
+  checksum: 10/c846a0246114ee16f2c118e744fbfb4392023f9d9d8a22005ccc8bddfeb5fe319c3f26d42b6f10cd4a91d1eb74e6daa22ecedd1e972b59ffc2e1173a96250c6e
   languageName: node
   linkType: hard
 
@@ -13566,6 +13801,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"clone@npm:2.x":
+  version: 2.1.2
+  resolution: "clone@npm:2.1.2"
+  checksum: 10/d9c79efba655f0bf601ab299c57eb54cbaa9860fb011aee9d89ed5ac0d12df1660ab7642fddaabb9a26b7eff0e117d4520512cb70798319ff5d30a111b5310c2
+  languageName: node
+  linkType: hard
+
 "co@npm:^4.6.0":
   version: 4.6.0
   resolution: "co@npm:4.6.0"
@@ -14547,6 +14789,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"core-util-is@npm:1.0.2":
+  version: 1.0.2
+  resolution: "core-util-is@npm:1.0.2"
+  checksum: 10/d0f7587346b44a1fe6c269267e037dd34b4787191e473c3e685f507229d88561c40eb18872fabfff02977301815d474300b7bfbd15396c13c5377393f7e87ec3
+  languageName: node
+  linkType: hard
+
 "core-util-is@npm:^1.0.3, core-util-is@npm:~1.0.0":
   version: 1.0.3
   resolution: "core-util-is@npm:1.0.3"
@@ -15140,7 +15389,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"debug@npm:4, debug@npm:^4.0.1, debug@npm:^4.1.0, debug@npm:^4.1.1, debug@npm:^4.3.1, debug@npm:^4.3.2, debug@npm:^4.3.4, debug@npm:^4.3.7, debug@npm:^4.4.0, debug@npm:^4.4.1, debug@npm:^4.4.3":
+"debug@npm:4, debug@npm:4.4.3, debug@npm:^4.0.1, debug@npm:^4.1.0, debug@npm:^4.1.1, debug@npm:^4.3.1, debug@npm:^4.3.2, debug@npm:^4.3.4, debug@npm:^4.3.7, debug@npm:^4.4.0, debug@npm:^4.4.1, debug@npm:^4.4.3":
   version: 4.4.3
   resolution: "debug@npm:4.4.3"
   dependencies:
@@ -16753,7 +17002,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"eventsource-parser@npm:^3.0.0, eventsource-parser@npm:^3.0.1, eventsource-parser@npm:^3.0.8":
+"eventsource-parser@npm:^3.0.0, eventsource-parser@npm:^3.0.1, eventsource-parser@npm:^3.0.8, eventsource-parser@npm:^3.1.1":
   version: 3.1.1
   resolution: "eventsource-parser@npm:3.1.1"
   checksum: 10/4ed3fbd0ea5b7041c3d14e6ab686077bc1b93ce230839d50ca735a39754ee17be2402c02be9e6608b325aa7a1e151bfd341ce4c985cb0d0ac2898a0712ab4826
@@ -17068,6 +17317,13 @@ __metadata:
   bin:
     extract-zip: cli.js
   checksum: 10/8cbda9debdd6d6980819cc69734d874ddd71051c9fe5bde1ef307ebcedfe949ba57b004894b585f758b7c9eeeea0e3d87f2dda89b7d25320459c2c9643ebb635
+  languageName: node
+  linkType: hard
+
+"extsprintf@npm:^1.2.0":
+  version: 1.4.1
+  resolution: "extsprintf@npm:1.4.1"
+  checksum: 10/bfd6d55f3c0c04d826fe0213264b383c03f32825af6b1ff777f3f2dc49467e599361993568d75b7b19a8ea1bb08c8e7cd8c3d87d179ced91bb0dcf81ca6938e0
   languageName: node
   linkType: hard
 
@@ -17740,6 +17996,16 @@ __metadata:
   languageName: node
   linkType: hard
 
+"follow-redirects@npm:^1.16.2":
+  version: 1.16.3
+  resolution: "follow-redirects@npm:1.16.3"
+  peerDependenciesMeta:
+    debug:
+      optional: true
+  checksum: 10/ac3b15f7d18c26be8b38fb314d271b8def49f710388eea76079721792ef1b828fdb6696cacc92962f54bcd2462479fdcf33497502dc20ed0a5a8be1afb092215
+  languageName: node
+  linkType: hard
+
 "for-each@npm:^0.3.3, for-each@npm:^0.3.5":
   version: 0.3.5
   resolution: "for-each@npm:0.3.5"
@@ -18055,6 +18321,7 @@ __metadata:
     "@commitlint/config-conventional": "npm:18.6.1"
     "@fundamental-styles/common-css": "npm:0.42.0"
     "@fundamental-styles/cx": "npm:0.42.0"
+    "@jerome-benoit/sap-ai-provider": "npm:5.1.2"
     "@modelcontextprotocol/sdk": "npm:^1.29.0"
     "@nestjs/common": "npm:^12.6.3"
     "@nestjs/core": "npm:^12.6.3"
@@ -19121,7 +19388,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"https-proxy-agent@npm:^5.0.0":
+"https-proxy-agent@npm:^5.0.0, https-proxy-agent@npm:^5.0.1":
   version: 5.0.1
   resolution: "https-proxy-agent@npm:5.0.1"
   dependencies:
@@ -20849,6 +21116,17 @@ __metadata:
   languageName: node
   linkType: hard
 
+"jks-js@npm:^1.1.6":
+  version: 1.1.7
+  resolution: "jks-js@npm:1.1.7"
+  dependencies:
+    node-forge: "npm:^1.4.0"
+    node-int64: "npm:^0.4.0"
+    node-rsa: "npm:^1.1.1"
+  checksum: 10/29ca3758bf3f39a96beac1c74633aaecacb80efd823959c0d69b408f51f37239dadaa0a0639ea1bc78bda31f8dad58fb542e308b21a6b5bce62a68eb8d7c9718
+  languageName: node
+  linkType: hard
+
 "jose@npm:^6.1.3":
   version: 6.2.8
   resolution: "jose@npm:6.2.8"
@@ -21140,6 +21418,24 @@ __metadata:
   languageName: node
   linkType: hard
 
+"jsonwebtoken@npm:^9.0.3":
+  version: 9.0.3
+  resolution: "jsonwebtoken@npm:9.0.3"
+  dependencies:
+    jws: "npm:^4.0.1"
+    lodash.includes: "npm:^4.3.0"
+    lodash.isboolean: "npm:^3.0.3"
+    lodash.isinteger: "npm:^4.0.4"
+    lodash.isnumber: "npm:^3.0.3"
+    lodash.isplainobject: "npm:^4.0.6"
+    lodash.isstring: "npm:^4.0.1"
+    lodash.once: "npm:^4.0.0"
+    ms: "npm:^2.1.1"
+    semver: "npm:^7.5.4"
+  checksum: 10/a67a276db41fbfb458ebdc4938d5d7b01d4743e16bda0f25ac01996fe5b5819d66656153f6cfce19b4680b79ae9f9ca185965defc22e77e0abddf443573238d6
+  languageName: node
+  linkType: hard
+
 "junk@npm:^4.0.0":
   version: 4.0.1
   resolution: "junk@npm:4.0.1"
@@ -21158,6 +21454,17 @@ __metadata:
   languageName: node
   linkType: hard
 
+"jwa@npm:^2.0.1":
+  version: 2.0.1
+  resolution: "jwa@npm:2.0.1"
+  dependencies:
+    buffer-equal-constant-time: "npm:^1.0.1"
+    ecdsa-sig-formatter: "npm:1.0.11"
+    safe-buffer: "npm:^5.0.1"
+  checksum: 10/b04312a1de85f912b96aa3a7211717b8336945fab5b4f7cbc7800f4c80934060c0a3111576fad8d76e41ad62887d6da4b21fd4c47e45c174197f8be7dc0c1694
+  languageName: node
+  linkType: hard
+
 "jws@npm:^3.2.2":
   version: 3.2.3
   resolution: "jws@npm:3.2.3"
@@ -21165,6 +21472,16 @@ __metadata:
     jwa: "npm:^1.4.2"
     safe-buffer: "npm:^5.0.1"
   checksum: 10/707387dd1cabcc3d9c2818f773cfaac7ede66e79ca11bbd159285a88cf5d8e8f355afcb8ee373e7bb0fcf9b7a2df015b22c50f27842f2c77453f04cd9f8f4009
+  languageName: node
+  linkType: hard
+
+"jws@npm:^4.0.1":
+  version: 4.0.1
+  resolution: "jws@npm:4.0.1"
+  dependencies:
+    jwa: "npm:^2.0.1"
+    safe-buffer: "npm:^5.0.1"
+  checksum: 10/75d7b157489fa9a72023712c58a7a7706c7e2b10eec27fabd3bb9cae0c9e492251ab72527d20a8a5f5726196f0508c320c643fddff7076657f6bca16d0ceeeeb
   languageName: node
   linkType: hard
 
@@ -23558,6 +23875,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"node-cache@npm:^5.1.2":
+  version: 5.1.2
+  resolution: "node-cache@npm:5.1.2"
+  dependencies:
+    clone: "npm:2.x"
+  checksum: 10/6ac71a9e65fdd8940883c3c188de4888ff592f5bf52e4d42436c49e2a575d635e7327acea490c49fa7c01d5fa81f7b6e060fd35cf6f6ec401fbd5f77a3ebeecf
+  languageName: node
+  linkType: hard
+
 "node-domexception@npm:^1.0.0":
   version: 1.0.0
   resolution: "node-domexception@npm:1.0.0"
@@ -23712,6 +24038,15 @@ __metadata:
   version: 2.0.67
   resolution: "node-releases@npm:2.0.67"
   checksum: 10/c3f11a11bd61601d17e3ed33e722f3b49b343763943622267783e35785a023e8f8342f4b378ef68a25247556c1db0054a682fede8e7cc96d53a0c81068721a99
+  languageName: node
+  linkType: hard
+
+"node-rsa@npm:^1.1.1":
+  version: 1.1.1
+  resolution: "node-rsa@npm:1.1.1"
+  dependencies:
+    asn1: "npm:^0.2.4"
+  checksum: 10/310187a9b25952b4c39371313e906894209aee5e7ee3e984b27bef44f867e5b8a78f4171f232edca22f30c3ea80e585e39e160f9912d632d179416852b8b62c1
   languageName: node
   linkType: hard
 
@@ -24318,6 +24653,13 @@ __metadata:
     is-docker: "npm:^2.1.1"
     is-wsl: "npm:^2.2.0"
   checksum: 10/acd81a1d19879c818acb3af2d2e8e9d81d17b5367561e623248133deb7dd3aefaed527531df2677d3e6aaf0199f84df57b6b2262babff8bf46ea0029aac536c9
+  languageName: node
+  linkType: hard
+
+"opossum@npm:^10.0.0":
+  version: 10.0.0
+  resolution: "opossum@npm:10.0.0"
+  checksum: 10/9781d29ef3ac039cc90184c8f939c8643199548318e6df8147ec76b4a4008a3d97f61a8ab8904be55da2b15f07cd4d5a59dedffaf04651bea47410d1e3acf93b
   languageName: node
   linkType: hard
 
@@ -27382,17 +27724,17 @@ __metadata:
   languageName: node
   linkType: hard
 
+"retry@npm:0.13.1, retry@npm:^0.13.1":
+  version: 0.13.1
+  resolution: "retry@npm:0.13.1"
+  checksum: 10/6125ec2e06d6e47e9201539c887defba4e47f63471db304c59e4b82fc63c8e89ca06a77e9d34939a9a42a76f00774b2f46c0d4a4cbb3e287268bd018ed69426d
+  languageName: node
+  linkType: hard
+
 "retry@npm:^0.12.0":
   version: 0.12.0
   resolution: "retry@npm:0.12.0"
   checksum: 10/1f914879f97e7ee931ad05fe3afa629bd55270fc6cf1c1e589b6a99fab96d15daad0fa1a52a00c729ec0078045fe3e399bd4fd0c93bcc906957bdc17f89cb8e6
-  languageName: node
-  linkType: hard
-
-"retry@npm:^0.13.1":
-  version: 0.13.1
-  resolution: "retry@npm:0.13.1"
-  checksum: 10/6125ec2e06d6e47e9201539c887defba4e47f63471db304c59e4b82fc63c8e89ca06a77e9d34939a9a42a76f00774b2f46c0d4a4cbb3e287268bd018ed69426d
   languageName: node
   linkType: hard
 
@@ -27778,14 +28120,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"safe-stable-stringify@npm:^2.3.1":
+"safe-stable-stringify@npm:^2.3.1, safe-stable-stringify@npm:^2.5.0":
   version: 2.5.0
   resolution: "safe-stable-stringify@npm:2.5.0"
   checksum: 10/2697fa186c17c38c3ca5309637b4ac6de2f1c3d282da27cd5e1e3c88eca0fb1f9aea568a6aabdf284111592c8782b94ee07176f17126031be72ab1313ed46c5c
   languageName: node
   linkType: hard
 
-"safer-buffer@npm:>= 2.1.2 < 3, safer-buffer@npm:>= 2.1.2 < 3.0.0":
+"safer-buffer@npm:>= 2.1.2 < 3, safer-buffer@npm:>= 2.1.2 < 3.0.0, safer-buffer@npm:~2.1.0":
   version: 2.1.2
   resolution: "safer-buffer@npm:2.1.2"
   checksum: 10/7eaf7a0cf37cc27b42fb3ef6a9b1df6e93a1c6d98c6c6702b02fe262d5fcbd89db63320793b99b21cb5348097d0a53de81bd5f4e8b86e20cc9412e3f1cfb4e83
@@ -31376,6 +31718,17 @@ __metadata:
   languageName: node
   linkType: hard
 
+"verror@npm:1.10.1":
+  version: 1.10.1
+  resolution: "verror@npm:1.10.1"
+  dependencies:
+    assert-plus: "npm:^1.0.0"
+    core-util-is: "npm:1.0.2"
+    extsprintf: "npm:^1.2.0"
+  checksum: 10/2b24eb830ecee7be69ab84192946074d7e8a85a42b0784d9874a28f52616065953ab4297975c87045879505fe9a6ac38dedad29a7470bbe0324540e5b6e92f62
+  languageName: node
+  linkType: hard
+
 "vite@npm:8.3.0":
   version: 8.3.0
   resolution: "vite@npm:8.3.0"
@@ -31430,6 +31783,13 @@ __metadata:
   bin:
     vite: bin/vite.js
   checksum: 10/7f373449d1189c6b54c24555aab260afb0863e864a7f4a0b52e59dbbe86e4166ee6e82c3b4ab82cb00b38a5f0922ab665cf2dcfb5c7fb6a31812cc71a456fe72
+  languageName: node
+  linkType: hard
+
+"voca@npm:^1.4.1":
+  version: 1.4.1
+  resolution: "voca@npm:1.4.1"
+  checksum: 10/206b0fca09e979385a36ecbb02671eec9b39427097b0c7574f3e422124e372eba6aa5f63cbeadc9ba1e53e3cd9ca85eaa7282d46edd3968e423d72742829b124
   languageName: node
   linkType: hard
 
@@ -31921,7 +32281,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"winston@npm:^3.10.0":
+"winston@npm:^3.10.0, winston@npm:^3.19.0":
   version: 3.19.0
   resolution: "winston@npm:3.19.0"
   dependencies:
@@ -32226,7 +32586,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"yaml@npm:^2.1.3":
+"yaml@npm:^2.1.3, yaml@npm:^2.9.0":
   version: 2.9.1
   resolution: "yaml@npm:2.9.1"
   bin:
@@ -32425,6 +32785,13 @@ __metadata:
   version: 4.4.3
   resolution: "zod@npm:4.4.3"
   checksum: 10/804b9a42aa8f35f2b3c5a8dff906291cb749115f83ee2afe3576d70b5b5c53c965365c7f4967690647a9c54af9838ff232a85ff9577a0a36c44b68bc6cdefe36
+  languageName: node
+  linkType: hard
+
+"zod@npm:^4.6.6, zod@npm:^4.6.7":
+  version: 4.6.7
+  resolution: "zod@npm:4.6.7"
+  checksum: 10/3ca8b8d6bb401538e59504c543db629ea7beaa775e504c3f22269b406fdffbf1431c856d59a597bf66d8487e4d2be12b03a55d76fc2c63d9f046eae1ca173bca
   languageName: node
   linkType: hard
 

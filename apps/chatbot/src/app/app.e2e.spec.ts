@@ -9,6 +9,7 @@ import supertest from 'supertest';
 
 import { AppModule } from './app.module';
 import { CHAT_HANDLER } from './assistant.tokens';
+import { applyTrustProxy } from './nest-host';
 
 const PUBLIC_HOST = 'assistant.example.test';
 
@@ -20,6 +21,7 @@ async function createApp(chatHandler?: AssistantHandler): Promise<INestApplicati
     const moduleRef = await builder.compile();
     const app = moduleRef.createNestApplication({ bodyParser: false, logger: false });
     app.setGlobalPrefix('api');
+    applyTrustProxy(app);
     await app.init();
     return app;
 }
@@ -170,6 +172,37 @@ describe('chatbot Nest server', () => {
         }
         const response = await supertest(server).post('/api/chat').set('host', PUBLIC_HOST).send({}).expect(429);
         expect(typeof response.body.error).toBe('string');
+    });
+
+    describe('behind a reverse proxy', () => {
+        const chatAs = (server: Server, clientIp: string): supertest.Test =>
+            supertest(server).post('/api/chat').set('host', PUBLIC_HOST).set('x-forwarded-for', clientIp).send({});
+
+        afterEach(() => {
+            delete process.env.TRUST_PROXY_HOPS;
+        });
+
+        it('counts each client IP separately when TRUST_PROXY_HOPS is set', async () => {
+            process.env.TRUST_PROXY_HOPS = '1';
+            app = await createApp();
+            const server = app.getHttpServer();
+            for (let i = 0; i < 10; i++) {
+                await chatAs(server, '198.51.100.1').expect(401);
+            }
+
+            await chatAs(server, '198.51.100.1').expect(429);
+            await chatAs(server, '198.51.100.2').expect(401);
+        });
+
+        it('ignores X-Forwarded-For unless a proxy is explicitly trusted', async () => {
+            app = await createApp();
+            const server = app.getHttpServer();
+            for (let i = 0; i < 10; i++) {
+                await chatAs(server, '198.51.100.1').expect(401);
+            }
+
+            await chatAs(server, '198.51.100.2').expect(429);
+        });
     });
 
     it('cancels the core stream when the client disconnects', async () => {

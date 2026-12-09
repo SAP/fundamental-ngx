@@ -1,3 +1,4 @@
+/// <reference path="./sap-ai-provider-v4.d.ts" />
 import type { MCPClient } from '@ai-sdk/mcp';
 import type { LanguageModel, ToolSet } from 'ai';
 import { resolve } from 'node:path';
@@ -27,6 +28,8 @@ const MAXIMUM_SOURCES = 5;
 const MODEL_ID = 'gemini-3.5-flash';
 const GROQ_MODEL_ID = 'qwen/qwen3.8-27b';
 const ANTHROPIC_MODEL_ID = 'claude-sonnet-4-5';
+const AICORE_MODEL_ID = 'anthropic--claude-4.5-haiku';
+const AICORE_DEFAULT_RESOURCE_GROUP = 'default';
 const APPROVED_TOOLS = [
     'search_components',
     'get_component_api',
@@ -51,7 +54,8 @@ type SourceState = { evidence: boolean; items: ChatSource[] };
 type ModelCredentials =
     | { provider: 'google'; apiKey: string; modelId: string }
     | { provider: 'groq'; apiKey: string; modelId: string }
-    | { provider: 'anthropic'; apiKey: string; baseURL: string; modelId: string };
+    | { provider: 'anthropic'; apiKey: string; baseURL: string; modelId: string }
+    | { provider: 'aicore'; resourceGroup: string; modelId: string };
 type ValidatedChatRequest = { body: ChatRequest; credentials: ModelCredentials; hasAttachments: boolean };
 
 let localEnvironmentLoadAttempted = false;
@@ -65,15 +69,18 @@ export function createChatHandler(host: AssistantHost): AssistantHandler {
 async function handleChat(request: Request, host: AssistantHost, localDevelopment: boolean): Promise<Response> {
     const logger = createOperationalLogger();
 
-    if (request.method === 'GET' && localDevelopment) {
-        return localProviderStatusResponse();
+    if (request.method === 'GET') {
+        const status = providerStatusResponse(localDevelopment);
+        if (status) {
+            return status;
+        }
     }
 
     const validation = await validateRequest(request, localDevelopment);
     if (validation instanceof Response) {
         return validation;
     }
-    if (validation.hasAttachments && validation.credentials.provider === 'groq') {
+    if (validation.hasAttachments && ['groq', 'aicore'].includes(validation.credentials.provider)) {
         return jsonError(400, 'Attachments are not supported by the configured model');
     }
     const deterministicAnswer = validation.hasAttachments ? undefined : classifyDeterministic(validation.body.messages);
@@ -253,12 +260,40 @@ function resolveCredentials(request: Request, localDevelopment: boolean): ModelC
     if (groqApiKey) {
         return { provider: 'groq', apiKey: groqApiKey, modelId: GROQ_MODEL_ID };
     }
-    if (!localDevelopment) {
+    if (localDevelopment) {
+        loadLocalProviderEnvironment();
+        const localCredentials = configuredLocalCredentials();
+        if (localCredentials) {
+            return localCredentials;
+        }
+    }
+    return boundAiCoreCredentials();
+}
+
+/**
+ * SAP AI Core is the only server-side provider trusted outside local development, and only when the platform bound
+ * the service to this app (Cloud Foundry exposes bindings in `VCAP_SERVICES`). Request headers cannot create it.
+ */
+function boundAiCoreCredentials(): ModelCredentials | undefined {
+    const bindings = process.env.VCAP_SERVICES;
+    if (!bindings) {
         return undefined;
     }
+    try {
+        const services: unknown = JSON.parse(bindings);
+        const aiCore = isRecord(services) ? services['aicore'] : undefined;
+        return Array.isArray(aiCore) && aiCore.length > 0 ? aiCoreCredentials() : undefined;
+    } catch {
+        return undefined;
+    }
+}
 
-    loadLocalProviderEnvironment();
-    return configuredLocalCredentials();
+function aiCoreCredentials(): ModelCredentials {
+    return {
+        provider: 'aicore',
+        resourceGroup: process.env.AICORE_RESOURCE_GROUP?.trim() || AICORE_DEFAULT_RESOURCE_GROUP,
+        modelId: process.env.CHAT_MODEL?.trim() || AICORE_MODEL_ID
+    };
 }
 
 function loadLocalProviderEnvironment(): void {
@@ -295,6 +330,9 @@ function configuredLocalCredentials(): ModelCredentials | undefined {
             modelId: configuredModel || ANTHROPIC_MODEL_ID
         };
     }
+    if (process.env.AICORE_SERVICE_KEY?.trim()) {
+        return aiCoreCredentials();
+    }
     return undefined;
 }
 
@@ -316,6 +354,18 @@ async function createModel(
         };
     }
 
+    if (credentials.provider === 'aicore') {
+        const { createSAPAIProvider } = await import('@jerome-benoit/sap-ai-provider/v4');
+        return {
+            // The provider ships a newer @ai-sdk/provider than `ai` uses; the spec is structurally compatible, but
+            // the declared types differ, so the model needs an explicit cast.
+            model: createSAPAIProvider({ resourceGroup: credentials.resourceGroup })(
+                credentials.modelId
+            ) as unknown as LanguageModel,
+            provider: credentials.provider
+        };
+    }
+
     const { createAnthropic } = await import('@ai-sdk/anthropic');
     return {
         model: createAnthropic({
@@ -327,15 +377,31 @@ async function createModel(
     };
 }
 
-function localProviderStatusResponse(): Response {
-    loadLocalProviderEnvironment();
-    return Response.json(
-        {
-            localProvider: configuredLocalCredentials() !== undefined,
-            attachmentLimitBytes: LOCAL_ATTACHMENT_LIMIT_BYTES
-        },
-        { headers: { 'cache-control': 'no-store' } }
-    );
+/**
+ * Tells the UI whether the server already provides a model, so it can skip asking for a key. Local development reports
+ * its `.env.local` provider; a deployed server reports only a bound SAP AI Core service. Anything else is not
+ * answered (405), so a deployed site never reveals which providers exist.
+ */
+function providerStatusResponse(localDevelopment: boolean): Response | undefined {
+    let status: Record<string, unknown>;
+    if (localDevelopment) {
+        loadLocalProviderEnvironment();
+        const credentials = configuredLocalCredentials();
+        status = {
+            localProvider: credentials !== undefined,
+            attachmentLimitBytes: LOCAL_ATTACHMENT_LIMIT_BYTES,
+            ...(credentials?.provider === 'aicore' ? { attachmentsSupported: false } : {})
+        };
+    } else if (boundAiCoreCredentials()) {
+        status = {
+            localProvider: true,
+            attachmentLimitBytes: DEPLOYED_ATTACHMENT_LIMIT_BYTES,
+            attachmentsSupported: false
+        };
+    } else {
+        return undefined;
+    }
+    return Response.json(status, { headers: { 'cache-control': 'no-store' } });
 }
 
 function classifyDeterministic(messages: ChatMessage[]): string | undefined {

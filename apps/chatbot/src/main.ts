@@ -7,7 +7,7 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 import { AppModule } from './app/app.module';
-import { resolvePort } from './app/nest-host';
+import { applyTrustProxy, resolvePort } from './app/nest-host';
 
 function loadLocalEnvFile(): void {
     // Production configuration comes from the real environment only.
@@ -25,6 +25,7 @@ async function bootstrap(): Promise<void> {
     // Body parsing stays off: the core reads raw bytes to enforce its own size limits.
     const app = await NestFactory.create(AppModule, { bodyParser: false });
     app.setGlobalPrefix('api');
+    applyTrustProxy(app);
     app.enableShutdownHooks();
     const port = resolvePort();
     await app.listen(port);

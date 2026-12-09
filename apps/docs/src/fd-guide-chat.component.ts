@@ -164,7 +164,12 @@ export class FdGuideChatComponent {
         }
         return this.keyConnected() ? 'Key connected' : 'Key required';
     });
-    readonly canAttachFiles = computed(() => this.provider() !== 'groq');
+    readonly canAttachFiles = computed(() => this.provider() !== 'groq' && this._serverAttachmentsSupported());
+    /**
+     * The key settings are only for sites without a server-provided model. They stay hidden until the server has
+     * answered, so a deployment backed by SAP AI Core never flashes them.
+     */
+    readonly showApiKeySettings = computed(() => this._capabilitiesKnown() && !this.localProviderAvailable());
     readonly isBusy = computed(() => this.status() === 'submitted' || this.status() === 'streaming');
     readonly chatToggleShortcut = IS_APPLE_PLATFORM ? '⌘B' : 'Ctrl+Shift+G';
     readonly micShortcut = IS_APPLE_PLATFORM ? '⌘+Shift+M' : 'Ctrl+Shift+M';
@@ -201,6 +206,8 @@ export class FdGuideChatComponent {
     );
 
     private readonly _chatService = inject(FdGuideChatService);
+    private readonly _capabilitiesKnown = signal(false);
+    private readonly _serverAttachmentsSupported = signal(true);
     private readonly _destroyRef = inject(DestroyRef);
     private readonly _sanitizer = inject(DomSanitizer);
     private readonly _chatToggle = viewChild(ButtonComponent);
@@ -1045,6 +1052,8 @@ export class FdGuideChatComponent {
         }
 
         this.localProviderAvailable.set(capabilities.localProvider);
+        this._serverAttachmentsSupported.set(capabilities.attachmentsSupported !== false);
+        this._capabilitiesKnown.set(true);
         this.attachmentLimitBytes.set(
             capabilities.attachmentLimitBytes === LOCAL_ATTACHMENT_LIMIT_BYTES
                 ? LOCAL_ATTACHMENT_LIMIT_BYTES

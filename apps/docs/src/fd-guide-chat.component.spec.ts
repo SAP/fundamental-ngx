@@ -38,6 +38,8 @@ describe('FdGuideChatComponent', () => {
         }).compileComponents();
         fixture = TestBed.createComponent(FdGuideChatComponent);
         fixture.detectChanges();
+        await fixture.whenStable();
+        fixture.detectChanges();
     });
 
     afterEach(() => {
@@ -45,6 +47,15 @@ describe('FdGuideChatComponent', () => {
             fixture.destroy();
         }
     });
+
+    async function createWithCapabilities(capabilities: Record<string, unknown>): Promise<void> {
+        fixture.destroy();
+        service.getCapabilities.mockResolvedValue(capabilities);
+        fixture = TestBed.createComponent(FdGuideChatComponent);
+        fixture.detectChanges();
+        await fixture.whenStable();
+        fixture.detectChanges();
+    }
 
     function openChat(): HTMLElement {
         const fab = fixture.nativeElement.querySelector<HTMLButtonElement>('.fd-guide-fab');
@@ -145,6 +156,60 @@ describe('FdGuideChatComponent', () => {
         expect(statusBar.textContent).toContain('Key connected');
     });
 
+    it('hides the API key panel and settings button when the deployed server provides the model', async () => {
+        await createWithCapabilities({
+            localProvider: true,
+            attachmentLimitBytes: DEPLOYED_ATTACHMENT_LIMIT_BYTES,
+            attachmentsSupported: false
+        });
+
+        openChat();
+
+        expect(fixture.nativeElement.querySelector('.fd-guide-chat__settings')).toBeNull();
+        expect(fixture.nativeElement.querySelector('input[type="password"]')).toBeNull();
+        expect(fixture.nativeElement.querySelector('[aria-label="Edit AI provider settings"]')).toBeNull();
+        input('#fd-guide-input', 'A question');
+        expect(fixture.nativeElement.querySelector<HTMLButtonElement>('.fd-guide-chat__send-btn').disabled).toBe(false);
+    });
+
+    it('disables attachments when the server provider does not support them', async () => {
+        await createWithCapabilities({
+            localProvider: true,
+            attachmentLimitBytes: DEPLOYED_ATTACHMENT_LIMIT_BYTES,
+            attachmentsSupported: false
+        });
+
+        openChat();
+
+        expect(fixture.componentInstance.canAttachFiles()).toBe(false);
+    });
+
+    it('keeps attachments available when the server does not report restrictions', async () => {
+        await createWithCapabilities({
+            localProvider: true,
+            attachmentLimitBytes: LOCAL_ATTACHMENT_LIMIT_BYTES
+        });
+
+        expect(fixture.componentInstance.canAttachFiles()).toBe(true);
+    });
+
+    it('does not flash the API key panel before the server capabilities are known', async () => {
+        const pending = deferred<Record<string, unknown>>();
+        fixture.destroy();
+        service.getCapabilities.mockReturnValue(pending.promise);
+        fixture = TestBed.createComponent(FdGuideChatComponent);
+        fixture.detectChanges();
+        openChat();
+
+        expect(fixture.nativeElement.querySelector('.fd-guide-chat__settings')).toBeNull();
+
+        pending.resolve({ localProvider: false, attachmentLimitBytes: DEPLOYED_ATTACHMENT_LIMIT_BYTES });
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        expect(fixture.nativeElement.querySelector('.fd-guide-chat__settings')).not.toBeNull();
+    });
+
     it('uses the local server provider without asking for a browser key', async () => {
         fixture.destroy();
         service.hasLocalProvider.mockResolvedValue(true);
@@ -169,7 +234,7 @@ describe('FdGuideChatComponent', () => {
         request.resolve();
     });
 
-    it('clears the key explicitly and starts a new component with no key', () => {
+    it('clears the key explicitly and starts a new component with no key', async () => {
         openChat();
         submitWith('A question');
         expect(fixture.nativeElement.querySelector('input[type="password"]')).toBeNull();
@@ -187,6 +252,8 @@ describe('FdGuideChatComponent', () => {
 
         fixture.destroy();
         fixture = TestBed.createComponent(FdGuideChatComponent);
+        fixture.detectChanges();
+        await fixture.whenStable();
         fixture.detectChanges();
         openChat();
         openSettings();

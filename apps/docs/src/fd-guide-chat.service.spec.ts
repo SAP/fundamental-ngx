@@ -70,6 +70,22 @@ describe('FdGuideChatService', () => {
         });
     });
 
+    it('reports that attachments are unsupported only when the server says so', async () => {
+        const capabilities = (): Promise<{ attachmentsSupported: boolean }> =>
+            (
+                service as unknown as { getCapabilities: () => Promise<{ attachmentsSupported: boolean }> }
+            ).getCapabilities();
+
+        fetchSpy.mockResolvedValueOnce(Response.json({ localProvider: true, attachmentsSupported: false }));
+        await expect(capabilities()).resolves.toMatchObject({ attachmentsSupported: false });
+
+        fetchSpy.mockResolvedValueOnce(Response.json({ localProvider: true }));
+        await expect(capabilities()).resolves.toMatchObject({ attachmentsSupported: true });
+
+        fetchSpy.mockResolvedValueOnce(new Response('nope', { status: 405 }));
+        await expect(capabilities()).resolves.toMatchObject({ localProvider: false, attachmentsSupported: true });
+    });
+
     it('adopts the 5 MiB attachment limit only from the loopback status response and keeps 256 KiB as default', async () => {
         fetchSpy.mockResolvedValue(
             Response.json({ localProvider: true, attachmentLimitBytes: LOCAL_ATTACHMENT_LIMIT_BYTES })
@@ -83,7 +99,8 @@ describe('FdGuideChatService', () => {
 
         expect(capabilities).toEqual({
             localProvider: true,
-            attachmentLimitBytes: LOCAL_ATTACHMENT_LIMIT_BYTES
+            attachmentLimitBytes: LOCAL_ATTACHMENT_LIMIT_BYTES,
+            attachmentsSupported: true
         });
         expect(DEPLOYED_ATTACHMENT_LIMIT_BYTES).toBe(256 * 1024);
         expect(JSON.stringify(capabilities)).not.toMatch(/provider.*key|api.?key/i);

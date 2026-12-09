@@ -22,8 +22,11 @@ export interface ChatAttachment {
 }
 
 export interface ChatCapabilities {
+    /** True when the server already provides a model, so no browser key is needed. */
     localProvider: boolean;
     attachmentLimitBytes: number;
+    /** False when the server's model cannot take attachments. Defaults to true when the server does not say. */
+    attachmentsSupported: boolean;
 }
 
 export type ChatProvider = 'google' | 'groq';
@@ -72,10 +75,11 @@ export class FdGuideChatService {
     }
 
     async getCapabilities(): Promise<ChatCapabilities> {
-        const fallback = { localProvider: false, attachmentLimitBytes: DEPLOYED_ATTACHMENT_LIMIT_BYTES };
-        if (!isLoopbackBrowser()) {
-            return fallback;
-        }
+        const fallback = {
+            localProvider: false,
+            attachmentLimitBytes: DEPLOYED_ATTACHMENT_LIMIT_BYTES,
+            attachmentsSupported: true
+        };
         try {
             const response = await fetch(CHAT_ENDPOINT, {
                 method: 'GET',
@@ -96,7 +100,8 @@ export class FdGuideChatService {
                 attachmentLimitBytes:
                     body.attachmentLimitBytes === LOCAL_ATTACHMENT_LIMIT_BYTES
                         ? LOCAL_ATTACHMENT_LIMIT_BYTES
-                        : DEPLOYED_ATTACHMENT_LIMIT_BYTES
+                        : DEPLOYED_ATTACHMENT_LIMIT_BYTES,
+                attachmentsSupported: body.attachmentsSupported !== false
             };
         } catch {
             return fallback;
@@ -254,13 +259,6 @@ function selectNewestCompletePairs(
 
 function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function isLoopbackBrowser(): boolean {
-    if (typeof location === 'undefined') {
-        return false;
-    }
-    return location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.hostname === '[::1]';
 }
 
 function safeEventDetails(event: ChatEvent): Record<string, unknown> {

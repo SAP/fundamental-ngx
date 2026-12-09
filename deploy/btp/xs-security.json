@@ -1,0 +1,10 @@
+{
+    "xsappname": "fd-assistant",
+    "tenant-mode": "dedicated",
+    "description": "Fundamental NGX documentation assistant",
+    "scopes": [],
+    "role-templates": [],
+    "oauth2-configuration": {
+        "redirect-uris": ["https://*.cfapps.eu12.hana.ondemand.com/**"]
+    }
+}

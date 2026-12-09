@@ -1,0 +1,19 @@
+{
+    "authenticationMethod": "route",
+    "welcomeFile": "/index.html",
+    "routes": [
+        {
+            "source": "^/api/(.*)$",
+            "target": "/api/$1",
+            "destination": "chatbot",
+            "authenticationType": "xsuaa",
+            "csrfProtection": false
+        },
+        {
+            "source": "^/(.*)$",
+            "target": "$1",
+            "localDir": "resources",
+            "authenticationType": "xsuaa"
+        }
+    ]
+}

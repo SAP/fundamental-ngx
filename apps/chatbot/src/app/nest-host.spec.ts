@@ -1,4 +1,4 @@
-import { DEFAULT_PORT, isLoopbackAddress, nestHost } from './nest-host';
+import { DEFAULT_PORT, isLoopbackAddress, nestHost, resolveTrustProxyHops } from './nest-host';
 
 describe('nestHost', () => {
     const originalEnv = { NODE_ENV: process.env.NODE_ENV, PORT: process.env.PORT };
@@ -52,5 +52,20 @@ describe('nestHost', () => {
         [undefined, false]
     ])('isLoopbackAddress(%s) → %s', (address, expected) => {
         expect(isLoopbackAddress(address)).toBe(expected);
+    });
+
+    it.each([
+        [undefined, 0],
+        ['', 0],
+        ['0', 0],
+        ['1', 1],
+        [' 2 ', 2],
+        ['5', 5],
+        ['6', 0],
+        ['-1', 0],
+        ['1.5', 0],
+        ['abc', 0]
+    ])('resolveTrustProxyHops(%j) → %s (anything but 0-5 trusted hops is ignored)', (value, expected) => {
+        expect(resolveTrustProxyHops({ TRUST_PROXY_HOPS: value })).toBe(expected);
     });
 });

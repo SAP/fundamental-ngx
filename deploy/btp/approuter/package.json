@@ -1,0 +1,15 @@
+{
+    "name": "fd-assistant-approuter",
+    "version": "1.0.0",
+    "private": true,
+    "description": "Login and routing in front of the Fundamental NGX documentation assistant",
+    "scripts": {
+        "start": "node node_modules/@sap/approuter/approuter.js"
+    },
+    "engines": {
+        "node": "22.x"
+    },
+    "dependencies": {
+        "@sap/approuter": "23.5.0"
+    }
+}
