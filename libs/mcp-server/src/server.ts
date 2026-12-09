@@ -396,6 +396,7 @@ Use this when you need real usage patterns for a component.`,
             return jsonToolResult({
                 component: component.name,
                 selector: component.selector,
+                docsUrl: resolveDocsUrl(component),
                 availableExamples: component.examples.map((example) => example.name),
                 examples: selected ? [selected] : [],
                 ...(!selected ? { note: 'No example matched the requested selector.' } : {})
@@ -435,7 +436,20 @@ and the adoptedStyleSheets root cause explanation).`,
             const lowerComponent = name.toLowerCase().replace(/\s+/g, '-');
             const curatedGuide = USAGE_GUIDES[lowerComponent];
             if (curatedGuide) {
-                return jsonToolResult(toConciseUsageGuide(curatedGuide));
+                // Curated guides carry no selector or docsUrl of their own. Attach the docs
+                // link of the component they describe so the answer can cite it. Look up the
+                // `fd-` selector only: a bare name such as "dialog" would also match UI5
+                // components, and non-component guides ("setup", "i18n") must get no link.
+                const guideSelector = /^(?:fdp|fdb|fdk|fd|cx|ui5)-/.test(lowerComponent)
+                    ? lowerComponent
+                    : `fd-${lowerComponent}`;
+                const guideComponent = findComponent(guideSelector, catalog);
+                return jsonToolResult({
+                    ...toConciseUsageGuide(curatedGuide),
+                    ...(guideComponent
+                        ? { selector: guideComponent.selector, docsUrl: resolveDocsUrl(guideComponent) }
+                        : {})
+                });
             }
 
             const found = findComponent(name, catalog);
@@ -858,7 +872,16 @@ function scoreMatch(component: ComponentMetadata, query: string, wholeWord = fal
 }
 
 const GENERIC_DOCS_URL = 'https://sap.github.io/fundamental-ngx';
-const DOCS_SELECTOR_PATTERN = /\b(fd|fdp|fdb|fdk|cx|ui5)-[a-z0-9-]+/;
+const DOCS_PREFIXES = 'fdp|fdb|fdk|fdx|fd|cx|ui5';
+const DOCS_DASHED_SELECTOR_PATTERN = new RegExp(`\\b(?:${DOCS_PREFIXES})-[a-z0-9-]+`, 'g');
+const DOCS_CAMEL_SELECTOR_PATTERN = new RegExp(`\\b(?:${DOCS_PREFIXES})[A-Z][A-Za-z0-9]*`, 'g');
+// Directive families whose selectors do not share their docs page's slug verbatim.
+const DOCS_SLUG_ALIASES: Record<string, string> = {
+    tab: 'tabs',
+    'side-nav': 'side-navigation',
+    settings: 'settings-dialog'
+};
+const DOCS_PREFIX_STRIP_PATTERN = new RegExp(`^(?:${DOCS_PREFIXES})-`);
 
 // Resolve a component's documentation URL by mapping it to the curated docs route
 // for its library. The catalog does not carry docsUrl, and docs pages group related
@@ -871,15 +894,28 @@ export function resolveDocsUrl(component: ComponentMetadata): string {
     if (!slugs) {
         return GENERIC_DOCS_URL;
     }
-    const dasherized = component.selector.match(DOCS_SELECTOR_PATTERN)?.[0];
-    if (!dasherized) {
-        return GENERIC_DOCS_URL;
-    }
-    const stripped = dasherized.replace(/^(fd|fdp|fdb|fdk|cx|ui5)-/, '');
+    // A selector may list several forms ("[fdNestedList], [fd-nested-list]") or only a
+    // camelCase attribute ("[fdAvatarGroupItem]"), so normalise every form to its dasherized
+    // spelling and keep the longest slug any of them falls under.
+    const dasherizedTokens = [
+        ...(component.selector.match(DOCS_DASHED_SELECTOR_PATTERN) ?? []),
+        ...(component.selector.match(DOCS_CAMEL_SELECTOR_PATTERN) ?? []).map((token) =>
+            token.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()
+        )
+    ];
     let best = '';
-    for (const slug of slugs) {
-        if ((stripped === slug || stripped.startsWith(slug + '-')) && slug.length > best.length) {
-            best = slug;
+    for (const token of dasherizedTokens) {
+        let stripped = token.replace(DOCS_PREFIX_STRIP_PATTERN, '');
+        for (const [family, target] of Object.entries(DOCS_SLUG_ALIASES)) {
+            if ((stripped === family || stripped.startsWith(family + '-')) && slugs.includes(target)) {
+                stripped = target + stripped.slice(family.length);
+                break;
+            }
+        }
+        for (const slug of slugs) {
+            if ((stripped === slug || stripped.startsWith(slug + '-')) && slug.length > best.length) {
+                best = slug;
+            }
         }
     }
     return best ? `${GENERIC_DOCS_URL}/#/${library}/${best}` : GENERIC_DOCS_URL;

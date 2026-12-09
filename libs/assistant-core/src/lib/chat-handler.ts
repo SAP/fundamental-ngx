@@ -25,6 +25,7 @@ const GROQ_API_KEY_HEADER = 'x-groq-api-key';
 const OVERALL_DEADLINE_MS = 50_000;
 const MCP_DEADLINE_MS = 10_000;
 const MAXIMUM_SOURCES = 5;
+const GENERIC_DOCS_URL = 'https://sap.github.io/fundamental-ngx/';
 const MODEL_ID = 'gemini-3.5-flash';
 const GROQ_MODEL_ID = 'qwen/qwen3.8-27b';
 const ANTHROPIC_MODEL_ID = 'claude-sonnet-4-5';
@@ -553,7 +554,7 @@ async function collectInitialEvidence(
         collectSources(apiResult, sourceState.items);
     }
     if (!sourceState.items.some((source) => source.selector === selector)) {
-        sourceState.items.push({ selector, docsUrl: 'https://sap.github.io/fundamental-ngx/' });
+        sourceState.items.push({ selector, docsUrl: GENERIC_DOCS_URL });
     }
 }
 
@@ -641,6 +642,17 @@ function collectSources(value: unknown, sources: ChatSource[], seen = new Set<un
     }
 }
 
+function isGenericDocsUrl(value: string): boolean {
+    return value.replace(/\/+$/, '') === GENERIC_DOCS_URL.replace(/\/+$/, '');
+}
+
+// A bare docs-site link is only a last resort: drop it whenever any source points at a
+// component page, and never keep it next to a deep link for the same component.
+export function preferSpecificSources(sources: ChatSource[]): ChatSource[] {
+    const specific = sources.filter((source) => !isGenericDocsUrl(source.docsUrl));
+    return specific.length > 0 ? specific : sources;
+}
+
 function isSafeDocsUrl(value: string): boolean {
     try {
         return new URL(value).protocol === 'https:';
@@ -698,7 +710,10 @@ function streamResponse(
                 // contradict the recommendation. Fall back to the gathered set if the
                 // answer names none of them.
                 const mentioned = sourceState.items.filter((item) => answerMentionsSelector(answerText, item.selector));
-                const sources = (mentioned.length > 0 ? mentioned : sourceState.items).slice(0, MAXIMUM_SOURCES);
+                const sources = preferSpecificSources(mentioned.length > 0 ? mentioned : sourceState.items).slice(
+                    0,
+                    MAXIMUM_SOURCES
+                );
                 controller.enqueue(encodeEvent({ type: 'sources', items: sources }));
             } catch (error) {
                 if (!cancelled) {
