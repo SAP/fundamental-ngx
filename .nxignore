@@ -5,3 +5,7 @@
 # Next.js build output — Next writes package.json files into .next, which the NX
 # project-graph scanner otherwise mistakes for unnamed projects.
 **/.next
+
+# Cloud Foundry deployment bundle (approuter + chatbot). Its package.json is not an
+# Nx project and would otherwise be picked up as an untagged one ("fd-assistant").
+/deploy
