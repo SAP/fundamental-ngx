@@ -1,0 +1,15 @@
+{
+    "name": "fd-assistant",
+    "version": "1.0.0",
+    "private": true,
+    "description": "Fundamental NGX documentation assistant: SAP approuter (login + docs UI) and the NestJS chatbot in one Cloud Foundry app",
+    "scripts": {
+        "start": "node start-cf.js"
+    },
+    "engines": {
+        "node": "22.x"
+    },
+    "dependencies": {
+        "@sap/approuter": "23.5.0"
+    }
+}

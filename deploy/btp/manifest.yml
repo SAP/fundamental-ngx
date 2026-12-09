@@ -1,45 +1,37 @@
 # Cloud Foundry manifest for the Fundamental NGX documentation assistant. See README.md in this folder.
 #
-#   browser ──▶ fd-assistant-approuter (login, docs UI) ──/api/*──▶ fd-assistant-chatbot (internal route)
-#                                                                          │
-#                                                                          └─ bound: ai-core (SAP AI Core, Claude Haiku)
+#   browser ──▶ fd-assistant (one app)
+#                 │
+#                 ├─ approuter   login + docs UI, on the Cloud Foundry port
+#                 └─ chatbot     NestJS /api/*, on a loopback port the approuter forwards to (start-cf.js)
+#                                      └─ bound: ai-core (SAP AI Core, Claude Haiku)
 #
-# Run `node scripts/build-btp.js` first: it creates the two folders referenced below.
+# The approuter and the chatbot run in one container, so the approuter reaches the chatbot over localhost and no
+# app-to-app network policy (cf add-network-policy, which needs the network.write scope) is required.
+#
+# Run `node scripts/build-btp.js` first: it creates the dist/btp/app folder referenced below.
 applications:
-    - name: fd-assistant-chatbot
-      path: ../../dist/btp/chatbot
+    - name: fd-assistant
+      path: ../../dist/btp/app
       buildpacks:
           - nodejs_buildpack
-      memory: 512M
+      memory: 768M
       instances: 1
-      command: node main.js
+      command: node start-cf.js
       health-check-type: http
+      # The approuter serves /api/health without a login (xs-app.json), so the CF health check needs no auth.
       health-check-http-endpoint: /api/health
-      # Internal route only: the API is reachable solely through the approuter (and its login).
-      routes:
-          - route: fd-assistant-chatbot.apps.internal
+      # Default route: https://fd-assistant.cfapps.eu12.hana.ondemand.com
       services:
           - ai-core
+          - fd-assistant-xsuaa
       env:
           NODE_ENV: production
-          # One trusted proxy (the approuter). It forwards the CF router's X-Forwarded-For untouched, whose last entry
-          # is the real client, so rate limits apply per user instead of per proxy.
+          # One trusted proxy: the Cloud Foundry router sets X-Forwarded-For to the real client, and the in-container
+          # approuter forwards it untouched, so rate limits apply per user instead of per proxy.
           TRUST_PROXY_HOPS: '1'
+          # An answer can take up to 50 s; the approuter default destination timeout is 30 s.
+          SESSION_TIMEOUT: 60
           # Optional overrides (defaults: Claude Haiku 4.5 in the "default" resource group):
           # CHAT_MODEL: anthropic--claude-4.5-haiku
           # AICORE_RESOURCE_GROUP: default
-
-    - name: fd-assistant-approuter
-      path: ../../dist/btp/approuter
-      buildpacks:
-          - nodejs_buildpack
-      memory: 256M
-      instances: 1
-      # Default route: https://fd-assistant-approuter.cfapps.eu12.hana.ondemand.com
-      services:
-          - fd-assistant-xsuaa
-      env:
-          # An answer can take up to 50 s; the approuter default timeout is 30 s.
-          destinations: >-
-              [{"name": "chatbot", "url": "http://fd-assistant-chatbot.apps.internal:8080", "timeout": 60000}]
-          SESSION_TIMEOUT: 60

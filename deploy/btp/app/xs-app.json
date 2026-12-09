@@ -3,6 +3,13 @@
     "welcomeFile": "/index.html",
     "routes": [
         {
+            "source": "^/api/health$",
+            "target": "/api/health",
+            "destination": "chatbot",
+            "authenticationType": "none",
+            "csrfProtection": false
+        },
+        {
             "source": "^/api/(.*)$",
             "target": "/api/$1",
             "destination": "chatbot",

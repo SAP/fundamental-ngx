@@ -4,9 +4,15 @@
 /**
  * Packages the documentation assistant for SAP BTP Cloud Foundry (see deploy/btp/README.md).
  *
- * Builds the chatbot (NestJS) and the docs UI, then assembles two pushable folders under dist/btp:
- *   - chatbot:   main.js + a package.json with only the runtime dependencies (the CF buildpack installs them)
- *   - approuter: the SAP approuter (login + routing) with the docs build as its static `resources`
+ * Builds the chatbot (NestJS) and the docs UI, then assembles one pushable folder, dist/btp/app, that runs the SAP
+ * approuter (login + routing) and the NestJS chatbot together in a single container (start-cf.js). The folder holds:
+ *   - main.js          the chatbot bundle
+ *   - start-cf.js      the launcher that runs the approuter and the chatbot side by side
+ *   - xs-app.json      approuter routing (login on every route except the health check)
+ *   - resources/       the docs UI, served by the approuter as static files
+ *   - package.json     the approuter plus the chatbot's runtime dependencies (the CF buildpack installs them)
+ *
+ * One app means the approuter reaches the chatbot over localhost, so no app-to-app network policy is needed.
  *
  * Usage: node scripts/build-btp.js [--assemble-only]
  */
@@ -20,7 +26,7 @@ const ROOT = path.resolve(__dirname, '..');
 const DEFAULTS = {
     chatbotDist: path.join(ROOT, 'dist/apps/chatbot'),
     docsDist: path.join(ROOT, 'dist/apps/docs'),
-    approuterDir: path.join(ROOT, 'deploy/btp/approuter'),
+    appTemplateDir: path.join(ROOT, 'deploy/btp/app'),
     out: path.join(ROOT, 'dist/btp'),
     rootDir: ROOT
 };
@@ -73,33 +79,46 @@ function runtimeDependencies(generatedDependencies, bundleSource, rootDir) {
 }
 
 function assemble(options = {}) {
-    const { chatbotDist, docsDist, approuterDir, out, rootDir } = { ...DEFAULTS, ...options };
+    const { chatbotDist, docsDist, appTemplateDir, out, rootDir } = { ...DEFAULTS, ...options };
     requireFile(path.join(chatbotDist, 'main.js'), 'yarn nx build chatbot');
     requireFile(path.join(chatbotDist, 'package.json'), 'yarn nx build chatbot');
     requireFile(path.join(docsDist, 'index.html'), 'yarn nx run docs:compile:production-unoptimized --base-href=/');
-    requireFile(path.join(approuterDir, 'xs-app.json'), 'it ships in deploy/btp/approuter');
+    requireFile(path.join(appTemplateDir, 'xs-app.json'), 'it ships in deploy/btp/app');
+    requireFile(path.join(appTemplateDir, 'start-cf.js'), 'it ships in deploy/btp/app');
+    requireFile(path.join(appTemplateDir, 'package.json'), 'it ships in deploy/btp/app');
 
-    const chatbot = path.join(out, 'chatbot');
-    const approuter = path.join(out, 'approuter');
-    fs.rmSync(chatbot, { recursive: true, force: true });
-    fs.rmSync(approuter, { recursive: true, force: true });
+    const app = path.join(out, 'app');
+    fs.rmSync(app, { recursive: true, force: true });
+    fs.mkdirSync(app, { recursive: true });
 
-    // Chatbot: the bundle needs its npm dependencies at runtime. Drop the Yarn 4 metadata (packageManager,
-    // resolutions, yarn.lock): the buildpack's Yarn cannot read it, so it installs with npm instead.
+    // The approuter and its routing/launcher come from the committed template.
+    fs.cpSync(path.join(appTemplateDir, 'xs-app.json'), path.join(app, 'xs-app.json'));
+    fs.cpSync(path.join(appTemplateDir, 'start-cf.js'), path.join(app, 'start-cf.js'));
+
+    // The chatbot bundle plus the docs UI as the approuter's static resources.
+    fs.copyFileSync(path.join(chatbotDist, 'main.js'), path.join(app, 'main.js'));
+    fs.cpSync(docsDist, path.join(app, 'resources'), { recursive: true });
+
+    // One package.json for the whole container: the approuter (from the template) plus the chatbot's runtime
+    // dependencies. The chatbot bundle needs its npm dependencies at runtime; the Yarn 4 metadata (packageManager,
+    // resolutions, yarn.lock) is dropped because the buildpack's Yarn cannot read it, so it installs with npm instead.
+    const template = JSON.parse(fs.readFileSync(path.join(appTemplateDir, 'package.json'), 'utf8'));
     const generated = JSON.parse(fs.readFileSync(path.join(chatbotDist, 'package.json'), 'utf8'));
     const bundleSource = fs.readFileSync(path.join(chatbotDist, 'main.js'), 'utf8');
-    const dependencies = runtimeDependencies(generated.dependencies, bundleSource, rootDir);
-    fs.mkdirSync(chatbot, { recursive: true });
-    fs.copyFileSync(path.join(chatbotDist, 'main.js'), path.join(chatbot, 'main.js'));
+    const dependencies = runtimeDependencies(
+        { ...template.dependencies, ...generated.dependencies },
+        bundleSource,
+        rootDir
+    );
     fs.writeFileSync(
-        path.join(chatbot, 'package.json'),
+        path.join(app, 'package.json'),
         JSON.stringify(
             {
-                name: 'fd-assistant-chatbot',
-                version: generated.version,
+                name: template.name,
+                version: template.version,
                 private: true,
-                main: 'main.js',
-                scripts: { start: 'node main.js' },
+                description: template.description,
+                scripts: { start: 'node start-cf.js' },
                 engines: { node: NODE_ENGINE },
                 dependencies
             },
@@ -108,11 +127,7 @@ function assemble(options = {}) {
         ) + '\n'
     );
 
-    // Approuter: the template plus the docs UI as static resources.
-    fs.cpSync(approuterDir, approuter, { recursive: true });
-    fs.cpSync(docsDist, path.join(approuter, 'resources'), { recursive: true });
-
-    return { chatbot, approuter };
+    return { app };
 }
 
 function nx(...args) {
@@ -147,9 +162,8 @@ function main() {
                 }
             }
         }
-        const { chatbot, approuter } = assemble();
-        console.log(`✔ chatbot   → ${path.relative(ROOT, chatbot)}`);
-        console.log(`✔ approuter → ${path.relative(ROOT, approuter)}`);
+        const { app } = assemble();
+        console.log(`✔ app → ${path.relative(ROOT, app)}`);
         console.log('Next: see deploy/btp/README.md');
     } catch (error) {
         console.error(`✖ ${error.message}`);

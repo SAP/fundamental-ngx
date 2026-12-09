@@ -5,17 +5,17 @@ import { dirname, join, resolve } from 'node:path';
 type AssembleOptions = {
     chatbotDist: string;
     docsDist: string;
-    approuterDir: string;
+    appTemplateDir: string;
     out: string;
     rootDir: string;
 };
-type BtpBuilder = { assemble: (options: AssembleOptions) => { chatbot: string; approuter: string } };
+type BtpBuilder = { assemble: (options: AssembleOptions) => { app: string } };
 
 // The packaging script is a plain Node script in the repository root, tested here because it packages this app.
 // eslint-disable-next-line @nx/enforce-module-boundaries
 const builder = require('../../../scripts/build-btp.js') as BtpBuilder;
 
-const REAL_APPROUTER_DIR = resolve(__dirname, '../../../deploy/btp/approuter');
+const REAL_APP_TEMPLATE_DIR = resolve(__dirname, '../../../deploy/btp/app');
 
 function write(file: string, contents: string): void {
     mkdirSync(dirname(file), { recursive: true });
@@ -58,40 +58,51 @@ function fixtureBuilds(): { chatbotDist: string; docsDist: string; out: string; 
     return { chatbotDist, docsDist, out: join(root, 'dist/btp'), rootDir: root };
 }
 
-function assemble(fixture = fixtureBuilds(), approuterDir = REAL_APPROUTER_DIR): ReturnType<BtpBuilder['assemble']> {
-    return builder.assemble({ ...fixture, approuterDir });
+function assemble(
+    fixture = fixtureBuilds(),
+    appTemplateDir = REAL_APP_TEMPLATE_DIR
+): ReturnType<BtpBuilder['assemble']> {
+    return builder.assemble({ ...fixture, appTemplateDir });
 }
 
-describe('build-btp packaging', () => {
-    it('packages the chatbot with its runtime dependencies and without Yarn-only metadata', () => {
-        const { chatbot } = assemble();
+describe('build-btp packaging (single container)', () => {
+    it('packages the chatbot bundle, launcher and approuter into one app', () => {
+        const { app } = assemble();
 
-        const manifest = JSON.parse(readFileSync(join(chatbot, 'package.json'), 'utf8'));
-        expect(readFileSync(join(chatbot, 'main.js'), 'utf8')).toContain('console.log("server");');
-        expect(manifest).toMatchObject({
-            main: 'main.js',
-            scripts: { start: 'node main.js' },
-            engines: { node: '22.x' },
-            dependencies: { express: '5.2.1', ai: '7.0.131' }
-        });
-        expect(manifest.packageManager).toBeUndefined();
-        expect(manifest.resolutions).toBeUndefined();
-        // The buildpack's Yarn cannot read a Yarn 4 lockfile; without one it installs with npm.
-        expect(existsSync(join(chatbot, 'yarn.lock'))).toBe(false);
-        expect(existsSync(join(chatbot, 'main.js.map'))).toBe(false);
+        expect(readFileSync(join(app, 'main.js'), 'utf8')).toContain('console.log("server");');
+        expect(existsSync(join(app, 'start-cf.js'))).toBe(true);
+        expect(existsSync(join(app, 'xs-app.json'))).toBe(true);
+        expect(existsSync(join(app, 'main.js.map'))).toBe(false);
     });
 
-    it('adds external packages the bundle requires but the generated dependency list misses', () => {
-        const { chatbot } = assemble();
+    it('serves the docs build as the approuter static resources', () => {
+        const { app } = assemble();
 
-        const { dependencies } = JSON.parse(readFileSync(join(chatbot, 'package.json'), 'utf8'));
-        // Pinned to the installed version, whole package name only, and nothing for Node built-ins.
-        expect(dependencies).toEqual({
+        expect(readFileSync(join(app, 'resources/index.html'), 'utf8')).toBe('<html></html>');
+        expect(existsSync(join(app, 'resources/assets/logo.svg'))).toBe(true);
+    });
+
+    it('starts the launcher and pins the chatbot runtime deps plus the approuter, without Yarn-only metadata', () => {
+        const { app } = assemble();
+
+        const manifest = JSON.parse(readFileSync(join(app, 'package.json'), 'utf8'));
+        expect(manifest).toMatchObject({
+            scripts: { start: 'node start-cf.js' },
+            engines: { node: '22.x' }
+        });
+        expect(manifest.dependencies).toMatchObject({
             express: '5.2.1',
             ai: '7.0.131',
+            // From the bundle's external requires, pinned to the installed version.
             '@modelcontextprotocol/sdk': '1.30.0',
             zod: '4.3.6'
         });
+        // The approuter comes from the committed template, not the chatbot bundle.
+        expect(manifest.dependencies['@sap/approuter']).toBeDefined();
+        expect(manifest.packageManager).toBeUndefined();
+        expect(manifest.resolutions).toBeUndefined();
+        // The buildpack's Yarn cannot read a Yarn 4 lockfile; without one it installs with npm.
+        expect(existsSync(join(app, 'yarn.lock'))).toBe(false);
     });
 
     it('fails when a required external package is not installed to take a version from', () => {
@@ -101,25 +112,14 @@ describe('build-btp packaging', () => {
         expect(() => assemble(fixture)).toThrow(/zod/);
     });
 
-    it('packages the approuter with the docs build as its static resources', () => {
-        const { approuter } = assemble();
-
-        expect(JSON.parse(readFileSync(join(approuter, 'package.json'), 'utf8')).dependencies).toHaveProperty(
-            '@sap/approuter'
-        );
-        expect(existsSync(join(approuter, 'xs-app.json'))).toBe(true);
-        expect(readFileSync(join(approuter, 'resources/index.html'), 'utf8')).toBe('<html></html>');
-        expect(existsSync(join(approuter, 'resources/assets/logo.svg'))).toBe(true);
-    });
-
     it('replaces a previous package instead of mixing old and new files', () => {
         const fixture = fixtureBuilds();
         const first = assemble(fixture);
-        write(join(first.approuter, 'resources/stale.html'), 'old');
+        write(join(first.app, 'resources/stale.html'), 'old');
 
         const second = assemble(fixture);
 
-        expect(existsSync(join(second.approuter, 'resources/stale.html'))).toBe(false);
+        expect(existsSync(join(second.app, 'resources/stale.html'))).toBe(false);
     });
 
     it.each([
@@ -136,32 +136,51 @@ describe('build-btp packaging', () => {
     });
 });
 
-describe('approuter routing', () => {
-    const routes = (): Array<{ source: string; destination?: string; localDir?: string; csrfProtection?: boolean }> =>
-        JSON.parse(readFileSync(join(REAL_APPROUTER_DIR, 'xs-app.json'), 'utf8')).routes;
+describe('approuter routing (single container)', () => {
+    type Route = {
+        source: string;
+        destination?: string;
+        localDir?: string;
+        csrfProtection?: boolean;
+        authenticationType?: string;
+    };
+    const config = (): { authenticationMethod: string; routes: Route[] } =>
+        JSON.parse(readFileSync(join(REAL_APP_TEMPLATE_DIR, 'xs-app.json'), 'utf8'));
 
-    it('sends /api to the chatbot before the catch-all that serves the docs', () => {
-        const all = routes();
+    it('forwards /api to the chatbot before the catch-all that serves the docs', () => {
+        const routes = config().routes;
 
-        const apiIndex = all.findIndex((route) => route.source.includes('/api/'));
-        const docsIndex = all.findIndex((route) => route.localDir === 'resources');
-        expect(all[apiIndex]).toMatchObject({ destination: 'chatbot' });
+        const apiIndex = routes.findIndex((route) => route.source.includes('/api/') && route.destination === 'chatbot');
+        const docsIndex = routes.findIndex((route) => route.localDir === 'resources');
         expect(apiIndex).toBeGreaterThanOrEqual(0);
         expect(apiIndex).toBeLessThan(docsIndex);
     });
 
     it('lets the docs UI POST to /api without a CSRF token it cannot fetch', () => {
-        const api = routes().find((route) => route.source.includes('/api/'));
+        const api = config().routes.find((route) => route.source.includes('/api/') && route.csrfProtection === false);
 
-        expect(api?.csrfProtection).toBe(false);
+        expect(api).toBeDefined();
     });
 
-    it('requires a login for every route', () => {
-        const config = JSON.parse(readFileSync(join(REAL_APPROUTER_DIR, 'xs-app.json'), 'utf8'));
+    it('exposes an unauthenticated health route ahead of the authenticated /api route', () => {
+        const routes = config().routes;
 
-        expect(config.authenticationMethod).toBe('route');
-        for (const route of config.routes) {
-            expect(route.authenticationType).toBe('xsuaa');
+        const healthIndex = routes.findIndex((route) => route.source.includes('health'));
+        const apiIndex = routes.findIndex(
+            (route) => route.source.includes('/api/') && route.authenticationType === 'xsuaa'
+        );
+        expect(routes[healthIndex]?.authenticationType).toBe('none');
+        expect(healthIndex).toBeGreaterThanOrEqual(0);
+        expect(healthIndex).toBeLessThan(apiIndex);
+    });
+
+    it('requires a login for every route except the health check', () => {
+        const parsed = config();
+
+        expect(parsed.authenticationMethod).toBe('route');
+        for (const route of parsed.routes) {
+            const expected = route.source.includes('health') ? 'none' : 'xsuaa';
+            expect(route.authenticationType).toBe(expected);
         }
     });
 });
