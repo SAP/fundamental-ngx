@@ -13,7 +13,7 @@ const RATE_LIMIT_MESSAGE = 'Too many requests. Please wait a moment and try agai
 
 describe('FdGuideChatComponent', () => {
     let fixture: ComponentFixture<FdGuideChatComponent>;
-    let service: { hasLocalProvider: jest.Mock; send: jest.Mock; stop: jest.Mock };
+    let service: { hasLocalProvider: jest.Mock; send: jest.Mock; stop: jest.Mock; reset: jest.Mock };
     let emit: (event: unknown) => void;
     let request: ReturnType<typeof deferred<void>>;
 
@@ -29,13 +29,16 @@ describe('FdGuideChatComponent', () => {
                 emit = onEvent;
                 return request.promise;
             }),
-            stop: jest.fn()
+            stop: jest.fn(),
+            reset: jest.fn()
         };
         await TestBed.configureTestingModule({
             imports: [FdGuideChatComponent],
             providers: [{ provide: FdGuideChatService, useValue: service }]
         }).compileComponents();
         fixture = TestBed.createComponent(FdGuideChatComponent);
+        fixture.detectChanges();
+        await fixture.whenStable();
         fixture.detectChanges();
     });
 
@@ -45,11 +48,32 @@ describe('FdGuideChatComponent', () => {
         }
     });
 
+    async function createWithCapabilities(capabilities: Record<string, unknown>): Promise<void> {
+        fixture.destroy();
+        service.getCapabilities.mockResolvedValue(capabilities);
+        fixture = TestBed.createComponent(FdGuideChatComponent);
+        fixture.detectChanges();
+        await fixture.whenStable();
+        fixture.detectChanges();
+    }
+
     function openChat(): HTMLElement {
         const fab = fixture.nativeElement.querySelector<HTMLButtonElement>('.fd-guide-fab');
         fab.click();
         fixture.detectChanges();
         return fixture.nativeElement.querySelector('[role="dialog"]');
+    }
+
+    // The settings panel (provider select + API key field) is collapsed by default; open it on demand.
+    function openSettings(): void {
+        if (fixture.nativeElement.querySelector('input[type="password"]')) {
+            return;
+        }
+        const toggle = fixture.nativeElement.querySelector<HTMLButtonElement>(
+            'button[aria-label="Edit AI provider settings"]'
+        );
+        toggle?.click();
+        fixture.detectChanges();
     }
 
     function input(selector: string, value: string): HTMLInputElement | HTMLTextAreaElement {
@@ -62,6 +86,7 @@ describe('FdGuideChatComponent', () => {
 
     function submitWith(question: string, key = TEST_ONLY_NOT_A_REAL_KEY): void {
         input('#fd-guide-input', question);
+        openSettings();
         const keyInput = fixture.nativeElement.querySelector<HTMLInputElement>('input[type="password"]');
         if (keyInput) {
             input('input[type="password"]', key);
@@ -85,6 +110,7 @@ describe('FdGuideChatComponent', () => {
 
     async function sendAndWait(question: string): Promise<void> {
         input('#fd-guide-input', question);
+        openSettings();
         const keyInput = fixture.nativeElement.querySelector<HTMLInputElement>('input[type="password"]');
         if (keyInput) {
             input('input[type="password"]', TEST_ONLY_NOT_A_REAL_KEY);
@@ -95,6 +121,7 @@ describe('FdGuideChatComponent', () => {
 
     it('keeps Send disabled until both a non-empty question and an in-memory key exist', () => {
         openChat();
+        openSettings();
         const send = fixture.nativeElement.querySelector<HTMLButtonElement>('.fd-guide-chat__send-btn');
 
         expect(send.disabled).toBe(true);
@@ -105,6 +132,82 @@ describe('FdGuideChatComponent', () => {
         expect(send.disabled).toBe(true);
         input('#fd-guide-input', 'A question');
         expect(send.disabled).toBe(false);
+    });
+
+    it('keeps the connect panel open while the key is typed, then collapses on Connect', () => {
+        openChat();
+        // Collapsed by default: the status bar shows, the connect panel does not.
+        expect(fixture.nativeElement.querySelector('.fd-guide-chat__status-bar')).not.toBeNull();
+        expect(fixture.nativeElement.querySelector('.fd-guide-chat__connect')).toBeNull();
+
+        openSettings();
+        expect(fixture.nativeElement.querySelector('.fd-guide-chat__connect')).not.toBeNull();
+
+        // Typing a key must NOT collapse the panel mid-entry (regression: it used to flip on the first keystroke).
+        input('input[type="password"]', TEST_ONLY_NOT_A_REAL_KEY);
+        expect(fixture.nativeElement.querySelector('.fd-guide-chat__connect')).not.toBeNull();
+
+        // Confirming with "Connect & Start Chatting" collapses back to the status bar.
+        fixture.nativeElement.querySelector<HTMLButtonElement>('.fd-guide-chat__connect-btn').click();
+        fixture.detectChanges();
+        expect(fixture.nativeElement.querySelector('.fd-guide-chat__connect')).toBeNull();
+        const statusBar = fixture.nativeElement.querySelector('.fd-guide-chat__status-bar');
+        expect(statusBar).not.toBeNull();
+        expect(statusBar.textContent).toContain('Key connected');
+    });
+
+    it('hides the API key panel and settings button when the deployed server provides the model', async () => {
+        await createWithCapabilities({
+            localProvider: true,
+            attachmentLimitBytes: DEPLOYED_ATTACHMENT_LIMIT_BYTES,
+            attachmentsSupported: false
+        });
+
+        openChat();
+
+        expect(fixture.nativeElement.querySelector('.fd-guide-chat__settings')).toBeNull();
+        expect(fixture.nativeElement.querySelector('input[type="password"]')).toBeNull();
+        expect(fixture.nativeElement.querySelector('[aria-label="Edit AI provider settings"]')).toBeNull();
+        input('#fd-guide-input', 'A question');
+        expect(fixture.nativeElement.querySelector<HTMLButtonElement>('.fd-guide-chat__send-btn').disabled).toBe(false);
+    });
+
+    it('disables attachments when the server provider does not support them', async () => {
+        await createWithCapabilities({
+            localProvider: true,
+            attachmentLimitBytes: DEPLOYED_ATTACHMENT_LIMIT_BYTES,
+            attachmentsSupported: false
+        });
+
+        openChat();
+
+        expect(fixture.componentInstance.canAttachFiles()).toBe(false);
+    });
+
+    it('keeps attachments available when the server does not report restrictions', async () => {
+        await createWithCapabilities({
+            localProvider: true,
+            attachmentLimitBytes: LOCAL_ATTACHMENT_LIMIT_BYTES
+        });
+
+        expect(fixture.componentInstance.canAttachFiles()).toBe(true);
+    });
+
+    it('does not flash the API key panel before the server capabilities are known', async () => {
+        const pending = deferred<Record<string, unknown>>();
+        fixture.destroy();
+        service.getCapabilities.mockReturnValue(pending.promise);
+        fixture = TestBed.createComponent(FdGuideChatComponent);
+        fixture.detectChanges();
+        openChat();
+
+        expect(fixture.nativeElement.querySelector('.fd-guide-chat__settings')).toBeNull();
+
+        pending.resolve({ localProvider: false, attachmentLimitBytes: DEPLOYED_ATTACHMENT_LIMIT_BYTES });
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        expect(fixture.nativeElement.querySelector('.fd-guide-chat__settings')).not.toBeNull();
     });
 
     it('uses the local server provider without asking for a browser key', async () => {
@@ -131,16 +234,12 @@ describe('FdGuideChatComponent', () => {
         request.resolve();
     });
 
-    it('clears the key explicitly and starts a new component with no key', () => {
+    it('clears the key explicitly and starts a new component with no key', async () => {
         openChat();
         submitWith('A question');
         expect(fixture.nativeElement.querySelector('input[type="password"]')).toBeNull();
 
-        const settings = fixture.nativeElement.querySelector<HTMLButtonElement>(
-            'button[aria-label="Configure AI provider"]'
-        );
-        settings.click();
-        fixture.detectChanges();
+        openSettings();
         const clear = fixture.nativeElement.querySelector<HTMLButtonElement>('button[aria-label="Clear API key"]');
         clear.click();
         fixture.detectChanges();
@@ -154,7 +253,10 @@ describe('FdGuideChatComponent', () => {
         fixture.destroy();
         fixture = TestBed.createComponent(FdGuideChatComponent);
         fixture.detectChanges();
+        await fixture.whenStable();
+        fixture.detectChanges();
         openChat();
+        openSettings();
 
         expect(fixture.nativeElement.querySelector<HTMLInputElement>('input[type="password"]').value).toBe('');
         expect(fixture.nativeElement.querySelector<HTMLButtonElement>('.fd-guide-chat__send-btn').disabled).toBe(true);
@@ -162,9 +264,12 @@ describe('FdGuideChatComponent', () => {
 
     it('uses an in-memory Groq key with the internal Qwen model and disables attachments', () => {
         openChat();
-        const provider = fixture.nativeElement.querySelector<HTMLSelectElement>('select[aria-label="AI provider"]');
-        provider.value = 'groq';
-        provider.dispatchEvent(new Event('change', { bubbles: true }));
+        openSettings();
+        // The provider is chosen via the connect panel's segmented tabs.
+        const groqTab = Array.from(
+            fixture.nativeElement.querySelectorAll<HTMLButtonElement>('.fd-guide-chat__provider-tab')
+        ).find((tab) => tab.textContent?.includes('Groq'));
+        groqTab?.click();
         fixture.detectChanges();
 
         expect(fixture.nativeElement.querySelector('input[type="password"]').getAttribute('aria-label')).toBe(
@@ -224,6 +329,73 @@ describe('FdGuideChatComponent', () => {
         expect(source).not.toBeNull();
         expect(source?.rel).toContain('noopener');
         expect(source?.rel).toContain('noreferrer');
+        request.resolve();
+    });
+
+    it('offers follow-up questions derived from the cited components and re-asks on click', () => {
+        openChat();
+        submitWith('core vs platform tables');
+        emit({ type: 'text-delta', text: 'Use the platform table for data grids.' });
+        emit({
+            type: 'sources',
+            items: [
+                { selector: 'fdp-table', docsUrl: 'https://sap.github.io/fundamental-ngx/fdp-table' },
+                { selector: 'fd-table', docsUrl: 'https://sap.github.io/fundamental-ngx/fd-table' }
+            ]
+        });
+        emit({ type: 'done' });
+        fixture.detectChanges();
+
+        const followUps = Array.from(
+            fixture.nativeElement.querySelectorAll<HTMLButtonElement>('.fd-guide-chat__follow-up')
+        );
+        // One question per distinct cited component, each with a different phrasing.
+        expect(followUps).toHaveLength(2);
+        expect(followUps[0].textContent).toContain('Show me a fdp-table example');
+        expect(followUps[1].textContent).toContain('fd-table');
+        expect(followUps[0].textContent).not.toBe(followUps[1].textContent);
+
+        // Clicking a follow-up re-asks it immediately through the normal send path.
+        service.send.mockClear();
+        followUps[0].click();
+        fixture.detectChanges();
+        expect(service.send).toHaveBeenCalledWith(
+            'Show me a fdp-table example',
+            TEST_ONLY_NOT_A_REAL_KEY,
+            expect.any(Function),
+            [],
+            'google'
+        );
+
+        // Finish the re-asked answer; the clicked question is now filtered out of every follow-up list,
+        // while the untouched one still shows.
+        emit({ type: 'text-delta', text: 'Here is an fdp-table example.' });
+        emit({ type: 'done' });
+        fixture.detectChanges();
+        const visibleFollowUps = Array.from(
+            fixture.nativeElement.querySelectorAll<HTMLButtonElement>('.fd-guide-chat__follow-up')
+        ).map((button) => button.textContent?.trim());
+        expect(visibleFollowUps).not.toContain('Show me a fdp-table example');
+        request.resolve();
+    });
+
+    it('hides the "You might also ask" section once every follow-up has been used', () => {
+        openChat();
+        submitWith('core vs platform tables');
+        emit({
+            type: 'sources',
+            items: [{ selector: 'fdp-table', docsUrl: 'https://sap.github.io/fundamental-ngx/fdp-table' }]
+        });
+        emit({ type: 'done' });
+        fixture.detectChanges();
+        expect(fixture.nativeElement.querySelector('.fd-guide-chat__follow-ups')).not.toBeNull();
+
+        // Use the only follow-up, then finish the re-asked answer: the section disappears entirely.
+        fixture.nativeElement.querySelector<HTMLButtonElement>('.fd-guide-chat__follow-up').click();
+        fixture.detectChanges();
+        emit({ type: 'done' });
+        fixture.detectChanges();
+        expect(fixture.nativeElement.querySelector('.fd-guide-chat__follow-ups')).toBeNull();
         request.resolve();
     });
 
@@ -300,6 +472,7 @@ describe('FdGuideChatComponent', () => {
         expect(log.getAttribute('aria-live')).toBe('polite');
 
         input('#fd-guide-input', 'Explain fd-dialog');
+        openSettings();
         input('input[type="password"][aria-label="Gemini API key"]', TEST_ONLY_NOT_A_REAL_KEY);
         textarea.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
         fixture.detectChanges();
@@ -381,6 +554,7 @@ describe('FdGuideChatComponent', () => {
 
     it('requires a non-empty question even when a valid attachment is staged and sends the attachment on the current turn', async () => {
         openChat();
+        openSettings();
         await selectFiles([fakeBrowserFile('guide.png', 'image/png')]);
         input('input[type="password"][aria-label="Gemini API key"]', TEST_ONLY_NOT_A_REAL_KEY);
 

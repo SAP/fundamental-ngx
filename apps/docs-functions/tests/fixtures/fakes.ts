@@ -87,6 +87,7 @@ export type FakeMcpState = {
 
 export type FakeGeminiState = {
     keys: string[];
+    aiCoreSettings: unknown[];
     prompts: string[];
     options: unknown[];
     calls: number;
@@ -115,6 +116,7 @@ export function createFakeMcpState(toolNames = [...APPROVED_READ_ONLY_TOOLS]): F
 export function createFakeGeminiState(): FakeGeminiState {
     return {
         keys: [],
+        aiCoreSettings: [],
         prompts: [],
         options: [],
         calls: 0,

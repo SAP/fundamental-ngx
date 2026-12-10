@@ -658,6 +658,24 @@ describe('resolveDocsUrl', () => {
         );
     });
 
+    it('resolves camelCase-only and fdx-prefixed selectors', () => {
+        expect(resolveDocsUrl(component('[fdAvatarGroupItem]', '@fundamental-ngx/core'))).toBe(
+            'https://sap.github.io/fundamental-ngx/#/core/avatar-group'
+        );
+        expect(resolveDocsUrl(component('[fdbNavigationListItem]', '@fundamental-ngx/btp'))).toBe(
+            'https://sap.github.io/fundamental-ngx/#/btp/navigation'
+        );
+        expect(resolveDocsUrl(component('[cxSideNavButton], [fdx-side-nav-button]', '@fundamental-ngx/cx'))).toBe(
+            'https://sap.github.io/fundamental-ngx/#/cx/side-navigation'
+        );
+    });
+
+    it('uses a later selector form when the first one matches no slug', () => {
+        expect(resolveDocsUrl(component('[fdTabItem], [fd-tab-item]', '@fundamental-ngx/core'))).toBe(
+            'https://sap.github.io/fundamental-ngx/#/core/tabs'
+        );
+    });
+
     it('falls back to the generic docs site for an unknown library', () => {
         expect(resolveDocsUrl(component('xx-thing', '@fundamental-ngx/unknown'))).toBe(
             'https://sap.github.io/fundamental-ngx'
@@ -1641,7 +1659,7 @@ describe('bounded chat-facing tool contracts', () => {
             const catalogIdentities = FULL_CATALOG.components.map(
                 (component) => `${component.name}\u0000${component.selector}`
             );
-            expect(identities).toHaveLength(1015);
+            expect(identities).toHaveLength(catalogIdentities.length);
             expect(identities.sort()).toEqual(catalogIdentities.sort());
         });
     });
@@ -1686,6 +1704,24 @@ describe('bounded chat-facing tool contracts', () => {
             const payload = parseToolJson(result);
 
             expect(payload.docsUrl).toBe('https://sap.github.io/fundamental-ngx/#/core/message-strip');
+        });
+    });
+
+    it('get_component_examples and curated usage guides carry a deep docs link', async () => {
+        await withFullCatalogClient(async (client) => {
+            const examples = parseToolJson(
+                (await client.callTool({
+                    name: 'get_component_examples',
+                    arguments: { name: 'fd-message-strip' }
+                })) as TextToolResult
+            );
+            expect(examples.docsUrl).toBe('https://sap.github.io/fundamental-ngx/#/core/message-strip');
+
+            const guide = parseToolJson(
+                (await client.callTool({ name: 'get_usage_guide', arguments: { name: 'dialog' } })) as TextToolResult
+            );
+            expect(guide.selector).toEqual(expect.any(String));
+            expect(guide.docsUrl).toBe('https://sap.github.io/fundamental-ngx/#/core/dialog');
         });
     });
 
@@ -1786,9 +1822,8 @@ describe('bounded chat-facing tool contracts', () => {
             const resourcePayload = JSON.parse(text ?? '{}') as ComponentCatalog;
             const table = resourcePayload.components.find((component) => component.selector === 'fdp-table');
 
-            expect(resourcePayload.components).toHaveLength(1015);
+            expect(resourcePayload.components).toHaveLength(FULL_CATALOG.components.length);
             expect(table?.examples).toHaveLength(40);
         });
-
     });
 });

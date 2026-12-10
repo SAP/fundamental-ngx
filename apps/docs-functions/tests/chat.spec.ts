@@ -129,6 +129,15 @@ jest.mock('@ai-sdk/anthropic', () => ({
     })
 }));
 
+jest.mock('@jerome-benoit/sap-ai-provider/v4', () => ({
+    createSAPAIProvider: jest.fn((settings: { resourceGroup?: string }) => {
+        const { sharedGeminiState: mockedModelState } =
+            require('./fixtures/fakes') as typeof import('./fixtures/fakes');
+        mockedModelState.aiCoreSettings.push(settings);
+        return (modelId: string) => ({ provider: 'fixture-aicore', modelId });
+    })
+}));
+
 jest.mock('ai', () => ({
     convertToModelMessages: async (messages: unknown) => messages,
     stepCountIs: (value: number) => ({ type: 'step-count', value }),
@@ -175,7 +184,10 @@ describe('/api/chat request and orchestration contract', () => {
         'GROQ_API_KEY',
         'ANTHROPIC_BASE_URL',
         'ANTHROPIC_API_KEY',
-        'CHAT_MODEL'
+        'CHAT_MODEL',
+        'VCAP_SERVICES',
+        'AICORE_SERVICE_KEY',
+        'AICORE_RESOURCE_GROUP'
     ] as const;
     const originalProviderEnvironment = Object.fromEntries(
         providerEnvironmentKeys.map((key) => [key, process.env[key]])
@@ -192,6 +204,7 @@ describe('/api/chat request and orchestration contract', () => {
         sharedMcpState.failTools = false;
         sharedMcpState.failCreate = false;
         sharedGeminiState.keys.length = 0;
+        sharedGeminiState.aiCoreSettings.length = 0;
         sharedGeminiState.prompts.length = 0;
         sharedGeminiState.options.length = 0;
         sharedGeminiState.abortSignals.length = 0;
@@ -466,6 +479,130 @@ describe('/api/chat request and orchestration contract', () => {
         expect(options.model.provider).toBe('fixture-anthropic');
         expect(options.providerOptions).toEqual({ anthropic: { toolStreaming: false } });
         expect(responseText).not.toContain('local-anthropic-fixture-key');
+    });
+
+    describe('SAP AI Core provider', () => {
+        const aiCoreBinding = JSON.stringify({
+            aicore: [
+                {
+                    name: 'ai-core',
+                    label: 'aicore',
+                    credentials: { clientid: 'fixture-id', clientsecret: 'fixture-secret' }
+                }
+            ]
+        });
+        const keylessDeployedRequest = (body: unknown = validBody): Request =>
+            jsonRequest(CHAT_ORIGIN + '/api/chat', body);
+
+        it('uses the bound AI Core service for a deployed request without any browser key', async () => {
+            process.env.VCAP_SERVICES = aiCoreBinding;
+
+            const response = await chat(keylessDeployedRequest());
+            const responseText = await response.text();
+            const options = sharedGeminiState.options[0] as { model: unknown; providerOptions?: unknown };
+
+            expect(response.status).toBe(200);
+            expect(options.model).toEqual({ provider: 'fixture-aicore', modelId: 'anthropic--claude-4.5-haiku' });
+            expect(options.providerOptions).toBeUndefined();
+            expect(sharedGeminiState.aiCoreSettings).toEqual([{ resourceGroup: 'default' }]);
+            expect(responseText).not.toMatch(/fixture-secret|fixture-id/);
+        });
+
+        it('honours the configured model and resource group', async () => {
+            process.env.VCAP_SERVICES = aiCoreBinding;
+            process.env.CHAT_MODEL = 'anthropic--claude-5.5-haiku';
+            process.env.AICORE_RESOURCE_GROUP = 'docs';
+
+            await chat(keylessDeployedRequest());
+            const options = sharedGeminiState.options[0] as { model: unknown };
+
+            expect(options.model).toEqual({ provider: 'fixture-aicore', modelId: 'anthropic--claude-5.5-haiku' });
+            expect(sharedGeminiState.aiCoreSettings).toEqual([{ resourceGroup: 'docs' }]);
+        });
+
+        it('prefers a key supplied by the browser over the bound service', async () => {
+            process.env.VCAP_SERVICES = aiCoreBinding;
+
+            await chat(validRequest());
+
+            expect(sharedGeminiState.keys).toEqual([FIXTURE_API_KEY]);
+            expect(sharedGeminiState.aiCoreSettings).toEqual([]);
+        });
+
+        it('stays unauthorized when VCAP_SERVICES has no AI Core binding', async () => {
+            process.env.VCAP_SERVICES = JSON.stringify({ xsuaa: [{ name: 'uaa' }] });
+
+            const response = await chat(keylessDeployedRequest());
+
+            expect(response.status).toBe(401);
+            expect(sharedMcpState.openedUrls).toEqual([]);
+        });
+
+        it('stays unauthorized when VCAP_SERVICES is not valid JSON', async () => {
+            process.env.VCAP_SERVICES = '{not json';
+
+            const response = await chat(keylessDeployedRequest());
+
+            expect(response.status).toBe(401);
+        });
+
+        it('does not trust a bare AICORE_SERVICE_KEY for deployed requests', async () => {
+            process.env.AICORE_SERVICE_KEY = '{"clientid":"fixture"}';
+
+            const response = await chat(keylessDeployedRequest());
+
+            expect(response.status).toBe(401);
+            expect(sharedGeminiState.aiCoreSettings).toEqual([]);
+        });
+
+        it('accepts AICORE_SERVICE_KEY in local development only', async () => {
+            process.env.NETLIFY_DEV = 'true';
+            process.env.AICORE_SERVICE_KEY = '{"clientid":"fixture"}';
+
+            const status = await chat(new Request('http://localhost:8888/api/chat'));
+            const response = await chat(jsonRequest('http://localhost:8888/api/chat', validBody));
+            await response.text();
+
+            await expect(status.json()).resolves.toEqual({
+                localProvider: true,
+                attachmentLimitBytes: LOCAL_ATTACHMENT_LIMIT_BYTES,
+                attachmentsSupported: false
+            });
+            expect(response.status).toBe(200);
+            expect(sharedGeminiState.aiCoreSettings).toEqual([{ resourceGroup: 'default' }]);
+        });
+
+        it('reports the bound AI Core service to deployed clients so they need no key', async () => {
+            process.env.VCAP_SERVICES = aiCoreBinding;
+
+            const status = await chat(new Request(CHAT_ORIGIN + '/api/chat'));
+            const body = await status.json();
+
+            expect(status.status).toBe(200);
+            expect(status.headers.get('cache-control')).toBe('no-store');
+            expect(body).toEqual({
+                localProvider: true,
+                attachmentLimitBytes: DEPLOYED_ATTACHMENT_LIMIT_BYTES,
+                attachmentsSupported: false
+            });
+            expect(JSON.stringify(body)).not.toMatch(/fixture-secret|fixture-id|aicore|haiku/i);
+        });
+
+        it('keeps GET unavailable for deployed requests without a bound AI Core service', async () => {
+            const status = await chat(new Request(CHAT_ORIGIN + '/api/chat'));
+
+            expect(status.status).toBe(405);
+        });
+
+        it('rejects attachments before any model or MCP work', async () => {
+            process.env.VCAP_SERVICES = aiCoreBinding;
+
+            const response = await chat(keylessDeployedRequest(attachmentBody([fakeAttachment('image/png')])));
+
+            expect(response.status).toBe(400);
+            expect(sharedMcpState.openedUrls).toEqual([]);
+            expect(sharedGeminiState.calls).toBe(0);
+        });
     });
 
     it.each([

@@ -4,7 +4,7 @@ import { ChatEvent, parseChatStream } from './fd-guide-chat-stream';
 export const DEPLOYED_ATTACHMENT_LIMIT_BYTES = 256 * 1024;
 export const LOCAL_ATTACHMENT_LIMIT_BYTES = 5 * 1024 * 1024;
 
-// Keep these attachment media types synchronized with apps/docs-functions/src/_shared/chat-contract.ts.
+// Keep these attachment media types synchronized with libs/assistant-core/src/lib/chat-contract.ts.
 export const CHAT_ATTACHMENT_MEDIA_TYPES = [
     'image/png',
     'image/jpeg',
@@ -22,8 +22,11 @@ export interface ChatAttachment {
 }
 
 export interface ChatCapabilities {
+    /** True when the server already provides a model, so no browser key is needed. */
     localProvider: boolean;
     attachmentLimitBytes: number;
+    /** False when the server's model cannot take attachments. Defaults to true when the server does not say. */
+    attachmentsSupported: boolean;
 }
 
 export type ChatProvider = 'google' | 'groq';
@@ -72,10 +75,11 @@ export class FdGuideChatService {
     }
 
     async getCapabilities(): Promise<ChatCapabilities> {
-        const fallback = { localProvider: false, attachmentLimitBytes: DEPLOYED_ATTACHMENT_LIMIT_BYTES };
-        if (!isLoopbackBrowser()) {
-            return fallback;
-        }
+        const fallback = {
+            localProvider: false,
+            attachmentLimitBytes: DEPLOYED_ATTACHMENT_LIMIT_BYTES,
+            attachmentsSupported: true
+        };
         try {
             const response = await fetch(CHAT_ENDPOINT, {
                 method: 'GET',
@@ -96,7 +100,8 @@ export class FdGuideChatService {
                 attachmentLimitBytes:
                     body.attachmentLimitBytes === LOCAL_ATTACHMENT_LIMIT_BYTES
                         ? LOCAL_ATTACHMENT_LIMIT_BYTES
-                        : DEPLOYED_ATTACHMENT_LIMIT_BYTES
+                        : DEPLOYED_ATTACHMENT_LIMIT_BYTES,
+                attachmentsSupported: body.attachmentsSupported !== false
             };
         } catch {
             return fallback;
@@ -226,6 +231,12 @@ export class FdGuideChatService {
         this._abortController?.abort();
         this._abortController = null;
     }
+
+    /** Clears the retained conversation history so the next request starts a fresh context. */
+    reset(): void {
+        this.stop();
+        this._history = [];
+    }
 }
 
 function selectNewestCompletePairs(
@@ -248,13 +259,6 @@ function selectNewestCompletePairs(
 
 function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function isLoopbackBrowser(): boolean {
-    if (typeof location === 'undefined') {
-        return false;
-    }
-    return location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.hostname === '[::1]';
 }
 
 function safeEventDetails(event: ChatEvent): Record<string, unknown> {
