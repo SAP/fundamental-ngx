@@ -20,7 +20,9 @@ import {
     Optional,
     Output,
     TemplateRef,
+    untracked,
     ViewChild,
+    viewChild,
     ViewEncapsulation
 } from '@angular/core';
 import { ControlValueAccessor, FormsModule, NG_VALIDATORS, NG_VALUE_ACCESSOR, Validator } from '@angular/forms';
@@ -77,6 +79,9 @@ import { FD_DATETIME_PICKER_COMPONENT, FD_DATETIME_PICKER_MOBILE_CONFIG } from '
  * <fd-date-time-picker [(ngModel)]="dateTime"></fd-date-time-picker>
  * ```
  */
+/** @hidden Stable empty-array reference so the message popover triggers setter is never fed a fresh array. */
+const EMPTY_MESSAGE_TRIGGERS: string[] = [];
+
 @Component({
     selector: 'fd-datetime-picker',
     templateUrl: './datetime-picker.component.html',
@@ -376,12 +381,6 @@ export class DatetimePickerComponent<D>
     readonly touched: EventEmitter<void> = new EventEmitter<void>();
 
     /** @hidden */
-    @ViewChild('inputGroupComponent', {
-        read: ElementRef
-    })
-    _inputGroupElement: ElementRef;
-
-    /** @hidden */
     @ViewChild(InputGroupInputDirective, {
         read: ElementRef
     })
@@ -394,6 +393,11 @@ export class DatetimePickerComponent<D>
     /** @hidden */
     @ViewChild('pickerTemplate')
     private readonly _pickerTemplate: TemplateRef<any>;
+
+    /** @hidden */
+    readonly _inputGroupElement = viewChild('inputGroupComponent', {
+        read: ElementRef
+    });
 
     /** Whether the datetime picker is readonly. */
     readonly readonly = input(false, { transform: booleanAttribute });
@@ -884,8 +888,8 @@ export class DatetimePickerComponent<D>
     }
 
     /** @hidden */
-    private _InitialiseVariablesInMessageService(): void {
-        this._popoverFormMessage.init(this._inputGroupElement);
+    private _InitialiseVariablesInMessageService(inputGroupElement: ElementRef): void {
+        this._popoverFormMessage.init(inputGroupElement);
         this._popoverFormMessage.message = this._formMessageTemplate;
     }
 
@@ -895,16 +899,30 @@ export class DatetimePickerComponent<D>
      * The popover must be disabled whenever the picker is readonly or has no message, otherwise
      * focusing the input opens an empty message popover whose focus-trap anchor renders as a stray
      * on-screen pixel.
+     *
+     * Toggling readonly swaps the `@if (readonly())` branch in the template, which destroys and
+     * recreates `#inputGroupComponent`. The effect re-reads the `_inputGroupElement` query and
+     * re-anchors the popover to the live element so validation messages keep working after a toggle.
      */
     private _setUpMessageServiceReactivity(): void {
-        this._InitialiseVariablesInMessageService();
-
         effect(
             () => {
-                // Read the readonly signal so the effect re-runs on toggle; message changes are
-                // pushed in separately through _updateMessagePopoverState().
-                this.readonly();
-                this._updateMessagePopoverState();
+                // Track only the element query and the readonly flag; everything the body touches on
+                // the popover service (init() reads isOpen(), the triggers setter reads triggers())
+                // runs untracked so those signals can never feed back into this effect.
+                const inputGroupElement = this._inputGroupElement();
+                const isReadonly = this.readonly();
+                untracked(() => {
+                    // Toggling to readonly destroys the fd-popover; close it first so isOpen and
+                    // _showPopoverContents don't stay stale after the overlay is gone.
+                    if (isReadonly && this.isOpen) {
+                        this.closePopover();
+                    }
+                    if (inputGroupElement) {
+                        this._InitialiseVariablesInMessageService(inputGroupElement);
+                    }
+                    this._updateMessagePopoverState();
+                });
             },
             { injector: this._injector }
         );
@@ -914,7 +932,7 @@ export class DatetimePickerComponent<D>
     private _updateMessagePopoverState(): void {
         const shouldBeActive = !this.readonly() && !!this._message;
         this._popoverFormMessage.setDisabled(!shouldBeActive);
-        this._popoverFormMessage.triggers = shouldBeActive ? this._messageTriggers : [];
+        this._popoverFormMessage.triggers = shouldBeActive ? this._messageTriggers : EMPTY_MESSAGE_TRIGGERS;
     }
 
     /** @hidden */

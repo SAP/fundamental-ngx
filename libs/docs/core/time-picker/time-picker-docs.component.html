@@ -56,7 +56,8 @@
 <fd-docs-section-title id="readonly" componentName="time-picker"> Readonly Time Picker </fd-docs-section-title>
 <description>
     Set <code>[readonly]="true"</code> to make the time picker readonly. The user can view the selected time but cannot
-    modify it or open the time popover.
+    modify it or open the time popover. The toggle button and the value-state (error/warning/information) message
+    popover are also suppressed while readonly, since neither applies to a non-editable field.
 </description>
 <component-example>
     <fd-time-picker-readonly-example></fd-time-picker-readonly-example>

@@ -110,17 +110,19 @@ describe('InputGroup component', () => {
             expect(inputEl.nativeElement.readOnly).toBe(true);
         });
 
-        it('should hide button add-ons when readonly', () => {
+        it('should hide all add-ons when readonly', () => {
             const hostElement = fixture.debugElement.nativeElement as HTMLElement;
             expect(hostElement.textContent?.includes('Button')).toBeTruthy();
+            expect(hostElement.textContent?.includes('$')).toBeTruthy();
+            expect(hostElement.textContent?.includes('0.00')).toBeTruthy();
 
             host.readonly = true;
             fixture.detectChanges();
 
+            // Both button and non-button (icon/text) add-ons are hidden when readonly.
             expect(hostElement.textContent?.includes('Button')).toBeFalsy();
-            // Non-button add-ons remain visible.
-            expect(hostElement.textContent?.includes('$')).toBeTruthy();
-            expect(hostElement.textContent?.includes('0.00')).toBeTruthy();
+            expect(hostElement.textContent?.includes('$')).toBeFalsy();
+            expect(hostElement.textContent?.includes('0.00')).toBeFalsy();
         });
     });
 });

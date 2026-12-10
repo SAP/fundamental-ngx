@@ -8,7 +8,7 @@
 >
     <!-- Before input addons area -->
     @for (addon of _beforeInputAddons; track addon) {
-        @if (!(addon.button && _cvaControl.cvaDirective?.readonly)) {
+        @if (!_cvaControl.cvaDirective?.readonly) {
             <span fd-input-group-addon [button]="!!addon.button">
                 <ng-template [ngTemplateOutlet]="addon.contentTemplateRef"></ng-template>
             </span>
@@ -36,9 +36,9 @@
             fd-form-control
         />
     }
-    <!-- Before input addons area -->
+    <!-- After input addons area -->
     @for (addon of _afterInputAddons; track addon) {
-        @if (!(addon.button && _cvaControl.cvaDirective?.readonly)) {
+        @if (!_cvaControl.cvaDirective?.readonly) {
             <span fd-input-group-addon [button]="!!addon.button">
                 <ng-template [ngTemplateOutlet]="addon.contentTemplateRef"></ng-template>
             </span>
