@@ -2,8 +2,28 @@
 <description>
     <ul>
         <li>The shellbar should be placed inside the shell layout container.</li>
+        <li>
+            The shellbar has no role by default. For a standalone application header, use
+            <code>&lt;fd-shellbar role="banner"></code> when the shellbar owns the page's top-level banner landmark. A
+            document should normally have only one banner.
+        </li>
+        <li>
+            Use <code>role="group"</code> when the shellbar is embedded inside page content or an outer header that
+            already owns the banner. The examples on this page are embedded in the documentation and do not own its
+            banner. A custom <code>aria-label</code> is always applied. When a role is set and no
+            <code>aria-label</code> is given, the name defaults to the localized shellbar label. Use the
+            <code>role</code> and <code>aria-label</code> inputs (static or bound), rather than unsupported host
+            <code>[attr.role]</code> / <code>[attr.aria-label]</code>
+            bindings.
+        </li>
         <li>The shellbar is fluid and responsive by default with proper margins and padding built in.</li>
         <li>The shellbar actions are duplicated into the overflow menu on mobile screens.</li>
+        <li>
+            <code>&lt;fd-shellbar-actions></code> is exposed as a toolbar named by the localized "Shellbar actions"
+            label when it holds more than one logical action, including actions collapsed into the overflow menu. A
+            consumer <code>role</code> or <code>aria-label</code> on <code>&lt;fd-shellbar-actions></code> replaces
+            these defaults.
+        </li>
         <li>
             Product menu data gets passed as inputs to the <code>&lt;fd-product-menu></code> component. The user, user
             menu and product switcher are passed as inputs to the <code>&lt;fd-shellbar-actions></code> component. Data

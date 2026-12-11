@@ -239,6 +239,7 @@ export default {
         closeButton: 'Kapat'
     },
     coreShellbar: {
+        actionsLabel: 'Shellbar actions',
         assistiveTools: 'Yardımcı Araçlar',
         backButtonLabel: 'Geri',
         cancel: 'İptal',

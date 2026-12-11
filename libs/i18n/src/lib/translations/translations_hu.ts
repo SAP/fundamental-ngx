@@ -240,6 +240,7 @@ export default {
         closeButton: 'Bezárás'
     },
     coreShellbar: {
+        actionsLabel: 'Shellbar actions',
         assistiveTools: 'Segítségnyújtó eszközök',
         backButtonLabel: 'Vissza',
         cancel: 'Mégse',
