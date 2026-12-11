@@ -1,0 +1,29 @@
+<fdp-form-group>
+    <fdp-form-field
+        label="Readonly Mobile Mode Multi Input"
+        id="multi-input-mobile-readonly"
+        name="mobileReadonlyInput"
+        [rank]="1"
+        placeholder="Field placeholder text"
+    >
+        <fd-checkbox
+            [ngModel]="readonlyMode()"
+            (ngModelChange)="readonlyMode.set($event)"
+            label="Read-only"
+            name="readonlyToggle"
+        ></fd-checkbox>
+        <fdp-multi-input
+            placeholder="Field placeholder text"
+            type="text"
+            id="fdp-id-mobile-readonly"
+            name="input1"
+            [dataSource]="_dataSource"
+            displayKey="state"
+            [mobile]="true"
+            [mobileConfig]="mobileConfig"
+            [readonly]="readonlyMode()"
+            [(ngModel)]="selected"
+        >
+        </fdp-multi-input>
+    </fdp-form-field>
+</fdp-form-group>

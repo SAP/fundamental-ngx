@@ -1,6 +1,7 @@
 import { DOWN_ARROW, ENTER, SPACE, TAB, UP_ARROW } from '@angular/cdk/keycodes';
 import {
     AfterViewInit,
+    booleanAttribute,
     ChangeDetectionStrategy,
     ChangeDetectorRef,
     Component,
@@ -21,6 +22,7 @@ import {
     signal,
     SimpleChanges,
     TemplateRef,
+    untracked,
     ViewChild,
     ViewContainerRef,
     ViewEncapsulation
@@ -432,6 +434,9 @@ export class MultiInputComponent<ItemType = any, ValueType = any>
      */
     readonly maxVisibleTokens = input(12);
 
+    /** Whether the input is read-only. */
+    readonly readonly = input(false, { transform: booleanAttribute });
+
     /** Placement of the popover relative to the input.*/
     readonly placement = input<'top' | 'bottom'>('bottom');
 
@@ -463,15 +468,17 @@ export class MultiInputComponent<ItemType = any, ValueType = any>
     /** @hidden — slice (or full list) of options rendered into <fd-tokenizer>. */
     protected readonly renderedTokens = computed(() => {
         const all = this._selectedOptionsSignal();
-        if (this._renderAllTokens() || all.length <= this.maxVisibleTokens()) {
+        // In readonly mode we render every token and let the tokenizer's native width-based
+        // collapse decide which ones overflow into the "+N more" popover.
+        if (this.readonly() || this._renderAllTokens() || all.length <= this.maxVisibleTokens()) {
             return all;
         }
         return all.slice(0, this.maxVisibleTokens());
     });
 
     /** @hidden — count of selected tokens not currently rendered. Fed into tokenizer's externalHiddenCount input. */
-    protected readonly hiddenCount = computed(
-        () => this._selectedOptionsSignal().length - this.renderedTokens().length
+    protected readonly hiddenCount = computed(() =>
+        this.readonly() ? 0 : this._selectedOptionsSignal().length - this.renderedTokens().length
     );
 
     /** @hidden — the selected option list as a signal, derived from the view model. */
@@ -530,6 +537,16 @@ export class MultiInputComponent<ItemType = any, ValueType = any>
                 this.buildComponentCssClass();
             }
         });
+
+        effect(() => {
+            // Track readonly() only; the resets below are side effects, not reactive dependencies.
+            this.readonly();
+            untracked(() => {
+                this._onlySelected$.next(false);
+                this._renderAllTokens.set(false);
+                this.tokenizer?._hideTokens();
+            });
+        });
     }
 
     /** @hidden CssClassBuilder interface implementation
@@ -551,6 +568,9 @@ export class MultiInputComponent<ItemType = any, ValueType = any>
 
     /** @hidden Called on input focus — render all tokens, then expand the tokenizer. */
     _onInputFocus(): void {
+        if (this.readonly()) {
+            return;
+        }
         if (this._overlayClosing) {
             this._overlayClosing = false;
             return;
@@ -654,7 +674,7 @@ export class MultiInputComponent<ItemType = any, ValueType = any>
 
     /** @hidden */
     openChangeHandle(open: boolean): void {
-        if (this.disabled) {
+        if (this.disabled || this.readonly()) {
             return;
         }
 
@@ -833,6 +853,9 @@ export class MultiInputComponent<ItemType = any, ValueType = any>
 
     /** @hidden */
     _onSubmit(): void {
+        if (this.readonly()) {
+            return;
+        }
         const searchTerm = this.searchTerm;
         if (searchTerm === '') {
             return;
@@ -872,6 +895,9 @@ export class MultiInputComponent<ItemType = any, ValueType = any>
 
     /** @hidden */
     _moreClicked(): void {
+        if (this.readonly()) {
+            return;
+        }
         this._onlySelected$.next(true);
         this.openChangeHandle(true);
     }

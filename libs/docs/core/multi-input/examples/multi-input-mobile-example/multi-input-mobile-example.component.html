@@ -9,3 +9,19 @@
 ></fd-multi-input>
 
 Selected: {{ selectedValues | json }}
+
+<br /><br />
+<hr />
+
+<label fd-form-label>Mobile Mode Multi Input Readonly State</label>
+<fd-multi-input
+    [mobile]="true"
+    [dropdownValues]="valuesReadonly"
+    [showAllButton]="false"
+    placeholder="Search here..."
+    [mobileConfig]="secondConfigReadonly"
+    [(ngModel)]="selectedValuesReadonly"
+    [readonly]="true"
+></fd-multi-input>
+
+Selected: {{ selectedValuesReadonly | json }}

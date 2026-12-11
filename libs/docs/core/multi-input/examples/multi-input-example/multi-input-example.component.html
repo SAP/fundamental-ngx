@@ -51,7 +51,7 @@ Selected: {{ selectedDisabledAutoComplete | json }}
 
 <br /><br />
 
-<label fd-label for="multiInputDisabledAutoComplete">With Object Values and top placement</label>
+<label fd-label for="multiInputWithObjectValues">With Object Values and top placement</label>
 <fd-multi-input
     inputId="multiInputWithObjectValues"
     placement="top"
@@ -63,3 +63,21 @@ Selected: {{ selectedDisabledAutoComplete | json }}
 ></fd-multi-input>
 
 Selected: {{ selectedObjectValues | json }}
+
+<br /><br />
+
+<label fd-label for="readonlyMultiInput1">Readonly Multi Input</label>
+
+<fd-checkbox [ngModel]="readonlyMode()" (ngModelChange)="readonlyMode.set($event)" label="Read-only"></fd-checkbox>
+
+<fd-multi-input
+    inputId="readonlyMultiInput1"
+    [dropdownValues]="objectValues"
+    [displayFn]="objectValuesDisplayFn"
+    [valueFn]="objectValuesValueFn"
+    placeholder="Search here..."
+    [(ngModel)]="readonlySelected"
+    [readonly]="readonlyMode()"
+></fd-multi-input>
+
+Selected: {{ readonlySelected | json }}

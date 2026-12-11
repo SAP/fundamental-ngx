@@ -10,8 +10,12 @@ const platformMultiInputDeclineExample = 'platform-multi-input-decline-example.c
 const platformMultiInputDeclineExampleTs = 'platform-multi-input-decline-example.component.ts';
 const platformMultiInputDisableExample = 'platform-multi-input-disabled.component.html';
 const platformMultiInputDisableExampleTs = 'platform-multi-input-disabled.component.ts';
+const platformMultiInputReadonlyExample = 'platform-multi-input-readonly-example.component.html';
+const platformMultiInputReadonlyExampleTs = 'platform-multi-input-readonly-example.component.ts';
 const platformMultiInputMobileExample = 'platform-multi-input-mobile-example.component.html';
 const platformMultiInputMobileExampleTs = 'platform-multi-input-mobile-example.component.ts';
+const platformMultiInputMobileReadonlyExample = 'platform-multi-input-mobile-readonly-example.component.html';
+const platformMultiInputMobileReadonlyExampleTs = 'platform-multi-input-mobile-readonly-example.component.ts';
 const platformMultiInputReactiveExample = 'platform-multi-input-reactive-example.component.html';
 const platformMultiInputReactiveExampleTs = 'platform-multi-input-reactive-example.component.ts';
 const PlatformMultiInputCompactExampleComponent = 'platform-multi-input-compact-example.component.html';
@@ -36,7 +40,9 @@ import { PlatformMultiInputExampleComponent } from './examples/platform-multi-in
 import { PlatformMultiInputGroupedExampleComponent } from './examples/platform-multi-input-grouped-example.component';
 import { PlatformMultiInputLoadingExampleComponent as PlatformMultiInputLoadingExampleComponent_1 } from './examples/platform-multi-input-loading-example.component';
 import { PlatformMultiInputMobileExampleComponent } from './examples/platform-multi-input-mobile-example.component';
+import { PlatformMultiInputMobileReadonlyExampleComponent } from './examples/platform-multi-input-mobile-readonly-example.component';
 import { PlatformMultiInputReactiveExampleComponent } from './examples/platform-multi-input-reactive-example.component';
+import { PlatformMultiInputReadonlyExampleComponent } from './examples/platform-multi-input-readonly-example.component';
 
 @Component({
     selector: 'fd-platform-multi-input-docs',
@@ -53,7 +59,9 @@ import { PlatformMultiInputReactiveExampleComponent } from './examples/platform-
         PlatformMultiInputGroupedExampleComponent,
         PlatformMultiInputDeclineExampleComponent,
         PlatformMultiInputDisabledExampleComponent,
+        PlatformMultiInputReadonlyExampleComponent,
         PlatformMultiInputMobileExampleComponent,
+        PlatformMultiInputMobileReadonlyExampleComponent,
         PlatformMultiInputReactiveExampleComponent,
         PlatformMultiInputLoadingExampleComponent_1
     ]
@@ -137,6 +145,19 @@ export class PlatformMultiInputDocsComponent {
             component: 'PlatformMultiInputDisabledExampleComponent'
         }
     ];
+    multiInputReadonly: ExampleFile[] = [
+        {
+            language: 'html',
+            code: getAssetFromModuleAssets(platformMultiInputReadonlyExample),
+            fileName: 'platform-multi-input-readonly-example'
+        },
+        {
+            language: 'typescript',
+            code: getAssetFromModuleAssets(platformMultiInputReadonlyExampleTs),
+            fileName: 'platform-multi-input-readonly-example',
+            component: 'PlatformMultiInputReadonlyExampleComponent'
+        }
+    ];
     multiInputMobile: ExampleFile[] = [
         {
             language: 'html',
@@ -148,6 +169,19 @@ export class PlatformMultiInputDocsComponent {
             code: getAssetFromModuleAssets(platformMultiInputMobileExampleTs),
             fileName: 'platform-multi-input-mobile-example',
             component: 'PlatformMultiInputMobileExampleComponent'
+        }
+    ];
+    multiInputMobileReadonly: ExampleFile[] = [
+        {
+            language: 'html',
+            code: getAssetFromModuleAssets(platformMultiInputMobileReadonlyExample),
+            fileName: 'platform-multi-input-mobile-readonly-example'
+        },
+        {
+            language: 'typescript',
+            code: getAssetFromModuleAssets(platformMultiInputMobileReadonlyExampleTs),
+            fileName: 'platform-multi-input-mobile-readonly-example',
+            component: 'PlatformMultiInputMobileReadonlyExampleComponent'
         }
     ];
     multiInputReactive: ExampleFile[] = [
