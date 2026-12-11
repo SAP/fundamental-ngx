@@ -1,3 +1,13 @@
+## 0.66.2-rc.15 (2026-12-11)
+
+### 🚀 Features
+
+- **core:** make disabled menu items focusable ([#14729](https://github.com/SAP/fundamental-ngx/pull/14729))
+
+### ❤️ Thank You
+
+- Maria Dineva @MariaIDineva
+
 ## 0.66.2-rc.14 (2026-12-11)
 
 ### 🩹 Fixes
