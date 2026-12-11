@@ -10,6 +10,9 @@
 
     <label fd-form-label> Disabled Form Switch 4 </label>
     <fd-switch formControlName="switch4"></fd-switch>
+
+    <label fd-form-label> Readonly Form Switch 5 </label>
+    <fd-switch [readonly]="true" formControlName="switch5"></fd-switch>
 </form>
 <br />
 <small>
@@ -17,6 +20,7 @@
     Switch 2: {{ customForm.controls.switch2.value }} <br />
     Switch 3: {{ customForm.controls.switch3.value }} <br />
     Switch 4: {{ customForm.controls.switch4.value }} <br />
+    Switch 5: {{ customForm.controls.switch5.value }} <br />
 
     Form Touched: {{ customForm.touched }} <br />
     Form Dirty: {{ customForm.dirty }} <br />

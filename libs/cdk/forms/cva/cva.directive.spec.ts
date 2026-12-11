@@ -1,4 +1,5 @@
 import { AfterViewInit, Component, ElementRef, Renderer2, ViewChild } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ControlValueAccessor } from '@angular/forms';
 import { runValueAccessorTests } from 'ngx-cva-test-suite';
 import { CvaDirective } from './cva.directive';
@@ -31,6 +32,10 @@ export class TestComponent implements ControlValueAccessor, AfterViewInit {
 
     get value(): any {
         return this._directive.value;
+    }
+
+    get directive(): CvaDirective {
+        return this._directive;
     }
 
     constructor(
@@ -106,5 +111,44 @@ describe('CvaDirective', () => {
         },
         /** Function to get the value of a component in a runtime. */
         getComponentValue: (fixture) => fixture.componentInstance.value
+    });
+});
+
+describe('CvaDirective readonly', () => {
+    let fixture: ComponentFixture<TestComponent>;
+    let component: TestComponent;
+    let directive: CvaDirective;
+
+    beforeEach(() => {
+        fixture = TestBed.configureTestingModule({
+            imports: [TestComponent, CvaDirective]
+        }).createComponent(TestComponent);
+        component = fixture.componentInstance;
+        directive = component.directive;
+        fixture.detectChanges();
+    });
+
+    // The directive is intentionally readonly-agnostic: the forms model -> view path
+    // (writeValue) and the programmatic value path (setValue) always apply. Enforcing
+    // readonly is the responsibility of the consuming control's user-interaction layer
+    // (e.g. SwitchComponent's isChecked setter), not of this shared CDK directive.
+    it('should apply programmatic (writeValue) changes regardless of readonly', () => {
+        directive.writeValue('initial');
+        directive.readonly = true;
+
+        component.writeValue('updated');
+
+        expect(directive.value).toBe('updated');
+    });
+
+    it('should apply setValue changes regardless of readonly', () => {
+        directive.readonly = true;
+        const onChange = jest.fn();
+        directive.registerOnChange(onChange);
+
+        component.setValue('allowed', true);
+
+        expect(directive.value).toBe('allowed');
+        expect(onChange).toHaveBeenCalledWith('allowed');
     });
 });
