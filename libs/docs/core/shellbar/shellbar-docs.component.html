@@ -19,6 +19,12 @@
         <li>The shellbar is fluid and responsive by default with proper margins and padding built in.</li>
         <li>The shellbar actions are duplicated into the overflow menu on mobile screens.</li>
         <li>
+            <code>&lt;fd-shellbar-actions></code> is exposed as a toolbar named by the localized "Shellbar actions"
+            label when it holds more than one logical action, including actions collapsed into the overflow menu. A
+            consumer <code>role</code> or <code>aria-label</code> on <code>&lt;fd-shellbar-actions></code> replaces
+            these defaults.
+        </li>
+        <li>
             Product menu data gets passed as inputs to the <code>&lt;fd-product-menu></code> component. The user, user
             menu and product switcher are passed as inputs to the <code>&lt;fd-shellbar-actions></code> component. Data
             for each action gets passed as inputs to the <code>&lt;fd-shellbar-action></code> component. The response to

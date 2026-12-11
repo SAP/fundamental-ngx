@@ -237,6 +237,7 @@ export default {
         closeButton: '关闭'
     },
     coreShellbar: {
+        actionsLabel: 'Shellbar actions',
         assistiveTools: '辅助工具',
         backButtonLabel: '返回',
         cancel: '取消',

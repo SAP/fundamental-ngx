@@ -71,6 +71,7 @@ class ShellbarNativeSelectTestComponent {}
         <fd-shellbar id="static-bound-role-shellbar" [role]="role()" aria-label="Static custom name"></fd-shellbar>
         <fd-shellbar id="static-roleless-shellbar" aria-label="Static custom name"></fd-shellbar>
         <fd-shellbar id="dynamic-roleless-shellbar" [aria-label]="rolelessLabel()"></fd-shellbar>
+        <fd-shellbar id="empty-label-shellbar" role="group" aria-label=""></fd-shellbar>
     `,
     imports: [ShellbarComponent]
 })
@@ -301,6 +302,12 @@ describe('ShellbarComponent landmark semantics', () => {
         await landmarkFixture.whenStable();
         expect(shellbar.getAttribute('role')).toBe('group');
         expect(shellbar.getAttribute('aria-label')).toBe('Static custom name');
+    });
+
+    it('treats an empty consumer aria-label as unset and falls back to the localized name', () => {
+        const shellbar = landmarkFixture.nativeElement.querySelector('#empty-label-shellbar') as HTMLElement;
+        expect(shellbar.getAttribute('role')).toBe('group');
+        expect(shellbar.getAttribute('aria-label')).toBe('Shellbar');
     });
 
     it('applies a static consumer aria-label to a roleless host', () => {

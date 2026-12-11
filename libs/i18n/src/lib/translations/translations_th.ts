@@ -239,6 +239,7 @@ export default {
         closeButton: 'ปิด'
     },
     coreShellbar: {
+        actionsLabel: 'Shellbar actions',
         assistiveTools: 'เครื่องมือช่วยเหลือ',
         backButtonLabel: 'ย้อนกลับ',
         cancel: 'ยกเลิก',

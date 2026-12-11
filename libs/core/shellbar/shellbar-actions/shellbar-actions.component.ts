@@ -14,6 +14,7 @@ import {
     ViewEncapsulation,
     contentChildren,
     inject,
+    input,
     signal
 } from '@angular/core';
 
@@ -62,8 +63,8 @@ import { ShellbarUserMenuComponent } from '../user-menu/shellbar-user-menu.compo
     host: {
         '[class.fd-shellbar__group]': 'true',
         '[class.fd-shellbar__group--actions]': 'true',
-        '[attr.role]': 'hasMultipleActions() ? "toolbar" : null',
-        '[attr.aria-label]': 'hasMultipleActions() ? shellbarLabel() : null'
+        '[attr.role]': 'role() || (hasMultipleActions() ? "toolbar" : null)',
+        '[attr.aria-label]': 'ariaLabel() || (hasMultipleActions() ? actionsLabel() : null)'
     },
     imports: [
         PortalModule,
@@ -128,6 +129,18 @@ export class ShellbarActionsComponent implements OnDestroy {
     @ViewChild(CdkPortalOutlet)
     _portalOutlet: Nullable<CdkPortalOutlet>;
 
+    /**
+     * Accessible role. Defaults to `toolbar` when the group contains more than one logical action.
+     * A consumer role replaces the default.
+     */
+    readonly role = input<string | undefined>(undefined);
+
+    /**
+     * Accessible name. Always applied when provided; defaults to the localized actions label
+     * when the group is a toolbar.
+     */
+    readonly ariaLabel = input<string | undefined>(undefined, { alias: 'aria-label' });
+
     /** @hidden */
     _addSearchIcon = false;
 
@@ -161,12 +174,14 @@ export class ShellbarActionsComponent implements OnDestroy {
     _elRef = inject(ElementRef);
 
     /** @hidden */
-    protected readonly shellbarLabel = resolveTranslationSignal('coreShellbar.shellbarLabel');
+    protected readonly actionsLabel = resolveTranslationSignal('coreShellbar.actionsLabel');
 
+    /** @hidden */
     private readonly _projectedActions = contentChildren<ShellbarActionComponent>(FD_SHELLBAR_ACTION_COMPONENT, {
         descendants: true
     });
 
+    /** @hidden */
     private readonly _projectedButtons = contentChildren<ButtonComponent>(FD_BUTTON_COMPONENT, { descendants: true });
 
     /** @hidden */
@@ -274,6 +289,7 @@ export class ShellbarActionsComponent implements OnDestroy {
         return count > 1;
     }
 
+    /** @hidden */
     private _isLogicalEntry(element: HTMLElement): boolean {
         let parent = element.parentElement;
         while (parent && parent !== this._elRef.nativeElement) {

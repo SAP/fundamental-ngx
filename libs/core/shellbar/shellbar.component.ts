@@ -203,13 +203,13 @@ export class ShellbarComponent implements AfterContentInit, AfterViewInit, OnDes
      * Accessible role. No role is applied by default.
      * Use "banner" when this shellbar owns the page's top-level banner landmark.
      * Use "group" when embedded in page content or an outer header that already owns the banner.
-     * Bind through role / aria-label; host [attr.*] bindings are not supported.
+     * Bind through the role / aria-label inputs; a host [attr.role] or [attr.aria-label] binding is overwritten.
      */
-    readonly role = input<string | undefined>(undefined);
+    readonly role = input<'banner' | 'group' | (string & {}) | undefined>(undefined);
 
     /**
      * Accessible name. Always applied when provided; defaults to the localized shellbar label when a role is set.
-     * Bind through role / aria-label; host [attr.*] bindings are not supported.
+     * Bind through the role / aria-label inputs; a host [attr.role] or [attr.aria-label] binding is overwritten.
      */
     readonly ariaLabel = input<string | undefined>(undefined, { alias: 'aria-label' });
 
@@ -226,7 +226,7 @@ export class ShellbarComponent implements AfterContentInit, AfterViewInit, OnDes
     protected readonly shellbarLabel = resolveTranslationSignal('coreShellbar.shellbarLabel');
 
     /** @hidden */
-    protected readonly _hostAriaLabel = computed(() => this.ariaLabel() ?? (this.role() ? this.shellbarLabel() : null));
+    protected readonly _hostAriaLabel = computed(() => this.ariaLabel() || (this.role() ? this.shellbarLabel() : null));
 
     /**
      * @hidden
@@ -561,6 +561,7 @@ export class ShellbarComponent implements AfterContentInit, AfterViewInit, OnDes
         }
     }
 
+    /** @hidden */
     private _setupKeyboardNavigation(): void {
         // Run event listeners outside Angular zone for better performance
         // Re-enter zone only when we need to make changes

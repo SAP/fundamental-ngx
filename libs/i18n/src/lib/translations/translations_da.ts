@@ -239,6 +239,7 @@ export default {
         closeButton: 'Luk'
     },
     coreShellbar: {
+        actionsLabel: 'Shellbar actions',
         assistiveTools: 'Assisterende værktøjer',
         backButtonLabel: 'Tilbage',
         cancel: 'Annuller',

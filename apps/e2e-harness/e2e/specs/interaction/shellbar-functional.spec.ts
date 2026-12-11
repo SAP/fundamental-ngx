@@ -53,7 +53,7 @@ async function expectToolbarForCount(page: Page, count: number): Promise<void> {
     const actions = logicalActions(page);
     if (count > 1) {
         await expect(actions).toHaveAttribute('role', 'toolbar');
-        await expect(actions).toHaveAttribute('aria-label', 'Shellbar');
+        await expect(actions).toHaveAttribute('aria-label', 'Shellbar actions');
     } else {
         await expect(actions).not.toHaveAttribute('role');
         await expect(actions).not.toHaveAttribute('aria-label');
@@ -63,7 +63,7 @@ async function expectToolbarForCount(page: Page, count: number): Promise<void> {
 async function expectToolbarForSearch(actions: Locator, count: number): Promise<void> {
     if (count > 1) {
         await expect(actions).toHaveRole('toolbar');
-        await expect(actions).toHaveAccessibleName('Shellbar');
+        await expect(actions).toHaveAccessibleName('Shellbar actions');
     } else {
         await expect(actions).not.toHaveAttribute('role');
         await expect(actions).not.toHaveAttribute('aria-label');
@@ -106,7 +106,7 @@ test('core/shellbar explicit banner and group have valid names and axe contexts'
     await expect(host).toHaveAccessibleName('Shellbar');
     await expect(page.getByRole('banner')).toHaveCount(1);
     await expect(actions).toHaveRole('toolbar');
-    await expect(actions).toHaveAccessibleName('Shellbar');
+    await expect(actions).toHaveAccessibleName('Shellbar actions');
     const hostAxe = await new AxeBuilder({ page }).include('[data-testid=landmark-default-shellbar]').analyze();
     const actionsAxe = await new AxeBuilder({ page }).include('[data-testid=landmark-actions]').analyze();
     const ancestors = await host.evaluate((element) => {
@@ -142,7 +142,7 @@ test('core/shellbar explicit banner and group have valid names and axe contexts'
     await expect(group).toHaveAccessibleName('Product tools');
     await expect(page.getByRole('banner')).toHaveCount(1);
     await expect(groupActions).toHaveRole('toolbar');
-    await expect(groupActions).toHaveAccessibleName('Shellbar');
+    await expect(groupActions).toHaveAccessibleName('Shellbar actions');
     const wrapperAxe = await new AxeBuilder({ page }).include('[data-testid=landmark-wrapper]').analyze();
     const wrapperActionsAxe = await new AxeBuilder({ page })
         .include('[data-testid=landmark-group-shellbar] fd-shellbar-actions')
@@ -270,7 +270,7 @@ test('core/shellbar wrapped projected actions and fd-buttons dynamically become 
     await expect(actions.locator('fd-shellbar-action')).toHaveCount(1);
     await expect(page.getByTestId('wrapped-button')).toBeVisible();
     await expect(actions).toHaveRole('toolbar');
-    await expect(actions).toHaveAccessibleName('Shellbar');
+    await expect(actions).toHaveAccessibleName('Shellbar actions');
     await page.getByTestId('semantic-wrapped-toggle').click();
     await expect(actions).not.toHaveAttribute('role');
 });
@@ -287,7 +287,7 @@ test('core/shellbar legacy custom trigger without user counts once while an empt
 
     await page.getByTestId('semantic-legacy-toggle').click();
     await expect(legacy).toHaveRole('toolbar');
-    await expect(legacy).toHaveAccessibleName('Shellbar');
+    await expect(legacy).toHaveAccessibleName('Shellbar actions');
 
     await page.getByTestId('semantic-empty-menu-toggle').click();
     await expect(empty).not.toHaveAttribute('role');
@@ -385,7 +385,7 @@ test('core/shellbar composite controls are one logical entry beside one stable a
         await page.getByTestId('semantic-composite-stable-toggle').click();
         await expect(actions.locator('fd-shellbar-action')).toHaveCount(1);
         await expect(actions).toHaveRole('toolbar');
-        await expect(actions).toHaveAccessibleName('Shellbar');
+        await expect(actions).toHaveAccessibleName('Shellbar actions');
         await page.getByTestId('semantic-composite-stable-toggle').click();
         await expect(actions).not.toHaveAttribute('role');
         ledger.push({
@@ -473,13 +473,13 @@ test('core/shellbar real actions host overflows and restores through narrow wide
         ['narrow', true]
     ] as const) {
         await page.getByTestId('real-overflow-' + width).click();
+        const overflowTrigger = actions.locator('fd-shellbar-actions-mobile button');
         // The real overflow layout measures asynchronously after a container resize.
-        await page.waitForTimeout(150);
+        await expect(overflowTrigger).toHaveCount(expectOverflow ? 1 : 0);
         const focus = await settle(page);
         await expect(actions).toHaveRole('toolbar');
-        await expect(actions).toHaveAccessibleName('Shellbar');
+        await expect(actions).toHaveAccessibleName('Shellbar actions');
         await expect(actions.locator('fd-shellbar-action')).toHaveCount(2);
-        const overflowTrigger = actions.locator('fd-shellbar-actions-mobile button');
         if (expectOverflow) {
             await expect(overflowTrigger).toHaveCount(1);
             await expect(actions.getByRole('button', { name: 'Overflow one' })).not.toBeVisible();

@@ -239,6 +239,7 @@ export default {
         closeButton: 'Κλείσιμο'
     },
     coreShellbar: {
+        actionsLabel: 'Shellbar actions',
         assistiveTools: 'Βοηθητικά Εργαλεία',
         backButtonLabel: 'Πίσω',
         cancel: 'Ακύρωση',

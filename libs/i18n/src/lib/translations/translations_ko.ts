@@ -239,6 +239,7 @@ export default {
         closeButton: '닫기'
     },
     coreShellbar: {
+        actionsLabel: 'Shellbar actions',
         assistiveTools: '지원 툴',
         backButtonLabel: '뒤로',
         cancel: '취소',
