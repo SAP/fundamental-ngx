@@ -4,7 +4,6 @@ import {
     ElementRef,
     EventEmitter,
     Input,
-    OnDestroy,
     OnInit,
     Output,
     ViewChild,
@@ -18,7 +17,6 @@ import { ContentDensityObserver, contentDensityObserverProviders } from '@fundam
 import { FormItemControl, registerFormItemControl } from '@fundamental-ngx/core/form';
 import { IconComponent } from '@fundamental-ngx/core/icon';
 import { FdTranslatePipe } from '@fundamental-ngx/i18n';
-import { Subscription } from 'rxjs';
 
 let switchUniqueId = 0;
 
@@ -51,7 +49,7 @@ let switchUniqueId = 0;
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [FormsModule, FdTranslatePipe, IconComponent]
 })
-export class SwitchComponent implements OnInit, OnDestroy, FormItemControl {
+export class SwitchComponent implements OnInit, FormItemControl {
     /** @hidden */
     @ViewChild('switchInput')
     inputElement: ElementRef<HTMLInputElement>;
@@ -108,9 +106,6 @@ export class SwitchComponent implements OnInit, OnDestroy, FormItemControl {
     readonly _cva = inject<CvaDirective<boolean>>(CvaDirective);
 
     /** @hidden */
-    private _subscriptions = new Subscription();
-
-    /** @hidden */
     private readonly _cvaControl = inject(CvaControl);
 
     /** @hidden */
@@ -124,14 +119,16 @@ export class SwitchComponent implements OnInit, OnDestroy, FormItemControl {
         this._cvaControl.listenToChanges();
     }
 
-    /** @hidden */
-    ngOnDestroy(): void {
-        this._subscriptions.unsubscribe();
-    }
-
     /** Set focus on the input element. */
     focus(): void {
         this.inputElement.nativeElement.focus();
+    }
+
+    /** @hidden Prevent the native toggle only when the switch is readonly. */
+    _onInputClick(event: MouseEvent): void {
+        if (this._cva.readonly) {
+            event.preventDefault();
+        }
     }
 
     /** Get the id of the inner input element of the switch. */
@@ -146,6 +143,9 @@ export class SwitchComponent implements OnInit, OnDestroy, FormItemControl {
 
     /** Checked property of the switch. */
     set isChecked(value) {
+        if (this._cva.readonly) {
+            return;
+        }
         this._switchLabelWrapperEl.nativeElement.classList.remove('fd-switch-no-animate');
         this._cva.setValue(value);
         this.checkedChange.emit(value);

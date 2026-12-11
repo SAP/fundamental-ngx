@@ -4313,19 +4313,19 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@fundamental-styles/common-css@npm:0.42.0":
-  version: 0.42.0
-  resolution: "@fundamental-styles/common-css@npm:0.42.0"
+"@fundamental-styles/common-css@npm:0.42.3":
+  version: 0.42.3
+  resolution: "@fundamental-styles/common-css@npm:0.42.3"
   dependencies:
     "@sap-theming/theming-base-content": "npm:^11.36.0"
-  checksum: 10/90343e0473f0dfaa2d7a7c38db10eaa835e2872ad5c94e9a7ac83752adf5fa70625fdd54df8199cf5d10e29b9a84311a2120e90940caa65214863d74edabb212
+  checksum: 10/532c54aebb777ecdd8375a539da5004f7a9484fd3faf0f373d4470c34525b0ec472c2dd915b43af9f9875cce326420e2da4ac4ad33dca2091c6f78e5bf5d9886
   languageName: node
   linkType: hard
 
-"@fundamental-styles/cx@npm:0.42.0":
-  version: 0.42.0
-  resolution: "@fundamental-styles/cx@npm:0.42.0"
-  checksum: 10/fe4b14e44ca1d9bd1b895ae4ac0919a9c7601fafd0161a10f40e26e9526d1bdc53382fdf00011e6ab3e5279bbe78684ddb1d718dafa0179ea6f0ffd00c4237a4
+"@fundamental-styles/cx@npm:0.42.3":
+  version: 0.42.3
+  resolution: "@fundamental-styles/cx@npm:0.42.3"
+  checksum: 10/f27af13cc5faccbe7c6aef9b60af1f2df7dd2132765a17b5659408cea6bdbfc394ac6955f46090f6b858d2c72cd70fccd293a495902fd58a5011626384e7f65c
   languageName: node
   linkType: hard
 
@@ -12931,8 +12931,8 @@ __metadata:
     "@axe-core/playwright": "npm:^4.11.2"
     "@commitlint/cli": "npm:18.6.1"
     "@commitlint/config-conventional": "npm:18.6.1"
-    "@fundamental-styles/common-css": "npm:0.42.0"
-    "@fundamental-styles/cx": "npm:0.42.0"
+    "@fundamental-styles/common-css": "npm:0.42.3"
+    "@fundamental-styles/cx": "npm:0.42.3"
     "@modelcontextprotocol/sdk": "npm:^1.29.0"
     "@nx/angular": "npm:24.0.2"
     "@nx/devkit": "npm:24.0.2"
@@ -12982,7 +12982,7 @@ __metadata:
     focus-trap: "npm:7.1.0"
     focus-visible: "npm:5.2.1"
     fs-extra: "npm:^11.3.0"
-    fundamental-styles: "npm:0.42.0"
+    fundamental-styles: "npm:0.42.3"
     fuse.js: "npm:7.0.0"
     highlight.js: "npm:11.11.1"
     husky: "npm:8.0.2"
@@ -13028,13 +13028,13 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"fundamental-styles@npm:0.42.0":
-  version: 0.42.0
-  resolution: "fundamental-styles@npm:0.42.0"
+"fundamental-styles@npm:0.42.3":
+  version: 0.42.3
+  resolution: "fundamental-styles@npm:0.42.3"
   peerDependencies:
-    "@fundamental-styles/common-css": 0.42.0
+    "@fundamental-styles/common-css": 0.42.3
     "@sap-theming/theming-base-content": ^11.36.0
-  checksum: 10/c8117a7924fb04512d867a25bbd4f92feb92a6a7c34824e473cfc3a1130c8113211e23d5362b5c99ac0220c13704fb5a05a8dc784fb119aa005cbe4dadc455f1
+  checksum: 10/50105cc5419f1dbb4105920687f39e7132f4bf733896431011a3b459a95f554cfa9f7df3f3aea4fa6409c288fb279526d86950fddfcb7a8d085fe76c7d7c64b7
   languageName: node
   linkType: hard
 

@@ -13,6 +13,8 @@ import { SwitchComponent } from '@fundamental-ngx/core/switch';
 export class SwitchBindingExampleComponent {
     firstSwitch = false;
     secondSwitch = false;
+    readonlyState = false;
+    disabledState = false;
 
     switchBoth(): void {
         this.firstSwitch = !this.firstSwitch;
@@ -25,5 +27,13 @@ export class SwitchBindingExampleComponent {
 
     switchTwo(): void {
         this.secondSwitch = !this.secondSwitch;
+    }
+
+    toggleReadonly(): void {
+        this.readonlyState = !this.readonlyState;
+    }
+
+    toggleDisabled(): void {
+        this.disabledState = !this.disabledState;
     }
 }
