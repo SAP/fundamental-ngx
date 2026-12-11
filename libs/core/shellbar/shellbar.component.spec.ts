@@ -194,6 +194,13 @@ class ShellbarMultiContextAreasTestComponent {}
 })
 class ShellbarMobileOverflowTestComponent {}
 
+@Component({
+    template:
+        '<fd-shellbar><fd-shellbar-branding ariaLabel="Informative Product Home"><fd-shellbar-logo><span class="fd-shellbar__logo" aria-hidden="true"></span></fd-shellbar-logo><fd-shellbar-title>Informative Product</fd-shellbar-title></fd-shellbar-branding></fd-shellbar>',
+    imports: [ShellbarBrandingComponent, ShellbarComponent, ShellbarLogoComponent, ShellbarTitleComponent]
+})
+class NoninteractiveBrandingTestComponent {}
+
 describe('ShellbarComponent', () => {
     let component: ShellbarComponent;
     let fixture: ComponentFixture<ShellbarComponent>;
@@ -377,6 +384,20 @@ describe('ShellbarComponent landmark semantics', () => {
         await shellbarFixture.whenStable();
         expect(shellbarFixture.nativeElement.hasAttribute('role')).toBe(false);
         expect(shellbarFixture.nativeElement.hasAttribute('aria-label')).toBe(false);
+    });
+});
+
+describe('ShellbarBrandingComponent noninteractive consumer semantics', () => {
+    it('does not label a generic branding wrapper or create a fake link tab stop', async () => {
+        TestBed.configureTestingModule({ imports: [NoninteractiveBrandingTestComponent] });
+        const consumerFixture = TestBed.createComponent(NoninteractiveBrandingTestComponent);
+        consumerFixture.detectChanges();
+        await consumerFixture.whenStable();
+        const branding = consumerFixture.nativeElement.querySelector('.fd-shellbar__branding') as HTMLElement;
+        expect(branding.getAttribute('aria-label')).toBeNull();
+        expect(branding.getAttribute('role')).toBeNull();
+        expect(branding.getAttribute('tabindex')).toBeNull();
+        expect(branding.textContent).toContain('Informative Product');
     });
 });
 

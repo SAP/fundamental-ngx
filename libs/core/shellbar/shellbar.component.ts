@@ -39,6 +39,10 @@ import { shallowEqual } from 'fast-equals';
 import { BehaviorSubject, Subscription, debounceTime, distinctUntilChanged, merge } from 'rxjs';
 import { Breakpoints, NormalizedBreakpoint, ShellbarGroupFlexOptions, ShellbarSizes } from './model/shellbar-sizes';
 import { ShellbarActionsComponent } from './shellbar-actions/shellbar-actions.component';
+import {
+    FD_SHELLBAR_BRANDING_ACTIVATION,
+    createShellbarBrandingActivationContext
+} from './shellbar-branding-activation';
 import { ShellbarBrandingComponent } from './shellbar-branding/shellbar-branding.component';
 import { ShellbarContextAreaComponent } from './shellbar-context-area/shellbar-context-area.component';
 import { FD_SHELLBAR_COMPONENT, FD_SHELLBAR_SEARCH_COMPONENT } from './tokens';
@@ -62,6 +66,10 @@ import { FD_SHELLBAR_COMPONENT, FD_SHELLBAR_SEARCH_COMPONENT } from './tokens';
         {
             provide: FD_SHELLBAR_COMPONENT,
             useExisting: ShellbarComponent
+        },
+        {
+            provide: FD_SHELLBAR_BRANDING_ACTIVATION,
+            useFactory: createShellbarBrandingActivationContext
         }
     ],
     imports: [
@@ -172,6 +180,10 @@ export class ShellbarComponent implements AfterContentInit, AfterViewInit, OnDes
     branding: ShellbarBrandingComponent;
 
     /** @hidden */
+    @ContentChild(ShellbarBrandingComponent, { read: ElementRef })
+    private readonly _brandingElement?: ElementRef<HTMLElement>;
+
+    /** @hidden */
     @ContentChild(ShellbarActionsComponent)
     private _actions?: ShellbarActionsComponent;
 
@@ -238,6 +250,9 @@ export class ShellbarComponent implements AfterContentInit, AfterViewInit, OnDes
 
     /** @hidden */
     private readonly isRtl = computed<boolean>(() => this._rtlService?.rtl() ?? false);
+
+    /** @hidden */
+    private readonly _brandingActivation = inject(FD_SHELLBAR_BRANDING_ACTIVATION);
 
     /**
      * Search component placed inside the shellbar
@@ -374,6 +389,7 @@ export class ShellbarComponent implements AfterContentInit, AfterViewInit, OnDes
 
     /** @hidden */
     ngAfterContentInit(): void {
+        this._brandingActivation.resolveTarget = () => this._resolveBrandingActivationTarget();
         this.applyShellbarModeToCombobox();
         this.applyShellbarModeToButtons();
     }
@@ -489,6 +505,7 @@ export class ShellbarComponent implements AfterContentInit, AfterViewInit, OnDes
     /** @hidden */
     notifyTitleHidden(hidden: boolean): void {
         this.isTitleHidden = hidden;
+        this._brandingActivation.target.set(hidden ? this._resolveBrandingActivationTarget() : null);
         this._actions?.setTitleHidden(
             hidden,
             this.branding?.getTitleText() || '',
@@ -559,6 +576,28 @@ export class ShellbarComponent implements AfterContentInit, AfterViewInit, OnDes
         if (nextElement) {
             nextElement.focus();
         }
+    }
+
+    /** @hidden */
+    private _resolveBrandingActivationTarget(): HTMLElement | null {
+        const brandingElement = this._brandingElement?.nativeElement;
+        if (!this.isTitleHidden || !brandingElement?.isConnected || !this.branding) {
+            return null;
+        }
+
+        if (this.branding.interactiveBranding) {
+            return this._isEnabledBrandingTarget(brandingElement) ? brandingElement : null;
+        }
+
+        const targets = Array.from(brandingElement.querySelectorAll<HTMLElement>('a[href], button')).filter((target) =>
+            this._isEnabledBrandingTarget(target)
+        );
+        return targets.length === 1 ? targets[0] : null;
+    }
+
+    /** @hidden */
+    private _isEnabledBrandingTarget(target: HTMLElement): boolean {
+        return !target.hasAttribute('disabled') && target.getAttribute('aria-disabled') !== 'true';
     }
 
     /** @hidden */
