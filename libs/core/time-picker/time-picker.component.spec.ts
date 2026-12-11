@@ -52,6 +52,103 @@ describe('TimePickerComponent', () => {
         expect(retVal).toEqual(newTime);
     });
 
+    describe('readonly', () => {
+        it('should default readonly to false', () => {
+            expect(component.readonly()).toBe(false);
+        });
+
+        it('should not open the popover on input group click when readonly', () => {
+            fixture.componentRef.setInput('readonly', true);
+            fixture.detectChanges();
+            component.isOpen = false;
+            component._inputGroupClicked(new MouseEvent('click'));
+            expect(component.isOpen).toBeFalsy();
+        });
+
+        it('should not toggle the popover on add-on button click when readonly', () => {
+            fixture.componentRef.setInput('readonly', true);
+            fixture.detectChanges();
+            component.isOpen = false;
+            component._addOnButtonClicked();
+            expect(component.isOpen).toBeFalsy();
+        });
+
+        it('should disable the message popover on view init when readonly', () => {
+            const messageService = (component as any)._popoverFormMessage;
+            const triggersSpy = jest.spyOn(messageService, 'triggers', 'set');
+            const disabledSpy = jest.spyOn(messageService, 'setDisabled');
+            component.message = 'Some message';
+            fixture.componentRef.setInput('readonly', true);
+            fixture.detectChanges();
+            expect(disabledSpy).toHaveBeenCalledWith(true);
+            expect(triggersSpy).toHaveBeenCalledWith([]);
+        });
+
+        it('should disable the message popover when not readonly but there is no message', () => {
+            const messageService = (component as any)._popoverFormMessage;
+            const triggersSpy = jest.spyOn(messageService, 'triggers', 'set');
+            const disabledSpy = jest.spyOn(messageService, 'setDisabled');
+            fixture.componentRef.setInput('readonly', false);
+            component.message = '';
+            fixture.detectChanges();
+            expect(disabledSpy).toHaveBeenCalledWith(true);
+            expect(triggersSpy).toHaveBeenCalledWith([]);
+        });
+
+        it('should enable the message popover when not readonly and a message is present', () => {
+            const messageService = (component as any)._popoverFormMessage;
+            const triggersSpy = jest.spyOn(messageService, 'triggers', 'set');
+            const disabledSpy = jest.spyOn(messageService, 'setDisabled');
+            fixture.componentRef.setInput('readonly', false);
+            component.message = 'Some message';
+            fixture.detectChanges();
+            expect(disabledSpy).toHaveBeenCalledWith(false);
+            expect(triggersSpy).toHaveBeenCalledWith((component as any)._messageTriggers);
+        });
+
+        it('should re-enable the message popover after toggling readonly from true back to false', () => {
+            const messageService = (component as any)._popoverFormMessage;
+            const disabledSpy = jest.spyOn(messageService, 'setDisabled');
+            component.message = 'Some message';
+            fixture.componentRef.setInput('readonly', true);
+            fixture.detectChanges();
+            expect(disabledSpy).toHaveBeenLastCalledWith(true);
+
+            disabledSpy.mockClear();
+            fixture.componentRef.setInput('readonly', false);
+            fixture.detectChanges();
+            expect(disabledSpy).toHaveBeenLastCalledWith(false);
+        });
+
+        it('should close an open popover when switched to readonly', () => {
+            component._setIsOpen(true);
+            fixture.detectChanges();
+            expect(component.isOpen).toBe(true);
+
+            fixture.componentRef.setInput('readonly', true);
+            fixture.detectChanges();
+            expect(component.isOpen).toBe(false);
+        });
+
+        it('should report state as default when readonly', () => {
+            component.state = 'error';
+            fixture.componentRef.setInput('readonly', true);
+            fixture.detectChanges();
+            expect(component.state).toBe('default');
+        });
+
+        it('should restore the configured state once readonly is turned off', () => {
+            component.state = 'error';
+            fixture.componentRef.setInput('readonly', true);
+            fixture.detectChanges();
+            expect(component.state).toBe('default');
+
+            fixture.componentRef.setInput('readonly', false);
+            fixture.detectChanges();
+            expect(component.state).toBe('error');
+        });
+    });
+
     describe('handles input field changes', () => {
         it('should be in valid state if input value can be parsed', () => {
             const newTime = new FdDate().setTime(15, 30, 0);

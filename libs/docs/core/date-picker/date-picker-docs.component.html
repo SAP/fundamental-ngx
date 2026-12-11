@@ -246,10 +246,28 @@
 <separator></separator>
 
 <fd-docs-section-title id="disabled" componentName="date-picker"> Disabled State </fd-docs-section-title>
+<description>
+    The date picker can be disabled by setting the <code>[disabled]="true"</code> input property. When disabled, the
+    user cannot interact with the date picker or open the calendar.
+</description>
 <component-example name="ex10">
     <fd-date-picker-disabled-example></fd-date-picker-disabled-example>
 </component-example>
-<code-example [exampleFiles]="datePickerDisabled"></code-example>
+<code-example [exampleFiles]="datePickerDisabledState"></code-example>
+
+<separator></separator>
+
+<fd-docs-section-title id="readonly" componentName="date-picker"> Readonly State </fd-docs-section-title>
+<description>
+    The date picker can be set to readonly by setting the <code>[readonly]="true"</code> input property. When readonly,
+    the user can view the selected date but cannot modify it or open the calendar. The calendar toggle button and the
+    value-state (error/warning/information) message popover are also suppressed while readonly, since neither applies to
+    a non-editable field.
+</description>
+<component-example name="ex10a">
+    <fd-date-picker-readonly-example></fd-date-picker-readonly-example>
+</component-example>
+<code-example [exampleFiles]="datePickerReadonlyState"></code-example>
 
 <separator></separator>
 

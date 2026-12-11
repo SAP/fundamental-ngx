@@ -2,17 +2,20 @@ import { Component, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Nullable } from '@fundamental-ngx/cdk/utils';
 import { DateRange } from '@fundamental-ngx/core/calendar';
+import { CheckboxComponent } from '@fundamental-ngx/core/checkbox';
 import { DatePickerComponent } from '@fundamental-ngx/core/date-picker';
 import { DatetimeAdapter, FdDate, FdDatetimeModule } from '@fundamental-ngx/core/datetime';
+import { FormLabelComponent } from '@fundamental-ngx/core/form';
 import { MobileModeConfig } from '@fundamental-ngx/core/mobile-mode';
 
 @Component({
     selector: 'fd-date-picker-mobile-mode-example',
     templateUrl: './date-picker-mobile-mode-example.component.html',
     encapsulation: ViewEncapsulation.None,
-    imports: [DatePickerComponent, FormsModule, FdDatetimeModule]
+    imports: [DatePickerComponent, FormsModule, FdDatetimeModule, CheckboxComponent, FormLabelComponent]
 })
 export class DatePickerMobileModeExampleComponent {
+    readonly = false;
     selectedRange1: Nullable<DateRange<FdDate>>;
     selectedRange2: Nullable<DateRange<FdDate>>;
     mobileLandscapeConfig: MobileModeConfig = {

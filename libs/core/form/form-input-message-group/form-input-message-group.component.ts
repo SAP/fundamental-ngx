@@ -1,6 +1,7 @@
 import { A11yModule } from '@angular/cdk/a11y';
 import {
     AfterContentInit,
+    booleanAttribute,
     ChangeDetectionStrategy,
     Component,
     contentChild,
@@ -10,6 +11,7 @@ import {
     inject,
     Injector,
     Input,
+    input,
     Output,
     Renderer2,
     ViewChild,
@@ -99,6 +101,13 @@ export class FormInputMessageGroupComponent implements AfterContentInit {
     /** @hidden */
     @ViewChild('popover')
     _popover: PopoverComponent;
+
+    /**
+     * Whether the wrapped control is readonly. When `true`, the message popover is disabled so the
+     * message is not shown on focus. Semantic states are not surfaced on readonly controls, so the
+     * accompanying validation message is hidden to match (keeps border and message consistent).
+     */
+    readonly readonly = input(false, { transform: booleanAttribute });
 
     /** @hidden */
     readonly _elementRef = inject(ElementRef);

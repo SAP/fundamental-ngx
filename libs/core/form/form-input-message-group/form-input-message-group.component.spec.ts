@@ -1,4 +1,4 @@
-import { Component, QueryList, ViewChild, ViewChildren } from '@angular/core';
+import { Component, Input, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
 
 import { FormMessageComponent } from '../form-message/form-message.component';
@@ -522,5 +522,61 @@ describe('FormInputMessageGroupComponent — preserve user-provided ARIA attribu
         expect(input.hasAttribute('aria-errormessage')).toBe(false);
         // Should set aria-invalid for error messages
         expect(input.getAttribute('aria-invalid')).toBe('true');
+    });
+});
+
+@Component({
+    template: `
+        <fd-form-input-message-group #group [readonly]="isReadonly">
+            <input id="readonly-input" />
+            <fd-form-message type="error">Error</fd-form-message>
+        </fd-form-input-message-group>
+    `,
+    imports: [FormInputMessageGroupComponent, FormMessageComponent]
+})
+class ReadonlyControlTestComponent {
+    @ViewChild('group')
+    group: FormInputMessageGroupComponent;
+
+    @Input()
+    isReadonly = false;
+}
+
+describe('FormInputMessageGroupComponent — readonly suppresses the message', () => {
+    function createFixture(isReadonly: boolean): {
+        fixture: ComponentFixture<ReadonlyControlTestComponent>;
+        host: ReadonlyControlTestComponent;
+    } {
+        const fixture = TestBed.createComponent(ReadonlyControlTestComponent);
+        fixture.componentRef.setInput('isReadonly', isReadonly);
+        fixture.detectChanges();
+        return { fixture, host: fixture.componentInstance };
+    }
+
+    beforeEach(waitForAsync(() => {
+        TestBed.configureTestingModule({
+            imports: [ReadonlyControlTestComponent]
+        }).compileComponents();
+    }));
+
+    it('should not be readonly by default, leaving the popover enabled', () => {
+        const { host } = createFixture(false);
+        expect(host.group.readonly()).toBe(false);
+        expect(host.group._popover.disabled()).toBe(false);
+    });
+
+    it('should disable the popover when readonly', () => {
+        const { host } = createFixture(true);
+        expect(host.group.readonly()).toBe(true);
+        expect(host.group._popover.disabled()).toBe(true);
+    });
+
+    it('should re-enable the popover once readonly is turned off', () => {
+        const { fixture, host } = createFixture(true);
+        expect(host.group._popover.disabled()).toBe(true);
+
+        fixture.componentRef.setInput('isReadonly', false);
+        fixture.detectChanges();
+        expect(host.group._popover.disabled()).toBe(false);
     });
 });

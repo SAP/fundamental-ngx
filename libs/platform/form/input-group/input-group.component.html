@@ -1,15 +1,18 @@
 <fd-input-group
     [disabled]="!!_cvaControl.cvaDirective?.disabled"
+    [readonly]="!!_cvaControl.cvaDirective?.readonly"
     [ngModelOptions]="{ standalone: true }"
     [(ngModel)]="value"
-    [state]="_cvaControl.cvaDirective?.normalizedState$() || 'default'"
+    [state]="_cvaControl.cvaDirective?.readonly ? 'default' : _cvaControl.cvaDirective?.normalizedState$() || 'default'"
     [stateMessage]="_cvaControl.cvaDirective?.stateMessage"
 >
     <!-- Before input addons area -->
     @for (addon of _beforeInputAddons; track addon) {
-        <span fd-input-group-addon [button]="!!addon.button">
-            <ng-template [ngTemplateOutlet]="addon.contentTemplateRef"></ng-template>
-        </span>
+        @if (!addon.button || !_cvaControl.cvaDirective?.readonly) {
+            <span fd-input-group-addon [button]="!!addon.button">
+                <ng-template [ngTemplateOutlet]="addon.contentTemplateRef"></ng-template>
+            </span>
+        }
     }
     @if (_input) {
         <input
@@ -19,6 +22,7 @@
             [type]="_input.type"
             [disabled]="!!_cvaControl.cvaDirective?.disabled"
             [class.is-disabled]="!!_cvaControl.cvaDirective?.disabled"
+            [readonly]="!!_cvaControl.cvaDirective?.readonly"
             [ngModelOptions]="{ standalone: true }"
             [(ngModel)]="value"
             [ariaLabel]="_cvaControl.cvaDirective?.ariaLabel"
@@ -32,10 +36,12 @@
             fd-form-control
         />
     }
-    <!-- Before input addons area -->
+    <!-- After input addons area -->
     @for (addon of _afterInputAddons; track addon) {
-        <span fd-input-group-addon [button]="!!addon.button">
-            <ng-template [ngTemplateOutlet]="addon.contentTemplateRef"></ng-template>
-        </span>
+        @if (!addon.button || !_cvaControl.cvaDirective?.readonly) {
+            <span fd-input-group-addon [button]="!!addon.button">
+                <ng-template [ngTemplateOutlet]="addon.contentTemplateRef"></ng-template>
+            </span>
+        }
     }
 </fd-input-group>

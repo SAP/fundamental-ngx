@@ -66,6 +66,103 @@ describe('DatePickerComponent', () => {
         expect(component.isOpen).toBeFalsy();
     });
 
+    describe('readonly', () => {
+        it('should default readonly to false', () => {
+            expect(component.readonly()).toBe(false);
+        });
+
+        it('should not open the calendar when readonly', () => {
+            fixture.componentRef.setInput('readonly', true);
+            fixture.detectChanges();
+            component.isOpen = false;
+            component.openCalendar();
+            expect(component.isOpen).toBeFalsy();
+        });
+
+        it('should not toggle the calendar open when readonly', () => {
+            fixture.componentRef.setInput('readonly', true);
+            fixture.detectChanges();
+            component.isOpen = false;
+            component.toggleCalendar();
+            expect(component.isOpen).toBeFalsy();
+        });
+
+        it('should disable the message popover on view init when readonly', () => {
+            const messageService = (component as any)._popoverFormMessage;
+            const triggersSpy = jest.spyOn(messageService, 'triggers', 'set');
+            const disabledSpy = jest.spyOn(messageService, 'setDisabled');
+            component.message = 'Some message';
+            fixture.componentRef.setInput('readonly', true);
+            fixture.detectChanges();
+            expect(disabledSpy).toHaveBeenCalledWith(true);
+            expect(triggersSpy).toHaveBeenCalledWith([]);
+        });
+
+        it('should disable the message popover when not readonly but there is no message', () => {
+            const messageService = (component as any)._popoverFormMessage;
+            const triggersSpy = jest.spyOn(messageService, 'triggers', 'set');
+            const disabledSpy = jest.spyOn(messageService, 'setDisabled');
+            fixture.componentRef.setInput('readonly', false);
+            component.message = '';
+            fixture.detectChanges();
+            expect(disabledSpy).toHaveBeenCalledWith(true);
+            expect(triggersSpy).toHaveBeenCalledWith([]);
+        });
+
+        it('should enable the message popover when not readonly and a message is present', () => {
+            const messageService = (component as any)._popoverFormMessage;
+            const triggersSpy = jest.spyOn(messageService, 'triggers', 'set');
+            const disabledSpy = jest.spyOn(messageService, 'setDisabled');
+            fixture.componentRef.setInput('readonly', false);
+            component.message = 'Some message';
+            fixture.detectChanges();
+            expect(disabledSpy).toHaveBeenCalledWith(false);
+            expect(triggersSpy).toHaveBeenCalledWith((component as any)._messageTriggers);
+        });
+
+        it('should re-enable the message popover after toggling readonly from true back to false', () => {
+            const messageService = (component as any)._popoverFormMessage;
+            const disabledSpy = jest.spyOn(messageService, 'setDisabled');
+            component.message = 'Some message';
+            fixture.componentRef.setInput('readonly', true);
+            fixture.detectChanges();
+            expect(disabledSpy).toHaveBeenLastCalledWith(true);
+
+            disabledSpy.mockClear();
+            fixture.componentRef.setInput('readonly', false);
+            fixture.detectChanges();
+            expect(disabledSpy).toHaveBeenLastCalledWith(false);
+        });
+
+        it('should close an open calendar when switched to readonly', () => {
+            component.isOpen = true;
+            fixture.detectChanges();
+            expect(component.isOpen).toBe(true);
+
+            fixture.componentRef.setInput('readonly', true);
+            fixture.detectChanges();
+            expect(component.isOpen).toBe(false);
+        });
+
+        it('should report state as default when readonly', () => {
+            component.state = 'error';
+            fixture.componentRef.setInput('readonly', true);
+            fixture.detectChanges();
+            expect(component.state).toBe('default');
+        });
+
+        it('should restore the configured state once readonly is turned off', () => {
+            component.state = 'error';
+            fixture.componentRef.setInput('readonly', true);
+            fixture.detectChanges();
+            expect(component.state).toBe('default');
+
+            fixture.componentRef.setInput('readonly', false);
+            fixture.detectChanges();
+            expect(component.state).toBe('error');
+        });
+    });
+
     it('should close the calendar', () => {
         component.isOpen = true;
         component._isInvalidDateInput = true;

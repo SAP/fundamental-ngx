@@ -1,9 +1,13 @@
+<fd-checkbox label="Readonly" [(ngModel)]="readonly" inputId="datePickerMobileReadonly"></fd-checkbox>
+
+<br />
 <p>Landscape date picker:</p>
 <fd-date-picker
     [rangeHoverEffect]="true"
     [mobile]="true"
     [mobileConfig]="mobileLandscapeConfig"
     [mobileLandscape]="true"
+    [readonly]="readonly"
     type="range"
     [(ngModel)]="selectedRange1"
 >
@@ -20,6 +24,7 @@
     [mobile]="true"
     [mobileConfig]="mobilePortraitConfig"
     [mobilePortrait]="true"
+    [readonly]="readonly"
     type="range"
     [(ngModel)]="selectedRange2"
 >

@@ -1,12 +1,16 @@
 import {
     AfterViewInit,
+    booleanAttribute,
     ChangeDetectionStrategy,
     ChangeDetectorRef,
     Component,
+    effect,
     ElementRef,
     EventEmitter,
     forwardRef,
     Inject,
+    inject,
+    Injector,
     input,
     Input,
     OnChanges,
@@ -15,7 +19,9 @@ import {
     Output,
     SimpleChanges,
     TemplateRef,
+    untracked,
     ViewChild,
+    viewChild,
     ViewEncapsulation
 } from '@angular/core';
 import { ControlValueAccessor, FormsModule, NG_VALIDATORS, NG_VALUE_ACCESSOR, Validator } from '@angular/forms';
@@ -50,6 +56,9 @@ import { FdTranslatePipe } from '@fundamental-ngx/i18n';
 import { createMissingDateImplementationError } from './errors';
 
 let timePickerCounter = 0;
+
+/** @hidden Stable empty-array reference so the message popover triggers setter is never fed a fresh array. */
+const EMPTY_MESSAGE_TRIGGERS: string[] = [];
 
 @Component({
     selector: 'fd-time-picker',
@@ -175,6 +184,7 @@ export class TimePickerComponent<D>
     @Input()
     set message(message: string) {
         this._message = message;
+        this._updateMessagePopoverState();
     }
 
     /** Type of the message. Can be 'success' | 'error' | 'warning' | 'information' */
@@ -215,6 +225,12 @@ export class TimePickerComponent<D>
     }
 
     get state(): FormStates {
+        // Semantic states (error/success/warning/information) are only rendered on editable fields.
+        // A readonly field reports 'default' so no state border/message is shown; the configured
+        // `state` value is preserved and reappears once `readonly` is turned off.
+        if (this.readonly()) {
+            return 'default';
+        }
         if (this._state == null && this.useValidation && this._isInvalidTimeInput) {
             return 'error';
         }
@@ -259,10 +275,6 @@ export class TimePickerComponent<D>
     child: TimeComponent<D>;
 
     /** @hidden */
-    @ViewChild('inputGroupComponent', { read: ElementRef })
-    _inputGroupElement: ElementRef;
-
-    /** @hidden */
     @ViewChild(InputGroupInputDirective, { read: ElementRef })
     _inputElement: ElementRef;
 
@@ -270,11 +282,22 @@ export class TimePickerComponent<D>
     @ViewChild('formMessageTemplate')
     private readonly _formMessageTemplate: TemplateRef<any>;
 
+    /** @hidden */
+    readonly _inputGroupElement = viewChild('inputGroupComponent', { read: ElementRef });
+
     /**
      * The interval between selectable minutes (e.g., 1 for every minute, 5 for 5-minute intervals, 15 for 15-minute intervals).
      * Defaults to 1 (every minute).
      */
     readonly minuteStep = input<number>(1);
+
+    /**
+     * Whether the time picker is readonly.
+     * When readonly, semantic states (error/success/warning/information) are not rendered:
+     * no state border is shown and the validation message popover stays suppressed.
+     * The configured `state` is preserved and reappears once `readonly` is turned off.
+     */
+    readonly readonly = input(false, { transform: booleanAttribute });
 
     /** @hidden */
     _message: string | null = null;
@@ -320,6 +343,9 @@ export class TimePickerComponent<D>
 
     /** @hidden */
     private _state: FormStates | null = null;
+
+    /** @hidden */
+    private readonly _injector = inject(Injector);
 
     /** @hidden */
     get _placeholder(): string {
@@ -376,7 +402,7 @@ export class TimePickerComponent<D>
 
     /** @hidden */
     ngAfterViewInit(): void {
-        this.initialiseVariablesInMessageService();
+        this._setUpMessageServiceReactivity();
     }
 
     /**
@@ -473,7 +499,7 @@ export class TimePickerComponent<D>
 
     /** @hidden */
     _inputGroupClicked($event: MouseEvent): void {
-        if (!this.isOpen && !this.disabled) {
+        if (!this.isOpen && !this.disabled && !this.readonly()) {
             $event.stopPropagation();
             this._setIsOpen(true);
         }
@@ -481,7 +507,7 @@ export class TimePickerComponent<D>
 
     /** @hidden */
     _addOnButtonClicked(): void {
-        if (!this.disabled) {
+        if (!this.disabled && !this.readonly()) {
             this._setIsOpen(!this.isOpen);
         }
     }
@@ -618,9 +644,50 @@ export class TimePickerComponent<D>
     }
 
     /** @hidden */
-    private initialiseVariablesInMessageService(): void {
-        this._popoverFormMessage.init(this._inputGroupElement);
+    private initialiseVariablesInMessageService(inputGroupElement: ElementRef): void {
+        this._popoverFormMessage.init(inputGroupElement);
         this._popoverFormMessage.message = this._formMessageTemplate;
-        this._popoverFormMessage.triggers = this._messageTriggers;
+    }
+
+    /**
+     * @hidden
+     * Wires the form message popover and keeps it in sync with the readonly / message state.
+     * The popover must be disabled whenever the picker is readonly or has no message, otherwise
+     * focusing the input opens an empty message popover whose focus-trap anchor renders as a stray
+     * on-screen pixel.
+     *
+     * Toggling readonly swaps the `@if (readonly())` branch in the template, which destroys and
+     * recreates `#inputGroupComponent`. The effect re-reads the `_inputGroupElement` query and
+     * re-anchors the popover to the live element so validation messages keep working after a toggle.
+     */
+    private _setUpMessageServiceReactivity(): void {
+        effect(
+            () => {
+                // Track only the element query and the readonly flag; everything the body touches on
+                // the popover service (init() reads isOpen(), the triggers setter reads triggers())
+                // runs untracked so those signals can never feed back into this effect.
+                const inputGroupElement = this._inputGroupElement();
+                const isReadonly = this.readonly();
+                untracked(() => {
+                    // Toggling to readonly destroys the fd-popover; close it first so isOpen doesn't
+                    // stay stale after the overlay is gone.
+                    if (isReadonly && this.isOpen) {
+                        this._setIsOpen(false);
+                    }
+                    if (inputGroupElement) {
+                        this.initialiseVariablesInMessageService(inputGroupElement);
+                    }
+                    this._updateMessagePopoverState();
+                });
+            },
+            { injector: this._injector }
+        );
+    }
+
+    /** @hidden */
+    private _updateMessagePopoverState(): void {
+        const shouldBeActive = !this.readonly() && !!this._message;
+        this._popoverFormMessage.setDisabled(!shouldBeActive);
+        this._popoverFormMessage.triggers = shouldBeActive ? this._messageTriggers : EMPTY_MESSAGE_TRIGGERS;
     }
 }

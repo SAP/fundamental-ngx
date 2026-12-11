@@ -9,6 +9,8 @@ const datepickerDisabledFnHtml = 'platform-date-picker-disable-func-example.comp
 const datepickerFormatTs = 'platform-date-picker-format-example.component.ts';
 const datepickerFormatHtml = 'platform-date-picker-format-example.component.html';
 const datePickerUpdateOnBlurSrcTs = 'platform-date-picker-update-on-blur-example.component.ts';
+const datepickerReadonlyTs = 'platform-date-picker-readonly-example.component.ts';
+const datepickerReadonlyHtml = 'platform-date-picker-readonly-example.component.html';
 
 const datepickerMobileTs = 'mobile/platform-date-picker-mobile-example.component.ts';
 const datepickerMobileHtml = 'mobile/platform-date-picker-mobile-example.component.html';
@@ -33,6 +35,7 @@ import { PlatformDatePickerDisableFuncExampleComponent } from './examples/platfo
 import { PlatformDatePickerExampleComponent } from './examples/platform-date-picker-example.component';
 import { PlatformDatePickerFormatExampleComponent } from './examples/platform-date-picker-format-example.component';
 import { PlatformDatePickeri18nExampleComponent } from './examples/platform-date-picker-i18n-example.component';
+import { PlatformDatePickerReadonlyExampleComponent } from './examples/platform-date-picker-readonly-example.component';
 import { PlatformDatePickerUpdateOnBlurExampleComponent } from './examples/platform-date-picker-update-on-blur-example.component';
 
 @Component({
@@ -51,6 +54,7 @@ import { PlatformDatePickerUpdateOnBlurExampleComponent } from './examples/platf
         PlatformDatePickeri18nExampleComponent,
         PlatformDatePickerUpdateOnBlurExampleComponent,
         PlatformDatePickerMobileExampleComponent,
+        PlatformDatePickerReadonlyExampleComponent,
         FdDatetimeModule,
         DatePickerLegendExample
     ]
@@ -119,6 +123,20 @@ export class PlatformDatePickerDocsComponent {
             component: 'PlatformDatePickerUpdateOnBlurExampleComponent',
             code: getAssetFromModuleAssets(datePickerUpdateOnBlurSrcTs),
             fileName: 'date-picker-update-on-blur-example'
+        }
+    ];
+
+    datePickerReadonly: ExampleFile[] = [
+        {
+            language: 'html',
+            code: getAssetFromModuleAssets(datepickerReadonlyHtml),
+            fileName: 'platform-date-picker-readonly-example'
+        },
+        {
+            language: 'typescript',
+            code: getAssetFromModuleAssets(datepickerReadonlyTs),
+            fileName: 'platform-date-picker-readonly-example',
+            component: 'PlatformDatePickerReadonlyExampleComponent'
         }
     ];
 

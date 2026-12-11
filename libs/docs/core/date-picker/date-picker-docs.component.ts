@@ -27,6 +27,7 @@ import { DatePickerMultiRangeExampleComponent } from './examples/date-picker-mul
 import { DatePickerPositionExampleComponent } from './examples/date-picker-position-example.component';
 import { DatePickerRangeDisabledExampleComponent } from './examples/date-picker-range-disabled-example/date-picker-range-disabled-example.component';
 import { DatePickerRangeExampleComponent } from './examples/date-picker-range-example.component';
+import { DatePickerReadonlyExampleComponent } from './examples/date-picker-readonly-example.component';
 import { DatePickerSingleExampleComponent } from './examples/date-picker-single-example.component';
 import { DatePickerSpecialDayExampleComponent } from './examples/date-picker-special-day-example/date-picker-special-day-example.component';
 import { DatePickerTodayButtonExampleComponent } from './examples/date-picker-today-button-example.component';
@@ -55,6 +56,8 @@ const datePickerMultiDisableTs = 'date-picker-multi-disable-func-example.compone
 const datePickerSingleDisableH = 'date-picker-disable-func-example/date-picker-disable-func-example.component.html';
 const datePickerUpdateOnBlurSrcTs = 'date-picker-update-on-blur-example.component.ts';
 const datePickerDisableScrollSrcTs = 'date-picker-disable-focus-scroll-example.component.ts';
+const datePickerDisabledSrcTs = 'date-picker-disabled-example.component.ts';
+const datePickerReadonlySrcTs = 'date-picker-readonly-example.component.ts';
 
 const datePickerWithSpecialDaysRuleHtml =
     'date-picker-special-day-example/date-picker-special-day-example.component.html';
@@ -88,6 +91,7 @@ const datePickerLegendExampleHtml = 'date-picker-legend-example.html';
         DatePickerRangeDisabledExampleComponent,
         DatePickerPositionExampleComponent,
         DatePickerDisabledExampleComponent,
+        DatePickerReadonlyExampleComponent,
         DatePickerDisableFocusScrollExampleComponent,
         DatePickerMobileModeExampleComponent,
         DatePickerMultiExampleComponent,
@@ -286,6 +290,24 @@ export class DatePickerDocsComponent {
             component: 'DatePickerDisableFocusScrollExampleComponent',
             code: getAssetFromModuleAssets(datePickerDisableScrollSrcTs),
             fileName: 'date-picker-disable-focus-scroll-example'
+        }
+    ];
+
+    datePickerDisabledState: ExampleFile[] = [
+        {
+            language: 'typescript',
+            component: 'DatePickerDisabledExampleComponent',
+            code: getAssetFromModuleAssets(datePickerDisabledSrcTs),
+            fileName: 'date-picker-disabled-example'
+        }
+    ];
+
+    datePickerReadonlyState: ExampleFile[] = [
+        {
+            language: 'typescript',
+            component: 'DatePickerReadonlyExampleComponent',
+            code: getAssetFromModuleAssets(datePickerReadonlySrcTs),
+            fileName: 'date-picker-readonly-example'
         }
     ];
 
