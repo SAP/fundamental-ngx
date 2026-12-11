@@ -98,6 +98,15 @@ describe('TableComponent Virtual Scrolling', () => {
 
     afterEach(() => resizeObserverSpy.mockRestore());
 
+    it('should default scrollWholeRows to true', () => {
+        expect(hostComponent.virtualScrollDirective.scrollWholeRows).toBe(true);
+    });
+
+    it('should automatically enable virtualScroll when scrollWholeRows defaults to true', () => {
+        // scrollWholeRows defaults to true, which should enable virtualScroll
+        expect(hostComponent.virtualScrollDirective.virtualScroll).toBe(true);
+    });
+
     describe('Scroll Whole Rows', () => {
         beforeEach(() => {
             hostComponent.virtualScrollDirective.scrollWholeRows = true;
