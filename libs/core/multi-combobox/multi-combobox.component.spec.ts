@@ -519,6 +519,26 @@ describe('MultiComboBox — FormControl.setValue() CVA path (#13553)', () => {
         expect(banana?.selected).toBe(true);
         expect(pineapple?.selected).toBe(false);
     });
+
+    it('FormControl.setValue() applies on a readonly control and keeps _cva.value in sync', async () => {
+        combobox._cva.readonly = true;
+        hostFixture.detectChanges();
+
+        // Act: programmatic setValue via FormControl on a readonly control
+        host.control.setValue([formDataSource[0], formDataSource[1]]);
+        hostFixture.detectChanges();
+        await hostFixture.whenStable();
+        hostFixture.detectChanges();
+
+        // Assert: tokens repaint
+        const labels = getTokenLabels();
+        expect(labels).toContain('Apple');
+        expect(labels).toContain('Banana');
+        expect(labels.length).toBe(2);
+
+        // Assert: the rendered tokens and the underlying CVA value do not diverge
+        expect((combobox._cva.value as { name: string }[]).map((item) => item.name)).toEqual(['Apple', 'Banana']);
+    });
 });
 
 @Component({

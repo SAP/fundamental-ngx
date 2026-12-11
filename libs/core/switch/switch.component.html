@@ -1,11 +1,12 @@
 <label
     class="fd-switch fd-switch-no-animate"
     (click)="focus()"
-    [style.cursor]="_cva.disabled ? 'auto' : 'pointer'"
+    [style.cursor]="_cva.disabled || _cva.readonly ? 'auto' : 'pointer'"
     [class.is-compact]="_contentDensityObserver.isCompactSignal()"
     [class.fd-switch--semantic]="semantic"
     [class.fd-switch--text]="activeText || inactiveText"
     [class.is-disabled]="_cva.disabled"
+    [class.is-readonly]="_cva.readonly"
     [attr.aria-label]="_cva.ariaLabel"
     #switchEl
 >
@@ -18,11 +19,14 @@
             [id]="innerInputId"
             [attr.name]="_cva.name"
             [disabled]="_cva.disabled"
+            [readonly]="_cva.readonly"
+            [attr.aria-readonly]="_cva.readonly || null"
             [attr.aria-required]="_cva.required"
             [attr.aria-checked]="_cva.value"
             [attr.aria-labelledby]="_cva.ariaLabelledBy + ' ' + (semantic ? _semanticLabelId : '')"
             [ngModelOptions]="{ standalone: true }"
             [(ngModel)]="isChecked"
+            (click)="_cva.readonly && $event.preventDefault()"
         />
         <div class="fd-switch__slider">
             <div class="fd-switch__track" aria-hidden="true">
