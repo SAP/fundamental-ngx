@@ -1,3 +1,7 @@
+## 0.66.2-rc.14 (2026-12-11)
+
+This was a version bump only for btp to align it with other projects, there were no code changes.
+
 ## 0.66.2-rc.13 (2026-12-08)
 
 This was a version bump only for btp to align it with other projects, there were no code changes.

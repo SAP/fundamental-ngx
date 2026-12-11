@@ -1,3 +1,13 @@
+## 0.66.2-rc.14 (2026-12-11)
+
+### 🩹 Fixes
+
+- **core:** correct shellbar landmark and actions toolbar semantics ([#14709](https://github.com/SAP/fundamental-ngx/pull/14709))
+
+### ❤️ Thank You
+
+- deno
+
 ## 0.66.2-rc.13 (2026-12-08)
 
 This was a version bump only for core to align it with other projects, there were no code changes.
