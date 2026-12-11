@@ -124,6 +124,13 @@ export class SwitchComponent implements OnInit, FormItemControl {
         this.inputElement.nativeElement.focus();
     }
 
+    /** @hidden Prevent the native toggle only when the switch is readonly. */
+    _onInputClick(event: MouseEvent): void {
+        if (this._cva.readonly) {
+            event.preventDefault();
+        }
+    }
+
     /** Get the id of the inner input element of the switch. */
     get innerInputId(): string {
         return `${this.id}-input`;
