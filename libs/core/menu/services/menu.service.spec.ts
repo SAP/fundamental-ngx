@@ -393,6 +393,33 @@ describe('MenuService', () => {
             expect(clickSpy).not.toHaveBeenCalled();
         });
 
+        it('should not dispatch a DOM click event to consumer listeners on a disabled item', () => {
+            const clickListener = jest.fn();
+            const interactive: HTMLElement = menuItems.toArray()[1].menuInteractive.elementRef.nativeElement;
+            interactive.addEventListener('click', clickListener);
+
+            fixture.componentRef.setInput('disabled', true);
+            fixture.detectChanges();
+            menuService.focusedNode = menuService.menuMap.get(menuItems.toArray()[1]);
+
+            menuService['_handleKeyup'](new KeyboardEvent('keyup', { key: 'Enter' }));
+            menuService['_handleKeyup'](new KeyboardEvent('keyup', { key: ' ' }));
+
+            expect(clickListener).not.toHaveBeenCalled();
+        });
+
+        it('should dispatch a DOM click event to consumer listeners on an enabled item', () => {
+            const clickListener = jest.fn();
+            const interactive: HTMLElement = menuItems.last.menuInteractive.elementRef.nativeElement;
+            interactive.addEventListener('click', clickListener);
+
+            menuService.focusedNode = menuService.menuMap.get(menuItems.last);
+
+            menuService['_handleKeyup'](new KeyboardEvent('keyup', { key: 'Enter' }));
+
+            expect(clickListener).toHaveBeenCalledTimes(1);
+        });
+
         it('should not click disabled item on Enter', () => {
             menuItems.first.disabled = true;
             const clickSpy = jest.spyOn(menuItems.first, 'click');

@@ -331,7 +331,7 @@ export class MenuService implements OnDestroy {
             const focusedNode = this.focusedNode;
             event.preventDefault();
             if (focusedNode?.item?.disabled) {
-                return; // ← new guard
+                return;
             }
             this.setActive(true, focusedNode?.item);
             focusedNode.item?.click();
