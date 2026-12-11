@@ -35,7 +35,6 @@ export class MultiInputExampleComponent {
         { label: 'Lemon', value: 'lemon_value' },
         { label: 'Lime', value: 'lime_value' },
         { label: 'Coconut', value: 'coconut_value' },
-        { label: 'Pineapple', value: 'pineapple_value' },
         { label: 'Papaya', value: 'papaya_value' }
     ];
     selectedObjectValues = ['apple_value', 'blueberry_value'];

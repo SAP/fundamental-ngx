@@ -56,7 +56,7 @@
             >
                 @for (token of _selectedSuggestions(); track token.id) {
                     <fd-token
-                        [readOnly]="_cva.readonly"
+                        [readOnly]="_cva.readonly || _cva.disabled"
                         [disabled]="_cva.disabled"
                         (onCloseClick)="_removeToken(token, $event)"
                     >
@@ -92,6 +92,7 @@
                     (blur)="!mobile() && _onBlur($event); !_cva.readonly && tokenizer._hideTokens()"
                     [attr.aria-expanded]="isOpen"
                     [readonly]="_cva.readonly"
+                    [attr.aria-readonly]="_cva.readonly"
                     [attr.aria-required]="_cva.required"
                     [displayFn]="_displayFn"
                     class="fd-tokenizer__input fd-input-group__input"

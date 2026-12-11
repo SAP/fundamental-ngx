@@ -74,7 +74,7 @@
                 @for (option of renderedTokens(); track valueFn(option.item)) {
                     <fd-token
                         [disabled]="disabled"
-                        [readOnly]="readonly()"
+                        [readOnly]="readonly() || disabled"
                         (onCloseClick)="_onTokenCloseClick(option, false, $event)"
                         (onRemove)="_onTokenCloseClick(option, false)"
                         [title]="option.label"

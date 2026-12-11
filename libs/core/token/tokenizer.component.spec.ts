@@ -56,7 +56,6 @@ class SingleTokenHostComponent {
             <input fd-tokenizer-input fd-form-control />
         </fd-tokenizer>
     `,
-    standalone: true,
     imports: [TokenComponent, TokenizerComponent, TokenizerInputDirective, FormControlComponent, ContentDensityModule]
 })
 class ReadonlyTokenHostComponent {

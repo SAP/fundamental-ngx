@@ -666,5 +666,42 @@ describe('MultiInputComponent', () => {
 
             expect(component.selected).toEqual([]);
         });
+
+        it('sets the native input readOnly attribute when readonly', async () => {
+            fixture.componentRef.setInput('readonly', true);
+            await setSelected(3);
+
+            const input = fixture.nativeElement.querySelector('input');
+            expect(input.readOnly).toBe(true);
+        });
+
+        it('does not open on the mobile "+N more" path when readonly', async () => {
+            component.mobile = true;
+            fixture.componentRef.setInput('readonly', true);
+            await setSelected(20);
+            const openChangeSpy = jest.spyOn(component.openChange, 'emit');
+
+            component._onMoreClicked();
+
+            expect(component.open).toBe(false);
+            expect(openChangeSpy).not.toHaveBeenCalled();
+        });
+
+        it('collapses expanded tokens when readonly is toggled on after "+N more"', async () => {
+            await setSelected(20);
+            const hideSpy = jest.spyOn(component.tokenizer, '_hideTokens');
+
+            // Simulate expanding the token list via the "+N more" indicator.
+            component._onMoreClicked();
+            expect(component['_renderAllTokens']()).toBe(true);
+
+            // Toggling readonly on must reset the expansion (handled by the readonly effect).
+            fixture.componentRef.setInput('readonly', true);
+            fixture.detectChanges();
+            await fixture.whenStable();
+
+            expect(component['_renderAllTokens']()).toBe(false);
+            expect(hideSpy).toHaveBeenCalled();
+        });
     });
 });

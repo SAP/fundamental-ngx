@@ -22,6 +22,7 @@ import {
     signal,
     SimpleChanges,
     TemplateRef,
+    untracked,
     ViewChild,
     ViewContainerRef,
     ViewEncapsulation
@@ -538,10 +539,13 @@ export class MultiInputComponent<ItemType = any, ValueType = any>
         });
 
         effect(() => {
+            // Track readonly() only; the resets below are side effects, not reactive dependencies.
             this.readonly();
-            this._onlySelected$.next(false);
-            this._renderAllTokens.set(false);
-            this.tokenizer?._hideTokens();
+            untracked(() => {
+                this._onlySelected$.next(false);
+                this._renderAllTokens.set(false);
+                this.tokenizer?._hideTokens();
+            });
         });
     }
 

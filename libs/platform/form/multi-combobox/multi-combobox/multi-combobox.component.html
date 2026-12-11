@@ -54,7 +54,11 @@
                 [multiAnnouncerOptions]="_suggestions"
             >
                 @for (token of _selectedSuggestions; track token.label) {
-                    <fd-token [readOnly]="readonly" [disabled]="disabled" (onCloseClick)="removeToken(token, $event)">
+                    <fd-token
+                        [readOnly]="readonly || disabled"
+                        [disabled]="disabled"
+                        (onCloseClick)="removeToken(token, $event)"
+                    >
                         {{ token.label }}
                     </fd-token>
                 }
