@@ -1,3 +1,13 @@
+## 0.66.2-rc.17 (2026-12-11)
+
+### 🩹 Fixes
+
+- **core:** preserve shellbar branding semantics and configured activation ([#14725](https://github.com/SAP/fundamental-ngx/pull/14725))
+
+### ❤️ Thank You
+
+- deno
+
 ## 0.66.2-rc.16 (2026-12-11)
 
 ### 🚀 Features
