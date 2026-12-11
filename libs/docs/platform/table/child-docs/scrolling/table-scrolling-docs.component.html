@@ -38,9 +38,8 @@
 </ul>
 
 <p>
-    Additionally, you may set the <code>renderAhead</code> input property to specify how many rows should be rendered
-    ahead of the current viewport. Default is 20. Or control the table <code>state</code> on the application level to
-    control for example a scrolling position so it can be properly restored.
+    You may also control the table <code>state</code> on the application level to control for example a scrolling
+    position so it can be properly restored.
 </p>
 
 <p>
@@ -65,23 +64,31 @@
 <separator></separator>
 
 <fd-docs-section-title id="virtual-scroll-whole-rows" componentName="table/scrolling"
-    >Virtual Scroll - Scrolling Whole Rows</fd-docs-section-title
+    >Virtual Scroll - Pixel-by-Pixel Scrolling</fd-docs-section-title
 >
 <p>
-    Virtual scrolling can be further enhanced by setting the <code>[scrollWholeRows]</code> input to true. This will
-    change the behavior of virtual scrolling both behind the scenes and for the user. This will only render to the DOM
-    the rows which will actually be visible to the user. The <code>[renderAhead]</code> property no longer applies. It
-    changes the functionality of the table by scrolling entire rows when the user performs a scroll with the mousewheel
-    or with the scrollbar to the side of the container. In order to use this feature, all rows must have a shared, fixed
-    height. This height can be customized with the <code>[rowHeight]</code> property, or it will default to the current
-    content density. The height of rows will not expand depending on their content, but any truncated text will be
-    applied to the cell's title attribute.
+    By default, virtual scrolling scrolls entire rows when the user performs a scroll with the mousewheel or scrollbar
+    (<code>[scrollWholeRows]</code> defaults to true). This provides better performance by only rendering to the DOM the
+    rows which are actually visible to the user.
 </p>
-<p>Note that the <code>[scrollWholeRows]</code> feature can only be used if <code>[virtualScroll]="true"</code>.</p>
+<p>
+    However, you can set <code>[scrollWholeRows]="false"</code> to enable pixel-by-pixel scrolling instead. This
+    provides smoother scrolling but with slightly reduced performance as it renders additional rows specified by the
+    <code>[renderAhead]</code> property (default is 20). You may set the <code>renderAhead</code> input property to
+    specify how many rows should be rendered ahead of the current viewport to optimize performance. This example
+    demonstrates the pixel-by-pixel scrolling behavior when <code>[scrollWholeRows]</code> is explicitly set to false.
+</p>
+<p>
+    When using <code>[scrollWholeRows]="true"</code> (the default), all rows must have a shared, fixed height. This
+    height can be customized with the <code>[rowHeight]</code> property, or it will default to the current content
+    density. The height of rows will not expand depending on their content, but any truncated text will be applied to
+    the cell's title attribute.
+</p>
+<p>Note that both scrolling modes require <code>[virtualScroll]="true"</code>.</p>
 <component-example>
-    <fdp-platform-table-virtual-scroll-whole-row-example></fdp-platform-table-virtual-scroll-whole-row-example>
+    <fdp-platform-table-virtual-scroll-by-pixel-example></fdp-platform-table-virtual-scroll-by-pixel-example>
 </component-example>
-<code-example [exampleFiles]="virtualScrollWholeRowTableFiles"></code-example>
+<code-example [exampleFiles]="virtualScrollByPixelTableFiles"></code-example>
 
 <separator></separator>
 
