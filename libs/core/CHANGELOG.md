@@ -1,3 +1,13 @@
+## 0.66.2-rc.16 (2026-12-11)
+
+### 🚀 Features
+
+- **core, platform:** add readonly state to multi-input and multi-combobox ([#14718](https://github.com/SAP/fundamental-ngx/pull/14718))
+
+### ❤️ Thank You
+
+- Inna Atanasova @InnaAtanasova
+
 ## 0.66.2-rc.15 (2026-12-11)
 
 ### 🚀 Features
