@@ -13,14 +13,11 @@ import {
     DestroyRef,
     ElementRef,
     EventEmitter,
-    HostAttributeToken,
     Input,
     NgZone,
     OnDestroy,
-    OnInit,
     Output,
     QueryList,
-    Renderer2,
     TemplateRef,
     ViewChild,
     ViewEncapsulation,
@@ -58,7 +55,8 @@ import { FD_SHELLBAR_COMPONENT, FD_SHELLBAR_SEARCH_COMPONENT } from './tokens';
     encapsulation: ViewEncapsulation.None,
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: {
-        '[attr.role]': '_hostRole()'
+        '[attr.role]': 'role() || null',
+        '[attr.aria-label]': '_hostAriaLabel()'
     },
     providers: [
         {
@@ -75,7 +73,7 @@ import { FD_SHELLBAR_COMPONENT, FD_SHELLBAR_SEARCH_COMPONENT } from './tokens';
         ContentDensityDirective
     ]
 })
-export class ShellbarComponent implements OnInit, AfterContentInit, AfterViewInit, OnDestroy {
+export class ShellbarComponent implements AfterContentInit, AfterViewInit, OnDestroy {
     /** Size of Shellbar component 's' | 'm' | 'l' | 'xl' */
     @Input()
     set size(value: ShellbarSizes | undefined) {
@@ -205,10 +203,14 @@ export class ShellbarComponent implements OnInit, AfterContentInit, AfterViewIni
      * Accessible role. No role is applied by default.
      * Use "banner" when this shellbar owns the page's top-level banner landmark.
      * Use "group" when embedded in page content or an outer header that already owns the banner.
+     * Bind through role / aria-label; host [attr.*] bindings are not supported.
      */
     readonly role = input<string | undefined>(undefined);
 
-    /** Accessible name when a role is set. Defaults to the localized shellbar label. */
+    /**
+     * Accessible name. Always applied when provided; defaults to the localized shellbar label when a role is set.
+     * Bind through role / aria-label; host [attr.*] bindings are not supported.
+     */
     readonly ariaLabel = input<string | undefined>(undefined, { alias: 'aria-label' });
 
     /** @hidden */
@@ -222,6 +224,9 @@ export class ShellbarComponent implements OnInit, AfterContentInit, AfterViewIni
 
     /** @hidden */
     protected readonly shellbarLabel = resolveTranslationSignal('coreShellbar.shellbarLabel');
+
+    /** @hidden */
+    protected readonly _hostAriaLabel = computed(() => this.ariaLabel() ?? (this.role() ? this.shellbarLabel() : null));
 
     /**
      * @hidden
@@ -367,36 +372,6 @@ export class ShellbarComponent implements OnInit, AfterContentInit, AfterViewIni
     /** @hidden */
     private readonly _interactivityChecker = inject(InteractivityChecker);
 
-    private readonly _hostElement = inject<ElementRef<HTMLElement>>(ElementRef);
-
-    private readonly _renderer = inject(Renderer2);
-
-    private readonly _staticAriaLabel = inject(new HostAttributeToken('aria-label'), { optional: true });
-
-    private _ownedRole: string | null = null;
-
-    private _consumerAriaLabel: string | null = null;
-
-    private _ariaLabelObserver: MutationObserver | null = null;
-
-    constructor() {
-        const host = this._hostElement.nativeElement;
-        if (typeof MutationObserver !== 'undefined') {
-            this._ariaLabelObserver = new MutationObserver((mutations) => {
-                this._captureConsumerAriaLabel(mutations);
-                this._applyHostAriaLabel(host.getAttribute('role'));
-            });
-            this._ariaLabelObserver.observe(host, { attributes: true, attributeFilter: ['role', 'aria-label'] });
-        }
-    }
-
-    ngOnInit(): void {
-        // Static template names use the public input; observed attribute bindings retain independent ownership.
-        this._consumerAriaLabel =
-            this._staticAriaLabel === null ? this._hostElement.nativeElement.getAttribute('aria-label') : null;
-        this._captureConsumerAriaLabel(this._ariaLabelObserver?.takeRecords() ?? []);
-    }
-
     /** @hidden */
     ngAfterContentInit(): void {
         this.applyShellbarModeToCombobox();
@@ -430,7 +405,6 @@ export class ShellbarComponent implements OnInit, AfterContentInit, AfterViewIni
 
     /** @hidden */
     ngOnDestroy(): void {
-        this._ariaLabelObserver?.disconnect();
         this._searchSubmitSubscription?.unsubscribe();
         this._searchPortalOutlet?.dispose();
     }
@@ -585,47 +559,6 @@ export class ShellbarComponent implements OnInit, AfterContentInit, AfterViewIni
         if (nextElement) {
             nextElement.focus();
         }
-    }
-
-    /** @hidden */
-    protected _hostRole(): string | null {
-        let role = this.role() ?? null;
-        const currentRole = this._hostElement.nativeElement.getAttribute('role');
-
-        if (role === null && currentRole !== this._ownedRole) {
-            role = currentRole;
-        } else {
-            this._ownedRole = role;
-        }
-
-        this._applyHostAriaLabel(role);
-        return role;
-    }
-
-    private _captureConsumerAriaLabel(mutations: MutationRecord[]): void {
-        if (mutations.some((mutation) => mutation.attributeName === 'aria-label')) {
-            this._consumerAriaLabel = this._hostElement.nativeElement.getAttribute('aria-label');
-        }
-    }
-
-    private _applyHostAriaLabel(role: string | null): void {
-        this._captureConsumerAriaLabel(this._ariaLabelObserver?.takeRecords() ?? []);
-        const label = this.ariaLabel();
-        const host = this._hostElement.nativeElement;
-        const name = role ? (label ?? this._consumerAriaLabel ?? this.shellbarLabel()) : this._consumerAriaLabel;
-
-        if (host.getAttribute('aria-label') === name) {
-            return;
-        }
-
-        if (name === null) {
-            this._renderer.removeAttribute(host, 'aria-label');
-        } else {
-            this._renderer.setAttribute(host, 'aria-label', name);
-        }
-
-        // Discard our write so even a same-valued consumer write has explicit ownership.
-        this._ariaLabelObserver?.takeRecords();
     }
 
     private _setupKeyboardNavigation(): void {

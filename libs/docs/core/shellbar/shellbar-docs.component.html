@@ -10,8 +10,11 @@
         <li>
             Use <code>role="group"</code> when the shellbar is embedded inside page content or an outer header that
             already owns the banner. The examples on this page are embedded in the documentation and do not own its
-            banner. When a role is set, the accessible name defaults to the localized shellbar label and can be
-            customized with <code>aria-label</code>.
+            banner. A custom <code>aria-label</code> is always applied. When a role is set and no
+            <code>aria-label</code> is given, the name defaults to the localized shellbar label. Use the
+            <code>role</code> and <code>aria-label</code> inputs (static or bound), rather than unsupported host
+            <code>[attr.role]</code> / <code>[attr.aria-label]</code>
+            bindings.
         </li>
         <li>The shellbar is fluid and responsive by default with proper margins and padding built in.</li>
         <li>The shellbar actions are duplicated into the overflow menu on mobile screens.</li>

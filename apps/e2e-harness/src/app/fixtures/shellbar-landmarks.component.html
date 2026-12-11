@@ -15,53 +15,8 @@
         </fd-shellbar-actions>
     </fd-shellbar>
 }
-<fd-shellbar
-    [attr.aria-label]="consumerLabel()"
-    [attr.role]="consumerRole()"
-    data-testid="landmark-consumer-attrs"
-></fd-shellbar>
-<fd-shellbar [attr.role]="consumerRole()" data-testid="landmark-attribute-role"></fd-shellbar>
-<fd-shellbar [attr.role]="consumerRole()" [aria-label]="label()" data-testid="landmark-mixed-bindings"></fd-shellbar>
-<fd-shellbar
-    role="group"
-    [attr.aria-label]="lateConsumerLabel()"
-    data-testid="landmark-late-consumer-name"
-></fd-shellbar>
-<fd-shellbar
-    [role]="consumerRole()"
-    aria-label="Static custom name"
-    data-testid="landmark-static-role-name"
-></fd-shellbar>
-<fd-shellbar aria-label="Static custom name" data-testid="landmark-static-roleless-name"></fd-shellbar>
-<fd-shellbar
-    [role]="consumerRole()"
-    aria-label="Static input name"
-    [attr.aria-label]="consumerLabel()"
-    data-testid="landmark-static-input-and-attribute"
-></fd-shellbar>
 <button data-testid="landmark-toggle" (click)="wrapper.set(!wrapper())">Toggle wrapper</button>
 <button data-testid="landmark-custom-label" (click)="label.set('Workspace tools')">Set custom label</button>
 <button data-testid="landmark-default-label" (click)="label.set(undefined)">Use default label</button>
 <button data-testid="landmark-role" (click)="role.set(role() === 'banner' ? 'group' : 'banner')">Toggle role</button>
 <button data-testid="landmark-clear-role" (click)="role.set(undefined)">Remove role</button>
-<button
-    data-testid="landmark-consumer-update"
-    (click)="consumerRole.set('navigation'); consumerLabel.set('Workspace navigation')"
->
-    Update consumer attributes
-</button>
-<button data-testid="landmark-consumer-clear" (click)="consumerRole.set(undefined); consumerLabel.set(undefined)">
-    Remove consumer attributes
-</button>
-<button data-testid="landmark-consumer-restore-role" (click)="consumerRole.set('group')">Restore consumer role</button>
-<button data-testid="landmark-consumer-clear-role-only" (click)="consumerRole.set(undefined)">
-    Clear consumer role
-</button>
-<button data-testid="landmark-translate" (click)="translateLabel()">Translate generated names</button>
-<button data-testid="landmark-late-name" (click)="lateConsumerLabel.set('Shellbar')">Set equal consumer name</button>
-<button data-testid="landmark-late-name-translated" (click)="lateConsumerLabel.set('Application header')">
-    Set equal translated consumer name
-</button>
-<button data-testid="landmark-late-name-clear" (click)="lateConsumerLabel.set(undefined)">
-    Clear late consumer name
-</button>

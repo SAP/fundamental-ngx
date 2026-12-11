@@ -192,98 +192,10 @@ test('core/shellbar consumer label and role inputs update without remounting', a
     await expect(shellbar).toHaveAccessibleName('Workspace tools');
     await page.getByTestId('landmark-clear-role').click();
     await expect(shellbar).not.toHaveAttribute('role');
-    await expect(shellbar).not.toHaveAttribute('aria-label');
+    await expect(shellbar).toHaveAttribute('aria-label', 'Workspace tools');
     await page.getByTestId('landmark-role').click();
     await expect(shellbar).toHaveRole('banner');
     await expect(shellbar).toHaveAccessibleName('Workspace tools');
-});
-
-test('core/shellbar consumer attr-bound role and name retain initial, updated, and removed values', async ({
-    page
-}) => {
-    await page.goto('/__e2e/shellbar/landmarks');
-    const shellbar = page.getByTestId('landmark-consumer-attrs');
-
-    await expect(shellbar).toHaveAttribute('role', 'group');
-    await expect(shellbar).toHaveAttribute('aria-label', 'Consumer tools');
-
-    await page.getByTestId('landmark-consumer-update').click();
-    await expect(shellbar).toHaveAttribute('role', 'navigation');
-    await expect(shellbar).toHaveAttribute('aria-label', 'Workspace navigation');
-
-    await page.getByTestId('landmark-consumer-clear').click();
-    await expect(shellbar).not.toHaveAttribute('role');
-    await expect(shellbar).not.toHaveAttribute('aria-label');
-});
-
-test('core/shellbar attribute-bound role gets a localized name through role removal and restoration', async ({
-    page
-}) => {
-    await page.goto('/__e2e/shellbar/landmarks');
-    const shellbar = page.getByTestId('landmark-attribute-role');
-    await expect(shellbar).toHaveRole('group');
-    await expect(shellbar).toHaveAccessibleName('Shellbar');
-
-    await page.getByTestId('landmark-translate').click();
-    await expect(shellbar).toHaveAccessibleName('Application header');
-    await page.getByTestId('landmark-consumer-clear').click();
-    await expect(shellbar).not.toHaveAttribute('role');
-    await expect(shellbar).not.toHaveAttribute('aria-label');
-    await page.getByTestId('landmark-consumer-restore-role').click();
-    await expect(shellbar).toHaveRole('group');
-    await expect(shellbar).toHaveAccessibleName('Application header');
-});
-
-test('core/shellbar dynamic component name works with an attribute-bound role', async ({ page }) => {
-    await page.goto('/__e2e/shellbar/landmarks');
-    const shellbar = page.getByTestId('landmark-mixed-bindings');
-    await expect(shellbar).toHaveAccessibleName('Shellbar');
-    await page.getByTestId('landmark-custom-label').click();
-    await expect(shellbar).toHaveAccessibleName('Workspace tools');
-    await page.getByTestId('landmark-translate').click();
-    await expect(shellbar).toHaveAccessibleName('Workspace tools');
-    await page.getByTestId('landmark-default-label').click();
-    await expect(shellbar).toHaveAccessibleName('Application header');
-});
-
-test('core/shellbar static input name clears with its role while an independent attribute name is preserved', async ({
-    page
-}) => {
-    await page.goto('/__e2e/shellbar/landmarks');
-    const staticName = page.getByTestId('landmark-static-role-name');
-    const rolelessName = page.getByTestId('landmark-static-roleless-name');
-    const independentName = page.getByTestId('landmark-static-input-and-attribute');
-    await expect(staticName).toHaveAccessibleName('Static custom name');
-    await expect(rolelessName).not.toHaveAttribute('role');
-    await expect(rolelessName).not.toHaveAttribute('aria-label');
-    await expect(independentName).toHaveAccessibleName('Static input name');
-
-    await page.getByTestId('landmark-consumer-clear-role-only').click();
-    await expect(staticName).not.toHaveAttribute('role');
-    await expect(staticName).not.toHaveAttribute('aria-label');
-    await expect(independentName).not.toHaveAttribute('role');
-    await expect(independentName).toHaveAttribute('aria-label', 'Consumer tools');
-
-    await page.getByTestId('landmark-consumer-clear').click();
-    await expect(independentName).not.toHaveAttribute('aria-label');
-    await page.getByTestId('landmark-consumer-restore-role').click();
-    await expect(staticName).toHaveRole('group');
-    await expect(staticName).toHaveAccessibleName('Static custom name');
-    await expect(independentName).toHaveAccessibleName('Static input name');
-});
-
-test('core/shellbar late equal-valued consumer name survives translation and clearing', async ({ page }) => {
-    await page.goto('/__e2e/shellbar/landmarks');
-    const shellbar = page.getByTestId('landmark-late-consumer-name');
-    await expect(shellbar).toHaveAccessibleName('Shellbar');
-    await page.getByTestId('landmark-late-name').click();
-    await page.getByTestId('landmark-translate').click();
-    await expect(shellbar).toHaveAccessibleName('Shellbar');
-    await page.getByTestId('landmark-late-name-clear').click();
-    await expect(shellbar).toHaveAccessibleName('Application header');
-    await page.getByTestId('landmark-late-name-translated').click();
-    await page.getByTestId('landmark-translate').click();
-    await expect(shellbar).toHaveAccessibleName('Application header');
 });
 
 for (const route of [
