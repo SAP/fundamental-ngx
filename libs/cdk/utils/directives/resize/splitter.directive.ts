@@ -142,7 +142,9 @@ export class SplitterDirective {
 
     /** @hidden host pointerdown handler — starts a drag; supports mouse, touch, and stylus. */
     protected onPointerDown(event: PointerEvent): void {
-        if (this.disabled()) {
+        // Primary button / touch / pen contact only: a right-click must open the context menu,
+        // not start a drag.
+        if (this.disabled() || event.button !== 0) {
             return;
         }
         // Focus the host before preventDefault so keyboard nav works immediately after drag.
@@ -157,10 +159,15 @@ export class SplitterDirective {
         // of where the pointer moves, eliminating document-level listeners.
         el.setPointerCapture?.(pointerId);
         const horizontal = this.orientation() === 'horizontal';
-        let last = horizontal ? event.clientY : event.clientX;
         const growthSign = this._pointerGrowthSign();
 
         this.resizeStart.emit();
+
+        // Anchor the drag to where it began so the grip tracks the pointer 1:1: overshoot past
+        // min/max is not "lost", and reversing the direction starts moving the size again only
+        // once the pointer is back inside the allowed range.
+        const startPos = horizontal ? event.clientY : event.clientX;
+        const startSize = this.size();
 
         merge(
             fromEvent<PointerEvent>(el, 'pointermove'),
@@ -185,9 +192,7 @@ export class SplitterDirective {
                     return;
                 }
                 const pos = horizontal ? e.clientY : e.clientX;
-                const delta = (pos - last) * growthSign;
-                last = pos;
-                this._setSize(this.size() + delta);
+                this._setSize(startSize + (pos - startPos) * growthSign);
             });
     }
 

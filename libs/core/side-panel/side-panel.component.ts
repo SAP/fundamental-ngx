@@ -2,6 +2,7 @@ import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import {
     afterNextRender,
+    afterRenderEffect,
     booleanAttribute,
     Component,
     computed,
@@ -10,10 +11,12 @@ import {
     effect,
     ElementRef,
     inject,
+    Injector,
     input,
     linkedSignal,
     model,
     signal,
+    untracked,
     viewChild,
     viewChildren,
     ViewEncapsulation
@@ -37,11 +40,26 @@ import { SidePanelItemComponent } from './side-panel-item.component';
 export type SidePanelSide = 'left' | 'right';
 
 /**
+ * A CSS length the side panel can resolve to pixels itself: `px`, `rem` or a percentage of the
+ * panel's container (e.g. `'20rem'`, `'300px'`, `'90%'`). Other units (`em`, `vw`, …) are not supported.
+ */
+export type SidePanelSize = `${number}px` | `${number}rem` | `${number}%`;
+
+/**
  * Default width of the content panel when it is open alongside the collapsed (4.25rem cozy)
  * action bar: total 20rem footprint − 4.25rem bar = 15.75rem.  Matches
- * `$fd-side-panel-content-panel-default-width` in the SCSS.
+ * `$fd-side-panel-content-panel-default-width` in the SCSS. Internal — not part of the public API.
  */
-export const CONTENT_PANEL_OPEN_DEFAULT_WIDTH = '15.75rem';
+const CONTENT_PANEL_OPEN_DEFAULT_WIDTH: SidePanelSize = '15.75rem';
+
+/** Whether the keyboard event target is a text-editing surface that owns caret/word shortcuts. */
+function isEditableTarget(target: EventTarget | null): boolean {
+    const el = target as HTMLElement | null;
+    if (!el || typeof el.tagName !== 'string') {
+        return false;
+    }
+    return el.isContentEditable === true || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName);
+}
 
 /** Fallback root font size (px) when `getComputedStyle` returns 0. */
 const DEFAULT_ROOT_FONT_PX = 16;
@@ -58,7 +76,7 @@ export type SidePanelMode = 'collapsed' | 'expanded';
 
 /**
  * The Side Panel is a container anchored to an edge of the page. It is reached through a
- * vertical action bar — a `toolbar` wrapping a `listbox` of `option` items, one per content group.
+ * vertical action bar — a `toolbar` wrapping a vertical `menubar` of `menuitem`s, one per content group.
  *
  * Supports collapsed (icons-only) and expanded (icons + labels) action bar modes, a
  * slide-in content panel, automatic overflow into a popover, and full keyboard navigation.
@@ -93,8 +111,6 @@ export type SidePanelMode = 'collapsed' | 'expanded';
     providers: [contentDensityObserverProviders()],
     host: {
         '[class]': 'hostClasses()',
-        '[attr.role]': "'region'",
-        '[attr.aria-label]': 'sidePanelLabel()',
         '[style.--fd-side-panel-content-panel-width]': 'contentPanelWidthStyle()',
         '(keydown)': 'onHostKeydown($event)',
         '(keydown.escape)': 'onEscape($event)'
@@ -105,7 +121,7 @@ export class SidePanelComponent {
     readonly side = input<SidePanelSide>('right');
 
     /**
-     * Accessible label for the action group listbox.
+     * Accessible label for the action bar (toolbar and overflow menu).
      * Defaults to the i18n translation of "Actions" when not provided.
      */
     readonly ariaLabel = input<string>();
@@ -122,28 +138,37 @@ export class SidePanelComponent {
     /**
      * Width of the panel when the action bar is in expanded (icons + labels) mode with no open
      * content panel — e.g. `'20rem'` or `'300px'`. Also used as the "Reset to Default Width"
-     * target in expanded-bar mode.
+     * target in expanded-bar mode, and as the content panel width in single-action mode.
      *
-     * When the content panel is open alongside the collapsed action bar, the default width is
-     * instead `CONTENT_PANEL_OPEN_DEFAULT_WIDTH` (`15.75rem`), derived from the fundamental-styles
-     * SCSS, and is not affected by this input.
+     * When the content panel is open alongside the collapsed action bar (multi-action), its
+     * default width is fixed at `15.75rem` (20rem total footprint − the 4.25rem bar) and is not
+     * affected by this input.
      */
-    readonly defaultWidth = input<string>('20rem');
+    readonly defaultWidth = input<SidePanelSize>('20rem');
 
     /**
      * Minimum width of the content panel (CSS value, e.g. `'15rem'`).
      * The user cannot resize the panel narrower than this.
      */
-    readonly minWidth = input<string>('15rem');
+    readonly minWidth = input<SidePanelSize>('15rem');
 
     /**
      * Maximum width of the content panel (CSS value, e.g. `'90%'`).
      * The user cannot resize the panel wider than this.
      */
-    readonly maxWidth = input<string>('90%');
+    readonly maxWidth = input<SidePanelSize>('90%');
 
     /** Whether the content panel can be resized by the user (drag / keyboard / width menu / double-click). */
     readonly resizable = input(false, { transform: booleanAttribute });
+
+    /**
+     * Enables the global `Shift`+`Cmd`/`Ctrl`+`P` shortcut that expands/collapses the action bar,
+     * from anywhere on the page. Off by default because it is page-wide: enable it on **one** panel
+     * per page. It is ignored while typing in editable fields and when another handler already
+     * handled the event. Note that some browsers reserve this combination (e.g. a private window
+     * in Firefox).
+     */
+    readonly toggleShortcut = input(false, { transform: booleanAttribute });
 
     /** Arrow-key resize step in px. */
     readonly resizeStep = input<number>(10);
@@ -222,6 +247,9 @@ export class SidePanelComponent {
     /** @hidden Index of the action-container that currently shows a focus ring, or -1. */
     protected readonly focusedContainerIndex = signal(-1);
 
+    /** @hidden Content template of the currently active group, rendered in the content panel body. */
+    protected readonly activeGroupContent = computed(() => this._activeItem()?.content()?.templateRef);
+
     /** @hidden Label of the currently active group, used as the content panel's accessible name. */
     protected readonly activeGroupLabel = computed(() => this._activeItem()?.label() ?? '');
 
@@ -283,7 +311,7 @@ export class SidePanelComponent {
     protected readonly resizeResetLabel = resolveTranslationSignal('coreSidePanel.resizeResetToDefault');
     /** @hidden */
     protected readonly resizeSplitterLabel = resolveTranslationSignal('coreSidePanel.resizeSplitterLabel');
-    /** @hidden Fallback accessible name for the action bar listbox when ariaLabel is not provided. */
+    /** @hidden Fallback accessible name for the action bar when ariaLabel is not provided. */
     protected readonly actionsLabel = resolveTranslationSignal('coreSidePanel.actionsLabel');
 
     /**
@@ -358,15 +386,17 @@ export class SidePanelComponent {
         return this.open() && !this.isSingleAction() ? CONTENT_PANEL_OPEN_DEFAULT_WIDTH : this.defaultWidth();
     });
 
-    /** @hidden Action option (`<li role="option">`) elements, in projection order. */
+    /** @hidden Action menu item (`<li role="menuitem">`) elements, in projection order. */
     private readonly _actionOptions = viewChildren<ElementRef<HTMLLIElement>>('actionOption');
 
     private readonly _actionBar = viewChild<ElementRef<HTMLDivElement>>('actionBar');
+    private readonly _mainContainer = viewChild<ElementRef<HTMLElement>>('mainContainer');
     private readonly _contentPanelClose = viewChild<ElementRef<HTMLButtonElement>>('contentPanelClose');
     private readonly _navArrowRef = viewChild<ElementRef<HTMLButtonElement>>('navArrow');
     private readonly _overflowToggleRef = viewChild<ElementRef<HTMLButtonElement>>('overflowToggle');
     private readonly _overflowMenuRef = viewChild<MenuComponent>('overflowMenu');
     private readonly _destroyRef = inject(DestroyRef);
+    private readonly _injector = inject(Injector);
     private readonly _liveAnnouncer = inject(LiveAnnouncer);
     private readonly _document = inject(DOCUMENT);
     private readonly _elementRef = inject(ElementRef);
@@ -374,6 +404,8 @@ export class SidePanelComponent {
     private readonly _navContainerH = signal(0);
     private readonly _itemContainerH = signal(0);
     private readonly _itemGapPx = signal(0);
+    /** @hidden Width of the panel's container; changes re-measure the percentage-based resize bounds. */
+    private readonly _containerWidth = signal(0);
 
     private readonly _rtlService = inject(RtlService, { optional: true });
     private readonly _isRtl = computed(() => this._rtlService?.rtl() ?? false);
@@ -414,17 +446,28 @@ export class SidePanelComponent {
     private _overflowLabelWasOpenAtPointerDown = false;
 
     constructor() {
-        // Shift+Cmd/Ctrl+P is a global expand/collapse shortcut — it must work regardless of
-        // where focus is, so it listens on the document. A host-level listener would only fire
-        // when focus is already inside the panel, which is almost never the case for this shortcut.
-        const onDocumentKeydown = (event: KeyboardEvent): void => {
-            if (event.shiftKey && (event.metaKey || event.ctrlKey) && event.code === 'KeyP') {
-                event.preventDefault();
-                this.toggleNavArrow();
+        // Shift+Cmd/Ctrl+P is an opt-in, page-wide expand/collapse shortcut — it must work regardless
+        // of where focus is, so it listens on the document. It is skipped for editable targets and
+        // events another handler already consumed.
+        effect((onCleanup) => {
+            if (!this.toggleShortcut()) {
+                return;
             }
-        };
-        this._document.addEventListener('keydown', onDocumentKeydown);
-        this._destroyRef.onDestroy(() => this._document.removeEventListener('keydown', onDocumentKeydown));
+            const onDocumentKeydown = (event: KeyboardEvent): void => {
+                if (
+                    event.shiftKey &&
+                    (event.metaKey || event.ctrlKey) &&
+                    event.code === 'KeyP' &&
+                    !event.defaultPrevented &&
+                    !isEditableTarget(event.target)
+                ) {
+                    event.preventDefault();
+                    this.toggleNavArrow();
+                }
+            };
+            this._document.addEventListener('keydown', onDocumentKeydown);
+            onCleanup(() => this._document.removeEventListener('keydown', onDocumentKeydown));
+        });
 
         // When the overflow menu closes without an item being selected (e.g. Escape or
         // outside click) clear the stale-keyup guard so subsequent Enter presses work.
@@ -435,56 +478,66 @@ export class SidePanelComponent {
             }
         });
 
-        // Seed resize bounds + current width as soon as the splitter first appears (or re-appears
-        // after a mode switch), so ARIA and keyboard interactions work immediately.
-        // contentPanelWidthPx() === null is the gate: it's reset to null by the linkedSignal on
-        // every open() transition, so this fires once per mode (content-panel and expanded-bar).
-        // When the content panel is expected (open = true), also wait for its element to be in the
-        // DOM (contentPanelRef truthy), so measureBounds reads the content panel, not the action bar.
-        effect(() => {
-            const splitterVisible = this.showSplitter();
-            const widthPx = this.contentPanelWidthPx();
-            const isOpen = this.open();
-            const panelRef = this.contentPanelRef();
-
-            if (!splitterVisible || widthPx !== null) {
-                return;
+        // Seed and refresh the resize bounds + current width while the splitter is shown. This is a
+        // layout read, so it runs in the `read` phase after the DOM is up to date (and never during
+        // SSR). It re-runs only when something that affects the bounds changes — the splitter
+        // appearing, the size inputs, the density, the open/mode state or the container width — not
+        // on every keyboard resize step.
+        afterRenderEffect({
+            read: () => {
+                if (!this.showSplitter()) {
+                    return;
+                }
+                this._containerWidth();
+                this.minWidth();
+                this.maxWidth();
+                this.defaultWidth();
+                this.mode();
+                this.isSingleAction();
+                this.contentDensityObserver.isCompactSignal();
+                // When the content panel is expected, wait for its element so measureBounds reads the
+                // content panel, not the action bar.
+                if (this.open() && !this.contentPanelRef()) {
+                    return;
+                }
+                untracked(() => this.measureBounds());
             }
-            if (isOpen && !panelRef) {
-                return;
-            }
-            this.measureBounds();
         });
 
+        // Measure the action bar for overflow whenever the projected items (or density) change, so
+        // items arriving later — async data, single → multi — are accounted for.
+        afterRenderEffect({
+            read: () => {
+                const bar = this._actionBar()?.nativeElement;
+                this.items();
+                this.contentDensityObserver.isCompactSignal();
+                if (bar) {
+                    untracked(() => this._measureActionBar(bar));
+                }
+            }
+        });
+
+        // Re-measure the action bar when its own size changes.
+        afterRenderEffect({
+            read: (onCleanup) => {
+                const bar = this._actionBar()?.nativeElement;
+                if (!bar || typeof ResizeObserver === 'undefined') {
+                    return;
+                }
+                const observer = new ResizeObserver(() => this._measureActionBar(bar));
+                observer.observe(bar);
+                onCleanup(() => observer.disconnect());
+            }
+        });
+
+        // Track the container width so percentage-based bounds stay fresh when it resizes.
         afterNextRender(() => {
-            const bar = this._actionBar()?.nativeElement;
-            if (!bar) {
+            const container = this._elementRef.nativeElement.parentElement;
+            if (!container || typeof ResizeObserver === 'undefined') {
                 return;
             }
-
-            const measure = (): void => {
-                const style = getComputedStyle(bar);
-                const paddingBlockStart = parseFloat(style.paddingBlockStart) || 0;
-                const barGap = parseFloat(style.gap) || 0;
-                this._availBarHeight.set(bar.clientHeight - paddingBlockStart);
-
-                // The nav arrow sits outside the toolbar; the space it consumes before the
-                // item list is its own height plus the action-bar gap that follows it.
-                const navContainer = bar.querySelector<HTMLElement>('.fd-side-panel__nav-container');
-                this._navContainerH.set((navContainer?.offsetHeight ?? 0) + barGap);
-
-                // Item stride is driven by the listbox's own gap and first option height.
-                const list = bar.querySelector<HTMLElement>('.fd-side-panel__list');
-                this._itemGapPx.set(list ? parseFloat(getComputedStyle(list).gap) || 0 : 0);
-
-                const firstItemContainer = list?.querySelector<HTMLElement>('.fd-side-panel__action-container');
-                this._itemContainerH.set(firstItemContainer?.offsetHeight ?? 0);
-            };
-
-            const observer = new ResizeObserver(measure);
-            observer.observe(bar);
-            measure();
-
+            const observer = new ResizeObserver(() => this._containerWidth.set(container.clientWidth));
+            observer.observe(container);
             this._destroyRef.onDestroy(() => observer.disconnect());
         });
     }
@@ -492,8 +545,8 @@ export class SidePanelComponent {
     /**
      * @hidden Handle nav arrow click.
      * - Multi-action: toggles `mode` between `'collapsed'` and `'expanded'`.
-     *   When expanding, the content panel is closed (and its open state is saved);
-     *   when collapsing, the content panel is restored if it was open before expanding.
+     *   Expanding closes the content panel and clears the active item (nothing is active while the
+     *   labelled bar is shown); collapsing does not restore it.
      * - Single-action: toggles `open` and sets `activeItem` to the single item (or clears it).
      */
     protected toggleNavArrow(): void {
@@ -509,19 +562,18 @@ export class SidePanelComponent {
                 // Opening hides the action bar (display:none), so the nav arrow would lose
                 // focus to <body> — moving it off the host and breaking Esc. Move focus into
                 // the content panel (its close button) so keyboard handling stays in the panel.
-                requestAnimationFrame(() => {
-                    this._contentPanelClose()?.nativeElement.focus();
+                afterNextRender(() => this._contentPanelClose()?.nativeElement.focus(), {
+                    injector: this._injector
                 });
             } else {
                 // Focus returns to the action bar nav arrow after the panel closes.
-                // rAF waits for the CSS display:none on the action bar to be cleared.
-                requestAnimationFrame(() => {
-                    this._navArrowRef()?.nativeElement.focus();
-                });
+                // Waiting for the next render lets the CSS display:none on the action bar clear.
+                afterNextRender(() => this._navArrowRef()?.nativeElement.focus(), { injector: this._injector });
             }
         } else {
             if (this.mode() === 'collapsed') {
                 this.open.set(false);
+                this.activeItem.set(null);
                 this.mode.set('expanded');
             } else {
                 this._collapseExpandedBar();
@@ -579,9 +631,10 @@ export class SidePanelComponent {
         // Derive current slot from DOM focus so stale focusedIndex() (reset by ResizeObserver)
         // never causes navigation to jump back to item 0 mid-sequence.
         const options = this._actionOptions();
-        const domFocusedIndex = options.findIndex((o) => o.nativeElement === document.activeElement);
+        const activeElement = this._document.activeElement;
+        const domFocusedIndex = options.findIndex((o) => o.nativeElement === activeElement);
         const currentSlot =
-            hasOverflow && document.activeElement === this._overflowToggleRef()?.nativeElement
+            hasOverflow && activeElement === this._overflowToggleRef()?.nativeElement
                 ? visible
                 : domFocusedIndex >= 0
                   ? domFocusedIndex
@@ -629,14 +682,19 @@ export class SidePanelComponent {
      * @hidden Host-level focus navigation (requires focus inside the panel):
      * `F6` / `Shift`+`F6` / `Cmd`/`Ctrl`+`Arrow` move focus between the action bar and the
      * open content panel (multi-action only — in single-action the bar is hidden while open).
-     * The global `Shift`+`Cmd`/`Ctrl`+`P` expand/collapse shortcut is handled by a document
-     * listener set up in the constructor.
+     * `Cmd`/`Ctrl`+`Arrow` is left alone for editable fields and the main slot, where it is
+     * caret/word navigation. The opt-in global `Shift`+`Cmd`/`Ctrl`+`P` expand/collapse shortcut
+     * (`toggleShortcut`) is handled by a document listener set up in the constructor.
      */
     protected onHostKeydown(event: KeyboardEvent): void {
         const isF6 = event.key === 'F6';
         const isModArrow =
             (event.metaKey || event.ctrlKey) && (event.key === 'ArrowLeft' || event.key === 'ArrowRight');
-        if (this.isSingleAction() || !this.open() || (!isF6 && !isModArrow)) {
+        if (this.isSingleAction() || !this.open() || (!isF6 && !isModArrow) || event.defaultPrevented) {
+            return;
+        }
+        const target = event.target as Node | null;
+        if (isModArrow && (isEditableTarget(target) || this._mainContainer()?.nativeElement.contains(target))) {
             return;
         }
         const panel = this.contentPanelRef()?.nativeElement;
@@ -644,7 +702,7 @@ export class SidePanelComponent {
             return;
         }
         event.preventDefault();
-        if (panel.contains(document.activeElement)) {
+        if (panel.contains(this._document.activeElement)) {
             // Move focus back to the active option (or the overflow toggle when it's hidden).
             const index = this._activeItemIndex();
             if (index > -1 && index >= this.visibleItemCount()) {
@@ -694,6 +752,10 @@ export class SidePanelComponent {
 
     /** @hidden Escape key handler (host-level): close content panel when open, or collapse expanded mode. */
     protected onEscape(event: Event): void {
+        // Escape that already dismissed something inside (combobox list, popover, …) is not ours.
+        if (event.defaultPrevented) {
+            return;
+        }
         if (this.open()) {
             event.preventDefault();
             if (this.isSingleAction()) {
@@ -723,20 +785,22 @@ export class SidePanelComponent {
         const container = host.parentElement ?? host;
         const containerWidth = container.clientWidth || host.clientWidth;
         const rootFontPx =
-            parseFloat(getComputedStyle(this._document.documentElement).fontSize) || DEFAULT_ROOT_FONT_PX;
-        const resolve = (value: string, fallback: number): number => {
+            parseFloat(this._document.defaultView?.getComputedStyle(this._document.documentElement).fontSize ?? '') ||
+            DEFAULT_ROOT_FONT_PX;
+        const resolve = (value: string | undefined): number | undefined => {
             const v = (value ?? '').trim();
-            if (!v) {
-                return fallback;
+            const n = parseFloat(v);
+            if (!Number.isFinite(n)) {
+                return undefined;
             }
             if (v.endsWith('%')) {
-                return (parseFloat(v) / 100) * containerWidth;
+                return (n / 100) * containerWidth;
             }
             if (v.endsWith('rem')) {
-                return parseFloat(v) * rootFontPx;
+                return n * rootFontPx;
             }
-            const n = parseFloat(v);
-            return Number.isFinite(n) ? n : fallback;
+            // `px` — the only other unit `SidePanelSize` allows.
+            return v.endsWith('px') ? n : undefined;
         };
         // Content panel open → honour the user-configured minWidth.
         // Expanded bar mode → use the natural collapsed-bar width as minimum so the
@@ -744,13 +808,13 @@ export class SidePanelComponent {
         const isCompact = this.contentDensityObserver.isCompactSignal();
         const collapsedBarWidthPx =
             (isCompact ? COLLAPSED_BAR_WIDTH_COMPACT_REM : COLLAPSED_BAR_WIDTH_COZY_REM) * rootFontPx;
-        const userMinPx = resolve(this.minWidth(), 0);
+        const userMinPx = resolve(this.minWidth()) ?? 0;
         this.resizeMinPx.set(this.open() ? userMinPx : collapsedBarWidthPx);
         // Keyboard Home targets the user's minWidth, not the drag floor (collapsed-bar width).
         // Passing `undefined` lets the directive fall back to `min` — same thing for the content panel
         // case where both values are already the user's minWidth.
         this.resizeKeyboardHomePx.set(this.open() ? undefined : userMinPx || undefined);
-        this.resizeMaxPx.set(resolve(this.maxWidth(), Infinity));
+        this.resizeMaxPx.set(resolve(this.maxWidth()) ?? Infinity);
         // When the content panel is open alongside the collapsed bar, its own default is
         // CONTENT_PANEL_OPEN_DEFAULT_WIDTH (= 20rem total − 4.25rem bar). In single-action the
         // bar hides when open, so the full defaultWidth() applies. In expanded-bar mode
@@ -758,7 +822,7 @@ export class SidePanelComponent {
         // "Reset to default" and the initial width seed so they stay consistent.
         const initialStyle =
             this.open() && !this.isSingleAction() ? CONTENT_PANEL_OPEN_DEFAULT_WIDTH : this.defaultWidth();
-        const defaultPx = resolve(initialStyle, target.offsetWidth);
+        const defaultPx = resolve(initialStyle) ?? target.offsetWidth;
         this.resizeDefaultPx.set(defaultPx);
         if (this.contentPanelWidthPx() === null) {
             // Use the CSS-string default rather than offsetWidth: Angular effects run before
@@ -767,9 +831,12 @@ export class SidePanelComponent {
         }
     }
 
-    /** @hidden Splitter drag started: measure bounds and flag resizing. */
+    /**
+     * @hidden Splitter drag started: flag resizing. Bounds are not re-measured here — the splitter
+     * also emits `resizeStart` for every keyboard step, and the bounds are kept fresh by the
+     * `afterRenderEffect` in the constructor (splitter shown, inputs, density, container resize).
+     */
     protected onResizeStart(): void {
-        this.measureBounds();
         this.isResizing.set(true);
     }
 
@@ -839,9 +906,12 @@ export class SidePanelComponent {
             : (this.contentPanelRef()?.nativeElement.offsetWidth ?? this.resizeDefaultPx());
     }
 
-    /** @hidden Toggle the active item: deactivates when already active, otherwise activates. */
+    /**
+     * @hidden Toggle the active item: deactivates when its panel is already open, otherwise activates.
+     * A stale `activeItem` with the panel closed counts as inactive, so clicking it re-opens the panel.
+     */
     private _setActiveItem(id: string): void {
-        const newActiveId = this.activeItem() === id ? null : id;
+        const newActiveId = this.open() && this.activeItem() === id ? null : id;
         this.activeItem.set(newActiveId);
         this.open.set(newActiveId !== null);
         // Selecting an item while expanded collapses the action bar so the
@@ -857,18 +927,25 @@ export class SidePanelComponent {
         this.mode.set('collapsed');
     }
 
-    /** @hidden Find the next non-disabled item index within the visible range, wrapping around. */
-    private _nextEnabledIndex(from: number, step: number): number {
-        const items = this.items();
-        const count = this.visibleItemCount(); // only navigate within visible items
-        let index = from;
-        for (let i = 0; i < count; i++) {
-            index = (index + step + count) % count;
-            if (!items[index].disabled()) {
-                return index;
-            }
-        }
-        return Math.max(0, Math.min(from, count - 1));
+    /** @hidden Read the action bar's geometry used to work out how many items fit before overflowing. */
+    private _measureActionBar(bar: HTMLElement): void {
+        const view = this._document.defaultView;
+        const style = view?.getComputedStyle(bar);
+        const paddingBlockStart = parseFloat(style?.paddingBlockStart ?? '') || 0;
+        const barGap = parseFloat(style?.gap ?? '') || 0;
+        this._availBarHeight.set(bar.clientHeight - paddingBlockStart);
+
+        // The nav arrow sits outside the toolbar; the space it consumes before the
+        // item list is its own height plus the action-bar gap that follows it.
+        const navContainer = bar.querySelector<HTMLElement>('.fd-side-panel__nav-container');
+        this._navContainerH.set((navContainer?.offsetHeight ?? 0) + barGap);
+
+        // Item stride is driven by the menubar's own gap and first item height.
+        const list = bar.querySelector<HTMLElement>('.fd-side-panel__list');
+        this._itemGapPx.set(list ? parseFloat(view?.getComputedStyle(list).gap ?? '') || 0 : 0);
+
+        const firstItemContainer = list?.querySelector<HTMLElement>('.fd-side-panel__action-container');
+        this._itemContainerH.set(firstItemContainer?.offsetHeight ?? 0);
     }
 
     /**

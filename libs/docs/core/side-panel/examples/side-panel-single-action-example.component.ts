@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, model } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { SidePanelModule } from '@fundamental-ngx/core/side-panel';
 
 @Component({
@@ -9,5 +9,5 @@ import { SidePanelModule } from '@fundamental-ngx/core/side-panel';
     imports: [SidePanelModule]
 })
 export class SidePanelSingleActionExampleComponent {
-    open = model(false);
+    open = signal(false);
 }

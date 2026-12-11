@@ -1,7 +1,7 @@
 <div class="side-panel-example__controls">
     <span>Panel side</span>
-    <fd-radio-button name="resizable-side-panel-side" value="right" [(ngModel)]="sideValue"> Right </fd-radio-button>
-    <fd-radio-button name="resizable-side-panel-side" value="left" [(ngModel)]="sideValue"> Left </fd-radio-button>
+    <fd-radio-button name="resizable-side-panel-side" value="right" [(ngModel)]="side"> Right </fd-radio-button>
+    <fd-radio-button name="resizable-side-panel-side" value="left" [(ngModel)]="side"> Left </fd-radio-button>
 </div>
 <div class="side-panel-example">
     <fd-side-panel
@@ -17,10 +17,7 @@
         <fd-side-panel-main>
             <div class="side-panel-example__main-content">
                 <h2>Main Content</h2>
-                <p>
-                    The panel pushes this area aside when the component is wide enough (≥1024 px); in narrower
-                    containers it overlays instead.
-                </p>
+                <p>The panel is part of the layout: opening its content panel pushes this area aside.</p>
                 <p>Drag the splitter bar (or use Arrow keys / right-click the bar) to resize the panel.</p>
                 <button fd-button (click)="activeItem.set('filters'); open.set(true)">Open Filters</button>
             </div>

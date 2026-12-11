@@ -2,8 +2,8 @@ import { Component, ViewEncapsulation } from '@angular/core';
 
 /**
  * The main (page) content region of a side panel. Required — wrap the page content that
- * should sit beside the side panel in push mode (≥1024 px) or beneath the floating content
- * panel in overlay mode (<1024 px).
+ * should sit beside the side panel. The side panel's content panel is part of the layout and
+ * pushes this region aside when it opens.
  *
  * Exactly one `fd-side-panel-main` per side panel is supported.
  *

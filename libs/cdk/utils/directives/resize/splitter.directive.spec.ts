@@ -144,6 +144,37 @@ describe('SplitterDirective', () => {
             expect(fixture.componentInstance.size).toBe(400);
         });
 
+        it('keeps the size anchored to the pointer after overshooting max (no desync on reversal)', () => {
+            bar.dispatchEvent(new PointerEvent('pointerdown', { clientX: 500, pointerId: 1, bubbles: true }));
+
+            // Pointer travels +460 px while size clamps at max (400)
+            bar.dispatchEvent(new PointerEvent('pointermove', { clientX: 960, pointerId: 1 }));
+            fixture.detectChanges();
+            expect(fixture.componentInstance.size).toBe(400);
+
+            // Reverse by 100 px: the pointer is still 360 px right of where it started, so the
+            // size must stay at max. An incremental delta would wrongly shrink it to 300.
+            bar.dispatchEvent(new PointerEvent('pointermove', { clientX: 860, pointerId: 1 }));
+            fixture.detectChanges();
+            expect(fixture.componentInstance.size).toBe(400);
+
+            // Back to +100 px from start -> 200 + 100
+            bar.dispatchEvent(new PointerEvent('pointermove', { clientX: 600, pointerId: 1 }));
+            fixture.detectChanges();
+            expect(fixture.componentInstance.size).toBe(300);
+        });
+
+        it('ignores non-primary mouse buttons (right-click must not start a drag)', () => {
+            bar.dispatchEvent(
+                new PointerEvent('pointerdown', { clientX: 500, pointerId: 1, button: 2, bubbles: true })
+            );
+            expect(fixture.componentInstance.startCount).toBe(0);
+
+            bar.dispatchEvent(new PointerEvent('pointermove', { clientX: 540, pointerId: 1 }));
+            fixture.detectChanges();
+            expect(fixture.componentInstance.size).toBe(200);
+        });
+
         it('lostpointercapture ends the drag so subsequent pointermove has no effect', () => {
             bar.dispatchEvent(new PointerEvent('pointerdown', { clientX: 500, pointerId: 1, bubbles: true }));
             expect(fixture.componentInstance.startCount).toBe(1);

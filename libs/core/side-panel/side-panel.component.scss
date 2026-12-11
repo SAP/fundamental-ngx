@@ -478,13 +478,12 @@ $fd-side-panel-item-gap: 2rem;
         overflow: hidden;
     }
 
-    // Content panel ordering in the flex flow.
-    // order: -1 places the content panel before the action bar (right panel: bar is at inline-end).
+    // Content panel placement: the DOM already follows the visual order for each side (see the
+    // template), so no CSS `order` is needed.
     // clip-path: clip the action-bar-facing shadow so the two box-shadows don't overlap.
     // Single-action mode is excluded via :not() — the action bar is hidden there, so
     // all four content-panel corners must remain rounded with no clipping.
     &--right &__content-panel {
-        order: -1;
         border-start-start-radius: var(--sapTile_BorderCornerRadius, 0.5rem);
         border-end-start-radius: var(--sapTile_BorderCornerRadius, 0.5rem);
     }
@@ -498,7 +497,6 @@ $fd-side-panel-item-gap: 2rem;
     }
 
     &--left &__content-panel {
-        order: 1;
         border-start-end-radius: var(--sapTile_BorderCornerRadius, 0.5rem);
         border-end-end-radius: var(--sapTile_BorderCornerRadius, 0.5rem);
     }
@@ -607,12 +605,14 @@ $fd-side-panel-item-gap: 2rem;
     }
 }
 
-// Right-docked: main content sits at the inline-start (before the panel).
-.fd-side-panel--right .fd-side-panel__main-container {
-    order: -3; // right: main(-3) | resizer(-2) | content(-1) | bar(0)
-}
-.fd-side-panel--left .fd-side-panel__main-container {
-    order: 3; // left: bar(0) | content(1) | resizer(2) | main(3)
+// The landmark wrapper around action bar + content panel + splitter. Source order is the visual
+// order for each side (right: main | resizer | content | bar; left: bar | content | resizer | main),
+// so no CSS `order` is used.
+.fd-side-panel__region {
+    display: flex;
+    flex: 0 0 auto;
+    block-size: 100%;
+    min-inline-size: 0;
 }
 
 // ---------------------------------------------------------------------------
@@ -676,26 +676,11 @@ $fd-side-panel-item-gap: 2rem;
 // The splitter's visual bar (grip, fading lines, cursor, focus ring) lives in
 // `fd-resize-splitter`'s own SCSS. Here we only place the `.fd-side-panel__resizer`
 // element in the flex flow. It renders only when `showSplitter` is true, sitting
-// between the main content and the content panel —
-// right: main(-3) | resizer(-2) | content(-1) | bar(0);
-// left: bar(0) | content(1) | resizer(2) | main(3).
+// between the main content and the content panel (see the template for the per-side DOM order).
 .fd-side-panel {
-    // Disable the width animation during an active drag for 1:1 pointer tracking.
-    &__content-panel.is-resizing {
-        transition: none;
-    }
-
     &__resizer {
         @include fd-reset();
         flex: 0 0 auto;
         align-self: stretch;
-    }
-
-    &--right &__resizer {
-        order: -2; // right: main(-3) | resizer(-2) | content(-1) | bar(0)
-    }
-
-    &--left &__resizer {
-        order: 2; // left: bar(0) | content(1) | resizer(2) | main(3)
     }
 }

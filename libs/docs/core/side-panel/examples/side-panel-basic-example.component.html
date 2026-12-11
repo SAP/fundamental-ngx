@@ -1,7 +1,7 @@
 <div class="side-panel-example__controls">
     <span>Panel side</span>
-    <fd-radio-button name="basic-side-panel-side" value="right" [(ngModel)]="sideValue"> Right </fd-radio-button>
-    <fd-radio-button name="basic-side-panel-side" value="left" [(ngModel)]="sideValue"> Left </fd-radio-button>
+    <fd-radio-button name="basic-side-panel-side" value="right" [(ngModel)]="side"> Right </fd-radio-button>
+    <fd-radio-button name="basic-side-panel-side" value="left" [(ngModel)]="side"> Left </fd-radio-button>
 </div>
 <div class="side-panel-example">
     <fd-side-panel [side]="side()" ariaLabel="Actions" [(activeItem)]="activeItem">

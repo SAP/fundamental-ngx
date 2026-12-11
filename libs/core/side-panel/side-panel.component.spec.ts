@@ -2,6 +2,7 @@ import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { RtlService } from '@fundamental-ngx/cdk/utils';
 import { SidePanelContentDirective } from './side-panel-content.directive';
 import { SidePanelItemComponent } from './side-panel-item.component';
 import { SidePanelMainComponent } from './side-panel-main.component';
@@ -10,7 +11,13 @@ import { SidePanelComponent, SidePanelMode, SidePanelSide } from './side-panel.c
 @Component({
     selector: 'fd-test-host',
     template: `
-        <fd-side-panel [side]="side()" [(activeItem)]="activeItem" [(mode)]="mode" ariaLabel="Groups">
+        <fd-side-panel
+            [side]="side()"
+            [(activeItem)]="activeItem"
+            [(mode)]="mode"
+            ariaLabel="Groups"
+            [toggleShortcut]="true"
+        >
             <fd-side-panel-item id="filter" icon="filter" label="Filter">
                 <ng-template fdSidePanelContent>Filter content</ng-template>
             </fd-side-panel-item>
@@ -89,20 +96,49 @@ describe('SidePanelComponent', () => {
         expect(panel.classList).toContain('fd-side-panel--left');
     });
 
-    it('should expose the whole panel as a region labelled "Side Panel"', () => {
+    it('should expose the action bar + content panel as a region labelled "Side Panel"', () => {
         const hostEl: HTMLElement = fixture.nativeElement.querySelector('.fd-side-panel');
-        expect(hostEl.getAttribute('role')).toBe('region');
-        expect(hostEl.getAttribute('aria-label')).toBe('Side Panel');
+        expect(hostEl.getAttribute('role')).toBeNull();
+
+        const region: HTMLElement = fixture.nativeElement.querySelector('.fd-side-panel__region');
+        expect(region.getAttribute('role')).toBe('region');
+        expect(region.getAttribute('aria-label')).toBe('Side Panel');
+        expect(region.querySelector('.fd-side-panel__action-bar')).toBeTruthy();
     });
 
-    it('should render a vertical toolbar wrapping a menubar with its aria-label', () => {
+    it('should emit the DOM in visual order for the docked side (Tab order matches what is seen)', () => {
+        const order = (): string[] =>
+            Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('.fd-side-panel > *')).map((el) =>
+                el.classList.contains('fd-side-panel__main-container') ? 'main' : 'region'
+            );
+        const regionOrder = (): string[] =>
+            Array.from<HTMLElement>(fixture.nativeElement.querySelector('.fd-side-panel__region').children).map((el) =>
+                el.classList.contains('fd-side-panel__action-bar') ? 'bar' : 'other'
+            );
+
+        // right: main | region[... bar]
+        expect(order()).toEqual(['main', 'region']);
+        expect(regionOrder().at(-1)).toBe('bar');
+
+        host.side.set('left');
+        fixture.detectChanges();
+
+        // left: region[bar ...] | main
+        expect(order()).toEqual(['region', 'main']);
+        expect(regionOrder()[0]).toBe('bar');
+    });
+
+    it('should render a vertical toolbar wrapping a vertical menubar, labelled once', () => {
         const toolbar = getToolbar(fixture);
         expect(toolbar.getAttribute('role')).toBe('toolbar');
         expect(toolbar.getAttribute('aria-orientation')).toBe('vertical');
 
         const menubar: HTMLElement = fixture.nativeElement.querySelector('.fd-side-panel__list');
+        expect(toolbar.getAttribute('aria-label')).toBe('Groups');
         expect(menubar.getAttribute('role')).toBe('menubar');
-        expect(menubar.getAttribute('aria-label')).toBe('Groups');
+        expect(menubar.getAttribute('aria-orientation')).toBe('vertical');
+        // the same name on the container and the menubar would be announced twice
+        expect(menubar.getAttribute('aria-label')).toBeNull();
     });
 
     it('should expose menu items with the group name and disabled state', () => {
@@ -227,6 +263,42 @@ describe('SidePanelComponent', () => {
             navArrow.click();
             fixture.detectChanges();
             expect(navArrow.getAttribute('aria-expanded')).toBe('true');
+        });
+
+        it('should clear the active item when the bar expands, so clicking it again re-opens the panel', () => {
+            const [filterOption] = getOptions(fixture);
+            filterOption.click();
+            fixture.detectChanges();
+            expect(host.activeItem).toBe('filter');
+
+            getNavArrow(fixture).click();
+            fixture.detectChanges();
+            expect(host.mode).toBe('expanded');
+            expect(host.activeItem).toBeNull();
+            expect(filterOption.getAttribute('aria-expanded')).toBe('false');
+            expect(filterOption.classList).not.toContain('is-active');
+
+            // The bar is expanded, so the click collapses it and activates (not toggles off) the item.
+            filterOption.click();
+            fixture.detectChanges();
+            expect(host.activeItem).toBe('filter');
+            expect(filterOption.getAttribute('aria-expanded')).toBe('true');
+            expect(fixture.nativeElement.querySelector('.fd-side-panel__content-panel')).toBeTruthy();
+        });
+
+        it('should re-open the panel when clicking a stale active item while the panel is closed', () => {
+            const [filterOption] = getOptions(fixture);
+            const panel = fixture.debugElement.query(By.directive(SidePanelComponent))
+                .componentInstance as SidePanelComponent;
+            // consumer sets an active item without opening the panel
+            panel.activeItem.set('filter');
+            fixture.detectChanges();
+            expect(panel.open()).toBe(false);
+
+            filterOption.click();
+            fixture.detectChanges();
+            expect(panel.open()).toBe(true);
+            expect(panel.activeItem()).toBe('filter');
         });
 
         it('should collapse the bar and open content when an item is clicked in expanded mode', () => {
@@ -537,6 +609,25 @@ describe('SidePanelComponent — content panel', () => {
 })
 class OverflowTestHostComponent {}
 
+describe('SidePanelComponent — content panel Escape handling', () => {
+    it('does not close the panel when Escape was already handled inside it', async () => {
+        TestBed.configureTestingModule({ imports: [ContentPanelTestHostComponent] });
+        const fixture = TestBed.createComponent(ContentPanelTestHostComponent);
+        fixture.componentInstance.open = true;
+        fixture.componentInstance.activeItem = 'filter';
+        fixture.detectChanges();
+        await fixture.whenStable();
+
+        const panelEl: HTMLElement = fixture.nativeElement.querySelector('.fd-side-panel__content-panel');
+        // e.g. a combobox inside the content panel closing its list on Escape
+        panelEl.addEventListener('keydown', (e) => e.preventDefault());
+        panelEl.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+        fixture.detectChanges();
+
+        expect(fixture.componentInstance.open).toBe(true);
+    });
+});
+
 describe('SidePanelComponent — overflow', () => {
     let fixture: ComponentFixture<OverflowTestHostComponent>;
 
@@ -670,6 +761,44 @@ describe('SidePanelComponent — keyboard shortcuts & announcements', () => {
         expect(host.mode).toBe('collapsed');
     });
 
+    it('should ignore the global shortcut while typing in an editable field', () => {
+        const host = fixture.componentInstance;
+        const input = document.createElement('input');
+        document.body.appendChild(input);
+        input.dispatchEvent(
+            new KeyboardEvent('keydown', {
+                key: 'P',
+                code: 'KeyP',
+                shiftKey: true,
+                ctrlKey: true,
+                bubbles: true,
+                cancelable: true
+            })
+        );
+        input.remove();
+        fixture.detectChanges();
+        expect(host.mode).toBe('collapsed');
+    });
+
+    it('should ignore the global shortcut when another handler already consumed the event', () => {
+        const host = fixture.componentInstance;
+        const handled = (e: Event): void => e.preventDefault();
+        document.body.addEventListener('keydown', handled);
+        document.body.dispatchEvent(
+            new KeyboardEvent('keydown', {
+                key: 'P',
+                code: 'KeyP',
+                shiftKey: true,
+                ctrlKey: true,
+                bubbles: true,
+                cancelable: true
+            })
+        );
+        document.body.removeEventListener('keydown', handled);
+        fixture.detectChanges();
+        expect(host.mode).toBe('collapsed');
+    });
+
     it('should announce the new state when toggling via the nav arrow', () => {
         const announcer = TestBed.inject(LiveAnnouncer);
         const spy = jest.spyOn(announcer, 'announce');
@@ -701,6 +830,132 @@ describe('SidePanelComponent — keyboard shortcuts & announcements', () => {
         getHostEl().dispatchEvent(new KeyboardEvent('keydown', { key: 'F6', bubbles: true, cancelable: true }));
         fixture.detectChanges();
         expect(document.activeElement).toBe(layout);
+    });
+});
+
+@Component({
+    selector: 'fd-shortcut-off-test-host',
+    template: `
+        <fd-side-panel [(mode)]="mode" ariaLabel="Groups">
+            <fd-side-panel-item id="filter" icon="filter" label="Filter">
+                <ng-template fdSidePanelContent>Filter content</ng-template>
+            </fd-side-panel-item>
+            <fd-side-panel-item id="layout" icon="menu2" label="Layout">
+                <ng-template fdSidePanelContent>Layout content</ng-template>
+            </fd-side-panel-item>
+        </fd-side-panel>
+    `,
+    imports: [SidePanelComponent, SidePanelItemComponent, SidePanelContentDirective]
+})
+class ShortcutOffTestHostComponent {
+    mode: SidePanelMode = 'collapsed';
+}
+
+describe('SidePanelComponent — global toggle shortcut is opt-in', () => {
+    it('does not react to Shift+Ctrl/Cmd+P unless `toggleShortcut` is set', () => {
+        TestBed.configureTestingModule({ imports: [ShortcutOffTestHostComponent] });
+        const fixture = TestBed.createComponent(ShortcutOffTestHostComponent);
+        fixture.detectChanges();
+
+        document.body.dispatchEvent(
+            new KeyboardEvent('keydown', { key: 'P', code: 'KeyP', shiftKey: true, ctrlKey: true, bubbles: true })
+        );
+        fixture.detectChanges();
+        expect(fixture.componentInstance.mode).toBe('collapsed');
+    });
+});
+
+@Component({
+    selector: 'fd-keys-test-host',
+    template: `
+        <fd-side-panel [(open)]="open" [(activeItem)]="activeItem" ariaLabel="Groups">
+            <fd-side-panel-main><input id="main-input" /></fd-side-panel-main>
+            <fd-side-panel-item id="filter" icon="filter" label="Filter">
+                <ng-template fdSidePanelContent><input id="panel-input" /></ng-template>
+            </fd-side-panel-item>
+            <fd-side-panel-item id="layout" icon="menu2" label="Layout">
+                <ng-template fdSidePanelContent>Layout content</ng-template>
+            </fd-side-panel-item>
+        </fd-side-panel>
+    `,
+    imports: [SidePanelComponent, SidePanelItemComponent, SidePanelMainComponent, SidePanelContentDirective]
+})
+class KeysTestHostComponent {
+    open = true;
+    activeItem: string | null = 'filter';
+}
+
+describe('SidePanelComponent — Cmd/Ctrl+Arrow focus shortcut', () => {
+    let fixture: ComponentFixture<KeysTestHostComponent>;
+
+    function press(target: HTMLElement): KeyboardEvent {
+        const event = new KeyboardEvent('keydown', {
+            key: 'ArrowLeft',
+            ctrlKey: true,
+            bubbles: true,
+            cancelable: true
+        });
+        target.dispatchEvent(event);
+        return event;
+    }
+
+    beforeEach(async () => {
+        TestBed.configureTestingModule({ imports: [KeysTestHostComponent] });
+        fixture = TestBed.createComponent(KeysTestHostComponent);
+        fixture.detectChanges();
+        await fixture.whenStable();
+    });
+
+    it('leaves Ctrl+Arrow alone inside an input in the content panel (caret / word navigation)', () => {
+        const input: HTMLInputElement = fixture.nativeElement.querySelector('#panel-input');
+        expect(press(input).defaultPrevented).toBe(false);
+    });
+
+    it('leaves Ctrl+Arrow alone inside the main slot', () => {
+        const input: HTMLInputElement = fixture.nativeElement.querySelector('#main-input');
+        expect(press(input).defaultPrevented).toBe(false);
+    });
+
+    it('still moves focus into the content panel from the action bar', () => {
+        const option: HTMLElement = fixture.nativeElement.querySelector('.fd-side-panel__list [role="menuitem"]');
+        const event = press(option);
+        expect(event.defaultPrevented).toBe(true);
+        expect(document.activeElement).toBe(fixture.nativeElement.querySelector('.fd-side-panel__content-panel'));
+    });
+});
+
+describe('SidePanelComponent — RTL', () => {
+    function create(side: SidePanelSide, rtl: boolean): ComponentFixture<TestHostComponent> {
+        TestBed.configureTestingModule({
+            imports: [TestHostComponent],
+            providers: [{ provide: RtlService, useValue: { rtl: signal(rtl) } }]
+        });
+        const fixture = TestBed.createComponent(TestHostComponent);
+        fixture.componentInstance.side.set(side);
+        fixture.detectChanges();
+        return fixture;
+    }
+
+    function navArrowIcon(fixture: ComponentFixture<TestHostComponent>): string {
+        const panel = fixture.debugElement.query(By.directive(SidePanelComponent))
+            .componentInstance as SidePanelComponent;
+        return panel['navArrowIcon']();
+    }
+
+    it('mirrors the nav arrow so it points at the content-facing side', () => {
+        const ltr = create('right', false);
+        // right-docked, LTR: content is on the left of the bar -> arrow points left
+        expect(navArrowIcon(ltr)).toBe('slim-arrow-left');
+        TestBed.resetTestingModule();
+        // RTL flips the bar to the physical left, so the content is on its right -> arrow points right
+        expect(navArrowIcon(create('right', true))).toBe('slim-arrow-right');
+    });
+
+    it('keeps the DOM order for a right-docked panel in RTL (flex row follows the inline direction)', () => {
+        const fixture = create('right', true);
+        const children = Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('.fd-side-panel > *'));
+        expect(children[0].classList).toContain('fd-side-panel__main-container');
+        expect(children[1].classList).toContain('fd-side-panel__region');
     });
 });
 
@@ -752,7 +1007,7 @@ describe('SidePanelComponent — resize state & splitter', () => {
         });
 
         it('renders a separator at the side panel edge (outside the content panel)', () => {
-            const bar = fixture.nativeElement.querySelector('.fd-side-panel > fd-resize-splitter');
+            const bar = fixture.nativeElement.querySelector('.fd-side-panel__region > fd-resize-splitter');
             expect(bar).toBeTruthy();
             expect(bar.getAttribute('role')).toBe('separator');
             // the splitter is a host-level sibling of the content panel, not a child of it

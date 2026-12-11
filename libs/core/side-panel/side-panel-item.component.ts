@@ -28,11 +28,11 @@ export class SidePanelItemComponent {
      */
     readonly id = input(`fd-side-panel-item-${++sidePanelItemId}`);
 
-    /** Icon name (glyph) shown on the action button. */
-    readonly icon = input<string>();
+    /** Icon name (glyph) shown on the action button. The collapsed action bar is icon-only, so it is required. */
+    readonly icon = input.required<string>();
 
-    /** Group name. Shown as the tooltip and used as the action button's accessible label. */
-    readonly label = input<string>('');
+    /** Group name. Shown as the tooltip and used as the action button's accessible name and menu title. */
+    readonly label = input.required<string>();
 
     /** Whether the item is disabled. Disabled items cannot be activated. */
     readonly disabled = input(false, { transform: booleanAttribute });
