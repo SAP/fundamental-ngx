@@ -1,7 +1,8 @@
-import { Component, Type, ViewChild } from '@angular/core';
+import { Component, Input, Type, ViewChild } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { ControlValueAccessor, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
+import { FormStates } from '@fundamental-ngx/cdk/forms';
 import { ContentDensityMode } from '@fundamental-ngx/core/content-density';
 import { ButtonComponent } from '@fundamental-ngx/platform/button';
 import { CVATestSteps, runValueAccessorTests } from 'ngx-cva-test-suite';
@@ -19,6 +20,7 @@ const INPUT_GROUP_IDENTIFIER = 'platform-input-group-unit-test';
             [fdContentDensity]="contentDensity"
             [disabled]="disabled"
             [readonly]="readonly"
+            [state]="state"
             id="${INPUT_GROUP_IDENTIFIER}"
         >
             <fdp-input-group-addon>$</fdp-input-group-addon>
@@ -35,9 +37,10 @@ const INPUT_GROUP_IDENTIFIER = 'platform-input-group-unit-test';
 class InputGroupHostComponent {
     @ViewChild(InputGroupComponent) inputGroupComponent: InputGroupComponent;
 
-    contentDensity: ContentDensityMode = ContentDensityMode.COZY;
-    disabled = false;
-    readonly = false;
+    @Input() contentDensity: ContentDensityMode = ContentDensityMode.COZY;
+    @Input() disabled = false;
+    @Input() readonly = false;
+    @Input() state: FormStates = 'default';
 }
 describe('InputGroup component', () => {
     let host: InputGroupHostComponent;
@@ -110,7 +113,7 @@ describe('InputGroup component', () => {
             expect(inputEl.nativeElement.readOnly).toBe(true);
         });
 
-        it('should hide all add-ons when readonly', () => {
+        it('should hide button add-ons but keep text/icon add-ons when readonly', () => {
             const hostElement = fixture.debugElement.nativeElement as HTMLElement;
             expect(hostElement.textContent?.includes('Button')).toBeTruthy();
             expect(hostElement.textContent?.includes('$')).toBeTruthy();
@@ -119,10 +122,27 @@ describe('InputGroup component', () => {
             host.readonly = true;
             fixture.detectChanges();
 
-            // Both button and non-button (icon/text) add-ons are hidden when readonly.
+            // Button add-ons are hidden when readonly (no interactive trigger),
+            // while non-button (text/icon) add-ons remain visible.
             expect(hostElement.textContent?.includes('Button')).toBeFalsy();
-            expect(hostElement.textContent?.includes('$')).toBeFalsy();
-            expect(hostElement.textContent?.includes('0.00')).toBeFalsy();
+            expect(hostElement.textContent?.includes('$')).toBeTruthy();
+            expect(hostElement.textContent?.includes('0.00')).toBeTruthy();
+        });
+
+        it('should not render a semantic state when readonly', () => {
+            fixture.componentRef.setInput('state', 'error');
+            fixture.detectChanges();
+            expect(fixture.debugElement.query(By.css('.is-error'))).toBeTruthy();
+
+            fixture.componentRef.setInput('readonly', true);
+            fixture.detectChanges();
+            // The state border is suppressed on readonly fields.
+            expect(fixture.debugElement.query(By.css('.is-error'))).toBeFalsy();
+
+            // ...and it reappears once readonly is turned off.
+            fixture.componentRef.setInput('readonly', false);
+            fixture.detectChanges();
+            expect(fixture.debugElement.query(By.css('.is-error'))).toBeTruthy();
         });
     });
 });

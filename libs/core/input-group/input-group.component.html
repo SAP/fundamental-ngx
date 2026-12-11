@@ -6,13 +6,17 @@
     [class.fd-shellbar__input-group]="inShellbar"
     [class.fd-input-group--control]="isControl"
     [class.is-focus]="_inputFocused$ | async"
-    [class]="_cvaControl.cvaDirective?.state ? 'is-' + _cvaControl.cvaDirective.state : ' '"
+    [class]="
+        !_cvaControl.cvaDirective?.readonly && _cvaControl.cvaDirective?.state
+            ? 'is-' + _cvaControl.cvaDirective.state
+            : ' '
+    "
 >
     @if (placement === 'after' && !inputElement) {
         <ng-template [ngTemplateOutlet]="input"></ng-template>
     }
     <ng-content></ng-content>
-    @if (!addOnElement && (glyph || addOnText) && !_cvaControl.cvaDirective?.readonly) {
+    @if (!addOnElement && (glyph || addOnText) && !(button && _cvaControl.cvaDirective?.readonly)) {
         @if (button) {
             <span
                 fd-input-group-addon

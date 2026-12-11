@@ -266,6 +266,12 @@ export class DatetimePickerComponent<D>
     }
 
     get state(): FormStates {
+        // Semantic states (error/success/warning/information) are only rendered on editable fields.
+        // A readonly field reports 'default' so no state border/message is shown; the configured
+        // `state` value is preserved and reappears once `readonly` is turned off.
+        if (this.readonly()) {
+            return 'default';
+        }
         if (this.useValidation && this.isInvalidDateInput) {
             return 'error';
         }
@@ -399,7 +405,12 @@ export class DatetimePickerComponent<D>
         read: ElementRef
     });
 
-    /** Whether the datetime picker is readonly. */
+    /**
+     * Whether the datetime picker is readonly.
+     * When readonly, semantic states (error/success/warning/information) are not rendered:
+     * no state border is shown and the validation message popover stays suppressed.
+     * The configured `state` is preserved and reappears once `readonly` is turned off.
+     */
     readonly readonly = input(false, { transform: booleanAttribute });
 
     /**

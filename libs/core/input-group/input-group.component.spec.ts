@@ -158,6 +158,40 @@ describe('InputGroupComponent', () => {
             expect(button.getAttribute('title')).toBeNull();
         });
     });
+
+    describe('Readonly add-on rendering', () => {
+        it('should keep a non-button text add-on visible when readonly', () => {
+            component.button = false;
+            component.glyph = null;
+            component.addOnText = 'USD';
+            component._cvaControl.cvaDirective!.readonly = true;
+            fixture.detectChanges();
+
+            const addon = fixture.nativeElement.querySelector('[fd-input-group-addon]');
+            expect(addon).toBeTruthy();
+            expect(addon.textContent).toContain('USD');
+        });
+
+        it('should keep a non-button icon add-on visible when readonly', () => {
+            component.button = false;
+            component.glyph = 'search';
+            component._cvaControl.cvaDirective!.readonly = true;
+            fixture.detectChanges();
+
+            const addon = fixture.nativeElement.querySelector('[fd-input-group-addon]');
+            expect(addon).toBeTruthy();
+            expect(addon.querySelector('fd-icon')).toBeTruthy();
+        });
+
+        it('should hide a button add-on when readonly', () => {
+            component.button = true;
+            component.glyph = 'search';
+            component._cvaControl.cvaDirective!.readonly = true;
+            fixture.detectChanges();
+
+            expect(fixture.nativeElement.querySelector('button[fd-button]')).toBeFalsy();
+        });
+    });
 });
 
 describe('InputGroup component CVA', () => {

@@ -3,12 +3,12 @@
     [readonly]="!!_cvaControl.cvaDirective?.readonly"
     [ngModelOptions]="{ standalone: true }"
     [(ngModel)]="value"
-    [state]="_cvaControl.cvaDirective?.normalizedState$() || 'default'"
+    [state]="_cvaControl.cvaDirective?.readonly ? 'default' : _cvaControl.cvaDirective?.normalizedState$() || 'default'"
     [stateMessage]="_cvaControl.cvaDirective?.stateMessage"
 >
     <!-- Before input addons area -->
     @for (addon of _beforeInputAddons; track addon) {
-        @if (!_cvaControl.cvaDirective?.readonly) {
+        @if (!addon.button || !_cvaControl.cvaDirective?.readonly) {
             <span fd-input-group-addon [button]="!!addon.button">
                 <ng-template [ngTemplateOutlet]="addon.contentTemplateRef"></ng-template>
             </span>
@@ -38,7 +38,7 @@
     }
     <!-- After input addons area -->
     @for (addon of _afterInputAddons; track addon) {
-        @if (!_cvaControl.cvaDirective?.readonly) {
+        @if (!addon.button || !_cvaControl.cvaDirective?.readonly) {
             <span fd-input-group-addon [button]="!!addon.button">
                 <ng-template [ngTemplateOutlet]="addon.contentTemplateRef"></ng-template>
             </span>

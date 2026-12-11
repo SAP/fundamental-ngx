@@ -408,7 +408,12 @@ export class DatePickerComponent<D>
         read: ElementRef
     });
 
-    /** Whether the date picker is readonly. */
+    /**
+     * Whether the date picker is readonly.
+     * When readonly, semantic states (error/success/warning/information) are not rendered:
+     * no state border is shown and the validation message popover stays suppressed.
+     * The configured `state` is preserved and reappears once `readonly` is turned off.
+     */
     readonly readonly = input(false, { transform: booleanAttribute });
 
     /** Whether to display the calendar legend below the calendar. Default is false. */
@@ -429,6 +434,12 @@ export class DatePickerComponent<D>
 
     /** @hidden */
     get state(): FormStates {
+        // Semantic states (error/success/warning/information) are only rendered on editable fields.
+        // A readonly field reports 'default' so no state border/message is shown; the configured
+        // `state` value is preserved and reappears once `readonly` is turned off.
+        if (this.readonly()) {
+            return 'default';
+        }
         if (this._state == null && this.useValidation && this._isInvalidDateInput) {
             return 'error';
         }

@@ -150,6 +150,24 @@ describe('DatetimePickerComponent', () => {
             fixture.detectChanges();
             expect(component.isOpen).toBe(false);
         });
+
+        it('should report state as default when readonly', () => {
+            component.state = 'error';
+            fixture.componentRef.setInput('readonly', true);
+            fixture.detectChanges();
+            expect(component.state).toBe('default');
+        });
+
+        it('should restore the configured state once readonly is turned off', () => {
+            component.state = 'error';
+            fixture.componentRef.setInput('readonly', true);
+            fixture.detectChanges();
+            expect(component.state).toBe('default');
+
+            fixture.componentRef.setInput('readonly', false);
+            fixture.detectChanges();
+            expect(component.state).toBe('error');
+        });
     });
 
     it('should close the calendar', () => {
