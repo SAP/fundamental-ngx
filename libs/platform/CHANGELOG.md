@@ -1,3 +1,7 @@
+## 0.66.2-rc.18 (2026-12-11)
+
+This was a version bump only for platform to align it with other projects, there were no code changes.
+
 ## 0.66.2-rc.17 (2026-12-11)
 
 This was a version bump only for platform to align it with other projects, there were no code changes.

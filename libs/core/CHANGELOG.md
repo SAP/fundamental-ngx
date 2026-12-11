@@ -1,3 +1,13 @@
+## 0.66.2-rc.18 (2026-12-11)
+
+### 🩹 Fixes
+
+- **core:** guard combobox clear button in readonly mode ([#14744](https://github.com/SAP/fundamental-ngx/pull/14744))
+
+### ❤️ Thank You
+
+- Inna Atanasova @InnaAtanasova
+
 ## 0.66.2-rc.17 (2026-12-11)
 
 ### 🩹 Fixes
