@@ -1732,8 +1732,8 @@ export class TableComponent<T = any>
         if (row) {
             const e = event as MouseEvent | KeyboardEvent;
             const ctrlKey = e.ctrlKey || e.metaKey;
-            this._emitRowNavigate(row, ctrlKey);
-            this._emitRowActivate(row, ctrlKey);
+            this._emitRowNavigate(row, ctrlKey, e);
+            this._emitRowActivate(row, ctrlKey, e);
         }
     }
 
@@ -1743,13 +1743,13 @@ export class TableComponent<T = any>
     }
 
     /** @hidden */
-    _emitRowActivate(row: TableRow<T>, ctrlKey: boolean): void {
+    _emitRowActivate(row: TableRow<T>, ctrlKey: boolean, nativeEvent: Event): void {
         if (!this.rowsActivable) {
             return;
         }
 
         const rowIndex = this._tableRows.indexOf(row);
-        this.rowActivate.emit(new TableRowActivateEvent<T>(rowIndex, ctrlKey, row.value));
+        this.rowActivate.emit(new TableRowActivateEvent<T>(rowIndex, ctrlKey, row.value, nativeEvent));
     }
 
     /**
@@ -1770,7 +1770,7 @@ export class TableComponent<T = any>
     }
 
     /** @hidden */
-    _emitRowNavigate(row: TableRow<T>, ctrlKey: boolean): void {
+    _emitRowNavigate(row: TableRow<T>, ctrlKey: boolean, nativeEvent: Event): void {
         if (!row.navigatable) {
             return;
         }
@@ -1780,7 +1780,7 @@ export class TableComponent<T = any>
             this._navigatedRowIndex = rowIndex;
         }
 
-        this.rowNavigate.emit(new TableRowActivateEvent<T>(rowIndex, ctrlKey, row.value));
+        this.rowNavigate.emit(new TableRowActivateEvent<T>(rowIndex, ctrlKey, row.value, nativeEvent));
     }
 
     /** Fetch data source data. */
