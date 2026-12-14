@@ -1,3 +1,69 @@
+## 0.66.2-rc.18 (2026-12-11)
+
+### 🩹 Fixes
+
+- **core:** guard combobox clear button in readonly mode ([#14744](https://github.com/SAP/fundamental-ngx/pull/14744))
+
+### ❤️ Thank You
+
+- Inna Atanasova @InnaAtanasova
+
+## 0.66.2-rc.17 (2026-12-11)
+
+### 🩹 Fixes
+
+- **core:** preserve shellbar branding semantics and configured activation ([#14725](https://github.com/SAP/fundamental-ngx/pull/14725))
+
+### ❤️ Thank You
+
+- deno
+
+## 0.66.2-rc.16 (2026-12-11)
+
+### 🚀 Features
+
+- **core, platform:** add readonly state to multi-input and multi-combobox ([#14718](https://github.com/SAP/fundamental-ngx/pull/14718))
+
+### ❤️ Thank You
+
+- Inna Atanasova @InnaAtanasova
+
+## 0.66.2-rc.15 (2026-12-11)
+
+### 🚀 Features
+
+- **core:** make disabled menu items focusable ([#14729](https://github.com/SAP/fundamental-ngx/pull/14729))
+
+### ❤️ Thank You
+
+- Maria Dineva @MariaIDineva
+
+## 0.66.2-rc.14 (2026-12-11)
+
+### 🩹 Fixes
+
+- **core:** correct shellbar landmark and actions toolbar semantics ([#14709](https://github.com/SAP/fundamental-ngx/pull/14709))
+
+### ❤️ Thank You
+
+- deno
+
+## 0.66.2-rc.13 (2026-12-08)
+
+This was a version bump only for core to align it with other projects, there were no code changes.
+
+## 0.66.2-rc.12 (2026-12-08)
+
+This was a version bump only for core to align it with other projects, there were no code changes.
+
+## 0.66.2-rc.11 (2026-12-07)
+
+This was a version bump only for core to align it with other projects, there were no code changes.
+
+## 0.66.2-rc.10 (2026-12-03)
+
+This was a version bump only for core to align it with other projects, there were no code changes.
+
 ## 0.66.2-rc.9 (2026-12-02)
 
 This was a version bump only for core to align it with other projects, there were no code changes.

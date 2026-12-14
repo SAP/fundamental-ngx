@@ -501,6 +501,11 @@ export abstract class BaseMultiCombobox extends CollectionBaseInput implements O
 
     /** @hidden */
     showList(isOpen: boolean): void {
+        // In readonly mode the control must never open the selection dropdown/dialog.
+        if (isOpen && this.readonly) {
+            return;
+        }
+
         if (this.isOpen !== isOpen) {
             this.isOpen = isOpen;
             this.onTouched();

@@ -852,6 +852,63 @@ describe('MultiComboBox — FormControl initial value renders on datasource popu
     });
 });
 
+describe('MultiComboBox — readonly state', () => {
+    let component: MultiComboboxComponent;
+    let fixture: ComponentFixture<MultiComboboxComponent>;
+
+    const dataSource = [
+        { name: 'Apple', type: 'Fruits' },
+        { name: 'Banana', type: 'Fruits' },
+        { name: 'Pineapple', type: 'Fruits' }
+    ];
+
+    beforeEach(waitForAsync(() => {
+        TestBed.configureTestingModule({
+            imports: [FormsModule, ReactiveFormsModule, MultiComboboxModule]
+        }).compileComponents();
+    }));
+
+    beforeEach(waitForAsync(() => {
+        fixture = TestBed.createComponent(MultiComboboxComponent);
+        component = fixture.componentInstance;
+        component.dataSourceDirective.dataSource = dataSource;
+        component._cva.readonly = true;
+        fixture.detectChanges();
+    }));
+
+    it('does not open the selection dropdown when "+N more" is clicked', () => {
+        const showListSpy = jest.spyOn(<any>component, '_showList');
+
+        component._moreClicked();
+        fixture.detectChanges();
+
+        expect(showListSpy).not.toHaveBeenCalled();
+        expect(component.isOpen).toBe(false);
+    });
+
+    it('does not open the dropdown on input keydown', () => {
+        const showListSpy = jest.spyOn(<any>component, '_showList');
+        const event = new KeyboardEvent('keydown', { keyCode: 40 /* DOWN_ARROW */ });
+
+        component._onInputKeydownHandler(event);
+        fixture.detectChanges();
+
+        expect(showListSpy).not.toHaveBeenCalled();
+    });
+
+    it('renders selected tokens as read-only', () => {
+        const item = component._suggestions()[0];
+        component._toggleSelection(item);
+        fixture.detectChanges();
+
+        const tokenInner = fixture.nativeElement.querySelector('fd-token .fd-token');
+        expect(tokenInner).toBeTruthy();
+        expect(tokenInner.classList).toContain('fd-token--readonly');
+        // The remove ("x") button is not rendered for read-only tokens.
+        expect(fixture.nativeElement.querySelector('fd-token [role="button"]')).toBeNull();
+    });
+});
+
 describe('MultiComboBox component CVA', () => {
     runValueAccessorTests({
         /** Component, that is being tested */

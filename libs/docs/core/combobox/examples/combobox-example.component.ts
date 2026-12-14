@@ -24,6 +24,7 @@ export class ComboboxExampleComponent {
     searchTermThree = '';
     searchTermFour = '';
     searchTermFive = 'Kiwi';
+    searchTermFiveReadOnly = 'Kiwi';
     searchTermSix = '';
     fruits = ['Apple', 'Apricot', 'Aprium', 'Banana', 'Kiwi', 'Strawberry', 'Tomato', 'Pineapple'];
 

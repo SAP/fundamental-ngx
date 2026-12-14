@@ -239,6 +239,7 @@ export default {
         closeButton: 'Закрити'
     },
     coreShellbar: {
+        actionsLabel: 'Shellbar actions',
         assistiveTools: 'Допоміжні інструменти',
         backButtonLabel: 'Назад',
         cancel: 'Скасувати',

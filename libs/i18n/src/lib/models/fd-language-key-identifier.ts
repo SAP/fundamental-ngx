@@ -164,6 +164,7 @@ export type FdLanguageKeyIdentifier =
     | 'coreRatingIndicator.ariaLabelValue'
     | 'coreRatingIndicator.ariaRoleDescription'
     | 'coreSelect.closeButton'
+    | 'coreShellbar.actionsLabel'
     | 'coreShellbar.assistiveTools'
     | 'coreShellbar.backButtonLabel'
     | 'coreShellbar.cancel'

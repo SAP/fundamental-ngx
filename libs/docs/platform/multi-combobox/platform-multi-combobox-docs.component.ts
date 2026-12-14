@@ -16,6 +16,7 @@ import { MultiComboboxDelayedDatasourceExampleComponent } from './examples/multi
 import { MultiComboboxFormsExampleComponent } from './examples/multi-combobox-forms/multi-combobox-forms-example.component';
 import { MultiComboboxGroupExampleComponent } from './examples/multi-combobox-group/multi-combobox-group-example.component';
 import { MultiComboboxLoadingExampleComponent } from './examples/multi-combobox-loading/multi-combobox-loading-example.component';
+import { MultiComboboxMobileReadonlyExampleComponent } from './examples/multi-combobox-mobile-readonly/multi-combobox-mobile-readonly-example.component';
 import { MultiComboboxMobileExampleComponent } from './examples/multi-combobox-mobile/multi-combobox-mobile-example.component';
 import { MultiComboboxRemoteDatasourceExampleComponent } from './examples/multi-combobox-remote-datasource/multi-combobox-remote-datasource-example.component';
 import { MultiComboboxStatesExampleComponent } from './examples/multi-combobox-states/multi-combobox-states-example.component';
@@ -24,6 +25,10 @@ const multiComboboxDatasourceHtml = 'multi-combobox-datasource/multi-combobox-da
 const multiComboboxDatasourceTs = 'multi-combobox-datasource/multi-combobox-datasource-example.component.ts';
 const multiComboboxMobileHtml = 'multi-combobox-mobile/multi-combobox-mobile-example.component.html';
 const multiComboboxMobileTs = 'multi-combobox-mobile/multi-combobox-mobile-example.component.ts';
+const multiComboboxMobileReadonlyHtml =
+    'multi-combobox-mobile-readonly/multi-combobox-mobile-readonly-example.component.html';
+const multiComboboxMobileReadonlyTs =
+    'multi-combobox-mobile-readonly/multi-combobox-mobile-readonly-example.component.ts';
 const multiComboboxFormsHtml = 'multi-combobox-forms/multi-combobox-forms-example.component.html';
 const multiComboboxFormsTs = 'multi-combobox-forms/multi-combobox-forms-example.component.ts';
 const multiComboboxDelayedDatasourceHtml =
@@ -51,6 +56,7 @@ const multiComboboxLoadingTs = 'multi-combobox-loading/multi-combobox-loading-ex
         SeparatorComponent,
         RouterLink,
         MultiComboboxMobileExampleComponent,
+        MultiComboboxMobileReadonlyExampleComponent,
         MultiComboboxGroupExampleComponent,
         MultiComboboxColumnsExampleComponent,
         MultiComboboxStatesExampleComponent,
@@ -86,6 +92,20 @@ export class PlatformMultiComboboxDocsComponent {
             fileName: 'multi-combobox-mobile-example',
             code: getAssetFromModuleAssets(multiComboboxMobileTs),
             component: 'MultiComboboxMobileExampleComponent'
+        }
+    ];
+
+    multiComboboxMobileReadonlyExample: ExampleFile[] = [
+        {
+            language: 'html',
+            fileName: 'multi-combobox-mobile-readonly-example',
+            code: getAssetFromModuleAssets(multiComboboxMobileReadonlyHtml)
+        },
+        {
+            language: 'typescript',
+            fileName: 'multi-combobox-mobile-readonly-example',
+            code: getAssetFromModuleAssets(multiComboboxMobileReadonlyTs),
+            component: 'MultiComboboxMobileReadonlyExampleComponent'
         }
     ];
 

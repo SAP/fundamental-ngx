@@ -228,6 +228,59 @@ test.describe('SEC-390 strict styles', () => {
         await expectNoStyleViolations(page);
     });
 
+    test('core/shellbar branding overflow remains functional and styled under CSP', async ({ page, goto }) => {
+        await page.setViewportSize({ width: 1440, height: 1000 });
+        await goto('__e2e/shellbar/branding');
+
+        const callbackSurface = page.getByTestId('callback-shellbar');
+        await page.getByTestId('narrow').click();
+        const callbackTrigger = callbackSurface.getByRole('button', { name: 'Additional Options' });
+        await expect(callbackTrigger).toBeVisible();
+        await callbackTrigger.click();
+        const callbackBranding = page.getByRole('menuitem', { name: 'Callback Product Home', exact: true });
+        await expect(callbackBranding).toBeVisible();
+        await expect(callbackBranding).toBeFocused();
+        const callbackLogoContainer = callbackBranding.locator('span').first();
+        expect(
+            await callbackBranding.evaluate((element) => {
+                const style = getComputedStyle(element);
+                return { start: style.paddingInlineStart, end: style.paddingInlineEnd };
+            })
+        ).toEqual({ start: '13px', end: '13px' });
+        expect(
+            await callbackLogoContainer.evaluate((element) => {
+                const style = getComputedStyle(element);
+                return { order: style.order, marginEnd: style.marginInlineEnd };
+            })
+        ).toEqual({ order: '-1', marginEnd: '4px' });
+        await callbackBranding.click();
+        await expect(page.getByTestId('callback-operations')).toHaveText('1');
+        await expect(callbackBranding).toBeHidden();
+        await expect(callbackTrigger).toBeFocused();
+
+        const staticSurface = page.getByTestId('noninteractive-shellbar');
+        const staticTrigger = staticSurface.getByRole('button', { name: 'Additional Options' });
+        await staticTrigger.click();
+        const staticAction = page.getByRole('menuitem', { name: 'Informative action one', exact: true });
+        await expect(staticAction).toBeVisible();
+        const staticMenu = page.getByRole('menu').filter({ has: staticAction });
+        await expect(staticMenu.getByText('Informative Product', { exact: true })).toBeVisible();
+        await expect(staticMenu.locator('fd-shellbar-logo')).toBeVisible();
+        await expect(page.getByRole('menuitem', { name: 'Informative Product Home', exact: true })).toHaveCount(0);
+        await page.keyboard.press('Escape');
+
+        const routerSurface = page.getByTestId('router-shellbar');
+        await page.getByTestId('narrow-router').click();
+        const routerTrigger = routerSurface.getByRole('button', { name: 'Additional Options' });
+        await routerTrigger.click();
+        const routerBranding = page.getByRole('menuitem', { name: 'Router Product Home', exact: true });
+        await expect(routerBranding).toBeVisible();
+        await routerBranding.click();
+        await expect(page).toHaveURL(/\/__e2e\/shellbar\/branding-home$/);
+        await expect(page.getByTestId('branding-home')).toBeVisible();
+        await expectNoStyleViolations(page);
+    });
+
     test('authorized Angular styles and CSSOM apply while a forbidden attribute stays blocked', async ({
         page,
         goto

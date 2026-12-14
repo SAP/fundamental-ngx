@@ -54,6 +54,15 @@ export class MenuInteractiveComponent implements HasElementRef {
     @HostBinding('class.is-disabled')
     disabled = false;
 
+    /**
+     * @hidden
+     * Disabled items stay focusable (ARIA menu pattern), so they must be announced as disabled.
+     */
+    @HostBinding('attr.aria-disabled')
+    get ariaDisabled(): 'true' | null {
+        return this.disabled ? 'true' : null;
+    }
+
     /** @hidden */
     @HostBinding('attr.aria-controls')
     ariaControls: Nullable<string>;

@@ -1,3 +1,53 @@
+## 0.66.2-rc.18 (2026-12-11)
+
+This was a version bump only for mcp-server to align it with other projects, there were no code changes.
+
+## 0.66.2-rc.17 (2026-12-11)
+
+This was a version bump only for mcp-server to align it with other projects, there were no code changes.
+
+## 0.66.2-rc.16 (2026-12-11)
+
+This was a version bump only for mcp-server to align it with other projects, there were no code changes.
+
+## 0.66.2-rc.15 (2026-12-11)
+
+This was a version bump only for mcp-server to align it with other projects, there were no code changes.
+
+## 0.66.2-rc.14 (2026-12-11)
+
+This was a version bump only for mcp-server to align it with other projects, there were no code changes.
+
+## 0.66.2-rc.13 (2026-12-08)
+
+This was a version bump only for mcp-server to align it with other projects, there were no code changes.
+
+## 0.66.2-rc.12 (2026-12-08)
+
+This was a version bump only for mcp-server to align it with other projects, there were no code changes.
+
+## 0.66.2-rc.11 (2026-12-07)
+
+### 🩹 Fixes
+
+- **mcp:** declare extract-metadata outputs and re-enable build cache for NX Cloud distribution ([#14731](https://github.com/SAP/fundamental-ngx/pull/14731))
+- **mcp:** ship components.json in published package ([#14730](https://github.com/SAP/fundamental-ngx/pull/14730))
+
+### ❤️ Thank You
+
+- droshev
+- Maria Dineva @MariaIDineva
+
+## 0.66.2-rc.10 (2026-12-03)
+
+### 🚀 Features
+
+- **mcp:** surface UI5 prerequisites and theming recipe in MCP tools ([#14724](https://github.com/SAP/fundamental-ngx/pull/14724))
+
+### ❤️ Thank You
+
+- Maria Dineva @MariaIDineva
+
 ## 0.66.2-rc.9 (2026-12-02)
 
 This was a version bump only for mcp-server to align it with other projects, there were no code changes.

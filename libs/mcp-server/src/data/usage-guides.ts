@@ -152,9 +152,11 @@ themingInitializer()`
 
 // ── Dynamic setup (production — ThemingService manages runtime switching) ──
 // app.config.ts:
+import { provideRouter } from '@angular/router';
 import { provideTheming, themingInitializer } from '@fundamental-ngx/core/theming';
 export const appConfig: ApplicationConfig = {
     providers: [
+        provideRouter([]),  // required: ThemingService injects Router at init; omitting it throws even with an empty routes array
         provideTheming({ defaultTheme: 'sap_horizon' }),
         themingInitializer()
     ]
@@ -197,6 +199,11 @@ export const appConfig: ApplicationConfig = {
             symptom: 'Theme loads on first paint but flashes unstyled briefly',
             cause: 'ThemingService loads theme CSS asynchronously. The flash occurs before the dynamically injected <link> tag resolves.',
             fix: 'This is expected behavior with dynamic theming. For SSR or critical rendering, consider preloading the theme CSS file manually in index.html with <link rel="preload">.'
+        },
+        {
+            symptom: 'ERROR Error: You need to import RouterModule to enable theme settings via the url.',
+            cause: 'ThemingService.init() unconditionally tries to inject Router to read the ?theme= query param. If Router is not provided (e.g. the app was scaffolded with --routing=false and provideRouter() was never added), the injection throws at application startup.',
+            fix: "Add provideRouter([]) to the providers array in app.config.ts. An empty routes array is fine — ThemingService only needs Router to be present in the injector, not any actual routes.\n\nimport { provideRouter } from '@angular/router';\nexport const appConfig: ApplicationConfig = {\n    providers: [\n        provideRouter([]),\n        provideTheming({ defaultTheme: 'sap_horizon' }),\n        themingInitializer()\n    ]\n};"
         }
     ],
     relatedComponents: [],
@@ -555,6 +562,141 @@ npm install @fundamental-ngx/ui5-webcomponents @fundamental-ngx/cdk
         resources: [
             'New package: @fundamental-ngx/ui5-webcomponents',
             'UI5 Web Components 2.x migration: https://sap.github.io/ui5-webcomponents/docs/migration-guides/to-version-2/'
+        ]
+    },
+
+    'ui5-theming': {
+        component: 'ui5-theming',
+        summary:
+            '3-step recipe to get UI5 Web Components using the correct theme in an Angular app. ' +
+            'Without step 4, the UI5 JS runtime fetches sap_horizon (light) from CDN on boot and injects it via ' +
+            'document.adoptedStyleSheets — a Constructable Stylesheet with higher cascade precedence than <link> stylesheets, ' +
+            'overriding your angular.json CSS bundle even inside shadow DOM. ' +
+            'Step 1: add provideRouter([]) + provideTheming() + themingInitializer() to app.config.ts. ' +
+            'Step 2: import UI5 assets in main.ts before bootstrapApplication(). ' +
+            'Step 3: import all UI5 icons before bootstrapApplication(). ' +
+            'Step 4: call setTheme() before bootstrapApplication() to initialize the UI5 JS runtime theme.',
+        decisionTree: [
+            {
+                question: 'UI5 components ignore my provideTheming() configuration — what do I do?',
+                options: [
+                    {
+                        answer: 'Call setTheme() before bootstrapApplication() in main.ts',
+                        recommendation:
+                            "Import setTheme from '@ui5/webcomponents-base/dist/config/Theme.js' and call it " +
+                            'before bootstrapApplication(). The UI5 JS runtime has its own theming system; it fetches ' +
+                            'sap_horizon (light) from CDN on boot via document.adoptedStyleSheets (higher cascade precedence ' +
+                            'than <link> stylesheets). setTheme() tells the runtime to use your chosen theme before any ' +
+                            'component initializes. Use the same theme id as provideTheming({ defaultTheme }). ' +
+                            'Also ensure provideRouter([]) is in app.config.ts providers — ThemingService injects Router at init.',
+                        example: `// main.ts — add BEFORE bootstrapApplication():
+import { setTheme } from '@ui5/webcomponents-base/dist/config/Theme.js';
+
+// Valid theme ids: 'sap_horizon', 'sap_horizon_dark', 'sap_horizon_hcb', 'sap_horizon_hcw'
+setTheme('sap_horizon').then(() =>
+  bootstrapApplication(AppComponent, appConfig).catch((err) => console.error(err))
+);`
+                    }
+                ]
+            },
+            {
+                question: 'UI5 icons render as empty squares — what do I do?',
+                options: [
+                    {
+                        answer: 'Import AllIcons.js before bootstrapApplication() in main.ts',
+                        recommendation:
+                            "Add `import '@ui5/webcomponents-icons/dist/AllIcons.js';` in main.ts. " +
+                            'It must appear BEFORE the bootstrapApplication() call — importing it inside a component or lazy module is too late.',
+                        example: `// main.ts — add BEFORE bootstrapApplication():
+import '@ui5/webcomponents-icons/dist/AllIcons.js';`
+                    }
+                ]
+            },
+            {
+                question: 'UI5 component i18n texts are missing or only in English — what do I do?',
+                options: [
+                    {
+                        answer: 'Import UI5 Assets.js before bootstrapApplication() in main.ts',
+                        recommendation:
+                            "Add `import '@ui5/webcomponents/dist/Assets.js';` in main.ts before bootstrapApplication(). " +
+                            'If using @fundamental-ngx/ui5-webcomponents-ai, also add the ai assets import.',
+                        example: `// main.ts — add BEFORE bootstrapApplication():
+import '@ui5/webcomponents/dist/Assets.js';
+// import '@ui5/webcomponents-ai/dist/Assets.js'; // uncomment for AI components`
+                    }
+                ]
+            }
+        ],
+        commonPitfalls: [
+            'setTheme() must be called with the same theme id as provideTheming({ defaultTheme }). A mismatch means fd-* components (via ThemingService) and ui5-* components (via UI5 JS runtime) render different themes.',
+            'provideRouter([]) must be in the providers array in app.config.ts. ThemingService unconditionally injects Router to read the ?theme= query param and throws at startup if Router is not in the injector.',
+            'Icons must be imported BEFORE bootstrapApplication(), not inside a component or lazy module. Deferred imports register the icon font too late and icons render as empty squares.',
+            'Assets must also be imported before bootstrapApplication(). They provide both i18n strings and runtime theme variable overrides that UI5 components consume at startup.',
+            'Also update angular.json styles to use the matching parameters-bundle.css for your chosen theme: ' +
+                'node_modules/@ui5/webcomponents-theming/dist/css/themes/<theme-id>/parameters-bundle.css. ' +
+                'Use get_setup_guide("core+ui5") to get the full angular.json configuration.'
+        ],
+        compositionPattern: `// ── 4-step UI5 theming setup ───────────────────────────────────────────────
+
+// === app.config.ts ===
+import { ApplicationConfig } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { provideTheming, themingInitializer } from '@fundamental-ngx/core/theming';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideRouter([]),  // required: ThemingService injects Router at init; throws if omitted
+    provideTheming({ defaultTheme: 'sap_horizon' }),
+    themingInitializer()
+  ]
+};
+
+// === main.ts ===
+// Step 2: Import UI5 assets BEFORE bootstrapApplication()
+import '@ui5/webcomponents/dist/Assets.js';
+// import '@ui5/webcomponents-ai/dist/Assets.js'; // uncomment if using ui5-webcomponents-ai
+
+// Step 3: Import all UI5 icons BEFORE bootstrapApplication()
+import '@ui5/webcomponents-icons/dist/AllIcons.js';
+
+// Step 4: Set the initial UI5 theme BEFORE bootstrapApplication().
+// Without this, the UI5 JS runtime fetches sap_horizon (light) from CDN via document.adoptedStyleSheets
+// (higher cascade precedence than <link> stylesheets), overriding angular.json even inside shadow DOM.
+import { setTheme } from '@ui5/webcomponents-base/dist/config/Theme.js';
+
+import { bootstrapApplication } from '@angular/platform-browser';
+import { AppComponent } from './app/app.component';
+import { appConfig } from './app/app.config';
+
+setTheme('sap_horizon').then(() =>
+  bootstrapApplication(AppComponent, appConfig).catch((err) => console.error(err))
+);`,
+        relatedComponents: [],
+        knownIssues: [
+            {
+                symptom:
+                    "UI5 components always render in sap_horizon (light theme) even with provideTheming({ defaultTheme: 'sap_horizon_dark' })",
+                cause:
+                    'The UI5 JS runtime has its own theming system independent of Angular. On boot, ' +
+                    '@ui5/webcomponents-base fetches the default sap_horizon theme from CDN and injects it via ' +
+                    'document.adoptedStyleSheets — a Constructable Stylesheet with higher cascade precedence than ' +
+                    '<link> stylesheets. This overrides the dark tokens from angular.json even inside shadow DOM.',
+                fix:
+                    "Call setTheme('sap_horizon_dark') in main.ts BEFORE bootstrapApplication(). " +
+                    "import { setTheme } from '@ui5/webcomponents-base/dist/config/Theme.js'; " +
+                    "then setTheme('sap_horizon_dark').then(() => bootstrapApplication(AppComponent, appConfig)). " +
+                    'Also update the parameters-bundle.css path in angular.json styles to the dark variant. ' +
+                    "See compositionPattern for the complete setup. Use get_setup_guide('core+ui5') for angular.json details."
+            },
+            {
+                symptom: 'ERROR Error: You need to import RouterModule to enable theme settings via the url.',
+                cause:
+                    'ThemingService.init() unconditionally injects Router to read the ?theme= query param. ' +
+                    'Without Router in the injector (e.g. app scaffolded with --routing=false), it throws at startup.',
+                fix:
+                    'Add provideRouter([]) to the providers array in app.config.ts. An empty routes array is fine — ' +
+                    'ThemingService only needs Router to be present in the injector, not any actual routes.'
+            }
         ]
     },
 

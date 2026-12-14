@@ -240,6 +240,7 @@ export default {
         closeButton: 'Жабу'
     },
     coreShellbar: {
+        actionsLabel: 'Shellbar actions',
         assistiveTools: 'Көмекші құралдар',
         backButtonLabel: 'Артқа',
         cancel: 'Болдырмау',

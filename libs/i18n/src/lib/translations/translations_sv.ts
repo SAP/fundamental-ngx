@@ -239,6 +239,7 @@ export default {
         closeButton: 'Stäng'
     },
     coreShellbar: {
+        actionsLabel: 'Shellbar actions',
         assistiveTools: 'Hjälpverktyg',
         backButtonLabel: 'Tillbaka',
         cancel: 'Avbryt',

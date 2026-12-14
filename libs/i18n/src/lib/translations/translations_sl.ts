@@ -240,6 +240,7 @@ export default {
         closeButton: 'Zapiranje'
     },
     coreShellbar: {
+        actionsLabel: 'Shellbar actions',
         assistiveTools: 'Pomožna orodja',
         backButtonLabel: 'Nazaj',
         cancel: 'Prekliči',

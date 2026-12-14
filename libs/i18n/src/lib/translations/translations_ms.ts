@@ -239,6 +239,7 @@ export default {
         closeButton: 'Tutup'
     },
     coreShellbar: {
+        actionsLabel: 'Shellbar actions',
         assistiveTools: 'Alat Bantuan',
         backButtonLabel: 'Kembali',
         cancel: 'Batalkan',

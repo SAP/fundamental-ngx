@@ -239,6 +239,7 @@ export default {
         closeButton: 'Sulje'
     },
     coreShellbar: {
+        actionsLabel: 'Shellbar actions',
         assistiveTools: 'Avustavat työkalut',
         backButtonLabel: 'Paluu',
         cancel: 'Peruuta',

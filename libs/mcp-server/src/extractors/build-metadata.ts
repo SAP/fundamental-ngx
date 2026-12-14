@@ -347,53 +347,14 @@ export async function buildMetadata(basePath: string, outputPath: string): Promi
 
 /**
  * CLI entry point for running extraction standalone.
- * Usage: npx ts-node libs/mcp-server/src/extractors/build-metadata.ts [--dry-run]
+ * Usage: npx ts-node libs/mcp-server/src/extractors/build-metadata.ts
  */
 async function main(): Promise<void> {
     const basePath = resolve(__dirname, '../../../../');
     const outputPath = resolve(__dirname, '../data/components.json');
-    const isDryRun = process.argv.includes('--dry-run');
 
     try {
-        const catalog = await buildMetadata(basePath, isDryRun ? '/dev/null' : outputPath);
-
-        if (isDryRun) {
-            // In dry-run mode, compare with existing file
-            const { readFile } = await import('fs/promises');
-            try {
-                const existing = await readFile(outputPath, 'utf-8');
-                const existingCatalog = JSON.parse(existing) as ComponentCatalog;
-
-                if (existingCatalog.components.length !== catalog.components.length) {
-                    console.error(
-                        `\nSTALE: Component count changed (${existingCatalog.components.length} → ${catalog.components.length})`
-                    );
-                    process.exit(1);
-                }
-
-                // Compare component names/selectors
-                const existingSelectors = new Set(existingCatalog.components.map((c) => c.selector));
-                const newSelectors = new Set(catalog.components.map((c) => c.selector));
-                const added = catalog.components.filter((c) => !existingSelectors.has(c.selector));
-                const removed = existingCatalog.components.filter((c) => !newSelectors.has(c.selector));
-
-                if (added.length > 0 || removed.length > 0) {
-                    if (added.length) {
-                        console.error(`  Added: ${added.map((c) => c.selector).join(', ')}`);
-                    }
-                    if (removed.length) {
-                        console.error(`  Removed: ${removed.map((c) => c.selector).join(', ')}`);
-                    }
-                    console.error('\nSTALE: Run `nx run mcp-server:extract-metadata` to update.');
-                    process.exit(1);
-                }
-
-                console.log('\ncomponents.json is up to date.');
-            } catch {
-                console.error('\nSTALE: components.json does not exist. Run `nx run mcp-server:extract-metadata`.');
-                process.exit(1);
-            }
-        }
+        await buildMetadata(basePath, outputPath);
     } catch (error) {
         console.error('Metadata extraction failed:', error);
         process.exit(1);

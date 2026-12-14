@@ -12,10 +12,13 @@ import {
     QueryList,
     ViewChild,
     ViewEncapsulation,
+    contentChildren,
     inject,
+    input,
     signal
 } from '@angular/core';
 
+import { ButtonComponent, FD_BUTTON_COMPONENT } from '@fundamental-ngx/core/button';
 import { ComboboxInterface, FD_COMBOBOX_COMPONENT } from '@fundamental-ngx/core/combobox';
 import { FD_PRODUCT_SWITCH_COMPONENT, ProductSwitchComponent } from '@fundamental-ngx/core/product-switch';
 
@@ -23,7 +26,7 @@ import { CdkPortalOutlet, DomPortal, PortalModule } from '@angular/cdk/portal';
 import { Nullable } from '@fundamental-ngx/cdk/utils';
 import { SearchComponent } from '@fundamental-ngx/core/shared';
 import { UserMenuComponent } from '@fundamental-ngx/core/user-menu';
-import { FdTranslatePipe } from '@fundamental-ngx/i18n';
+import { FdTranslatePipe, resolveTranslationSignal } from '@fundamental-ngx/i18n';
 import { ShellbarSizes } from '../model/shellbar-sizes';
 import { ShellbarUser } from '../model/shellbar-user';
 import { ShellbarUserMenu } from '../model/shellbar-user-menu';
@@ -59,7 +62,9 @@ import { ShellbarUserMenuComponent } from '../user-menu/shellbar-user-menu.compo
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: {
         '[class.fd-shellbar__group]': 'true',
-        '[class.fd-shellbar__group--actions]': 'true'
+        '[class.fd-shellbar__group--actions]': 'true',
+        '[attr.role]': 'role() || (hasMultipleActions() ? "toolbar" : null)',
+        '[attr.aria-label]': 'ariaLabel() || (hasMultipleActions() ? actionsLabel() : null)'
     },
     imports: [
         PortalModule,
@@ -124,6 +129,18 @@ export class ShellbarActionsComponent implements OnDestroy {
     @ViewChild(CdkPortalOutlet)
     _portalOutlet: Nullable<CdkPortalOutlet>;
 
+    /**
+     * Accessible role. Defaults to `toolbar` when the group contains more than one logical action.
+     * A consumer role replaces the default.
+     */
+    readonly role = input<string | undefined>(undefined);
+
+    /**
+     * Accessible name. Always applied when provided; defaults to the localized actions label
+     * when the group is a toolbar.
+     */
+    readonly ariaLabel = input<string | undefined>(undefined, { alias: 'aria-label' });
+
     /** @hidden */
     _addSearchIcon = false;
 
@@ -155,6 +172,17 @@ export class ShellbarActionsComponent implements OnDestroy {
 
     /** @hidden */
     _elRef = inject(ElementRef);
+
+    /** @hidden */
+    protected readonly actionsLabel = resolveTranslationSignal('coreShellbar.actionsLabel');
+
+    /** @hidden */
+    private readonly _projectedActions = contentChildren<ShellbarActionComponent>(FD_SHELLBAR_ACTION_COMPONENT, {
+        descendants: true
+    });
+
+    /** @hidden */
+    private readonly _projectedButtons = contentChildren<ButtonComponent>(FD_BUTTON_COMPONENT, { descendants: true });
 
     /** @hidden */
     private readonly _cd = inject(ChangeDetectorRef);
@@ -244,6 +272,37 @@ export class ShellbarActionsComponent implements OnDestroy {
         this.hiddenLogoElement.set(logoElement);
         this.brandingAriaLabel.set(ariaLabel);
         this._cd.detectChanges();
+    }
+
+    /** @hidden */
+    protected hasMultipleActions(): boolean {
+        // Read plain generated flags on every host evaluation as well as reactive projected membership.
+        const count =
+            this._projectedActions().filter((action) => this._isLogicalEntry(action._elRef.nativeElement)).length +
+            this._projectedButtons().filter((button) => this._isLogicalEntry(button.elementRef.nativeElement)).length +
+            Number(!!this.comboboxComponent) +
+            Number(!!(this.userItem || this.userComponent?._shellbarUserMenuButton)) +
+            Number(!!this.userMenuComponent) +
+            Number(!!this.productSwitchComponent) +
+            Number(this._addSearchIcon) +
+            Number(this.assistiveTools);
+        return count > 1;
+    }
+
+    /** @hidden */
+    private _isLogicalEntry(element: HTMLElement): boolean {
+        let parent = element.parentElement;
+        while (parent && parent !== this._elRef.nativeElement) {
+            if (
+                parent.matches(
+                    'fd-shellbar-action, fd-shellbar-user-menu, fd-user-menu, fd-combobox, fd-product-switch'
+                )
+            ) {
+                return false;
+            }
+            parent = parent.parentElement;
+        }
+        return parent === this._elRef.nativeElement;
     }
 
     /** @hidden */

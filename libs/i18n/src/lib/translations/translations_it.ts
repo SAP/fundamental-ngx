@@ -240,6 +240,7 @@ export default {
         closeButton: 'Chiudi'
     },
     coreShellbar: {
+        actionsLabel: 'Shellbar actions',
         assistiveTools: 'Strumenti assistivi',
         backButtonLabel: 'Indietro',
         cancel: 'Annulla',

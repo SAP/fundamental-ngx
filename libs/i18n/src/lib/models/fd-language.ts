@@ -303,6 +303,8 @@ export interface FdLanguage {
         openSearch: FdLanguageKey;
         /** Shellbar label */
         shellbarLabel: FdLanguageKey;
+        /** ARIA label for the shellbar actions toolbar */
+        actionsLabel: FdLanguageKey;
     };
     coreSlider: {
         /** Default aria-label value for Slider Handle */

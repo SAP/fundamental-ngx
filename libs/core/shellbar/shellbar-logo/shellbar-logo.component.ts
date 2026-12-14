@@ -5,9 +5,11 @@ import { ChangeDetectionStrategy, Component, ViewEncapsulation } from '@angular/
  * The logo is a required element and is used for company branding.
  * ```html
  *   <fd-shellbar-logo>
- *      <a href="#" class="fd-shellbar__logo fd-shellbar__logo--image-replaced" aria-label="SAP"></a>
+ *      <span class="fd-shellbar__logo fd-shellbar__logo--image-replaced" aria-hidden="true"></span>
  *   </fd-shellbar-logo>
  * ```
+ *
+ * Use a native link or image when the projected logo has meaningful consumer behavior or text.
  */
 @Component({
     selector: 'fd-shellbar-logo',

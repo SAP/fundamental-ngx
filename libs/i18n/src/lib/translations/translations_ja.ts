@@ -240,6 +240,7 @@ export default {
         closeButton: '閉じる'
     },
     coreShellbar: {
+        actionsLabel: 'Shellbar actions',
         assistiveTools: '補助ツール',
         backButtonLabel: '戻る',
         cancel: 'キャンセル',

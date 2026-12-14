@@ -42,6 +42,23 @@ describe('MenuInteractiveComponent', () => {
         expect(directive.tabindex).toEqual(-1);
     });
 
+    it('should toggle aria-disabled attribute with disabled state', () => {
+        const element: HTMLElement = componentFixture.nativeElement;
+        componentFixture.detectChanges();
+
+        expect(element.hasAttribute('aria-disabled')).toBe(false);
+
+        directive.setDisabled(true);
+        componentFixture.detectChanges();
+
+        expect(element.getAttribute('aria-disabled')).toBe('true');
+
+        directive.setDisabled(false);
+        componentFixture.detectChanges();
+
+        expect(element.hasAttribute('aria-disabled')).toBe(false);
+    });
+
     it('should properly set submenu', () => {
         const menuId = 'test-id';
         directive.setSubmenu(true);

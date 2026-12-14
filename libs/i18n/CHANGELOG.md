@@ -1,3 +1,45 @@
+## 0.66.2-rc.18 (2026-12-11)
+
+This was a version bump only for i18n to align it with other projects, there were no code changes.
+
+## 0.66.2-rc.17 (2026-12-11)
+
+This was a version bump only for i18n to align it with other projects, there were no code changes.
+
+## 0.66.2-rc.16 (2026-12-11)
+
+This was a version bump only for i18n to align it with other projects, there were no code changes.
+
+## 0.66.2-rc.15 (2026-12-11)
+
+This was a version bump only for i18n to align it with other projects, there were no code changes.
+
+## 0.66.2-rc.14 (2026-12-11)
+
+### 🩹 Fixes
+
+- **core:** correct shellbar landmark and actions toolbar semantics ([#14709](https://github.com/SAP/fundamental-ngx/pull/14709))
+
+### ❤️ Thank You
+
+- deno
+
+## 0.66.2-rc.13 (2026-12-08)
+
+This was a version bump only for i18n to align it with other projects, there were no code changes.
+
+## 0.66.2-rc.12 (2026-12-08)
+
+This was a version bump only for i18n to align it with other projects, there were no code changes.
+
+## 0.66.2-rc.11 (2026-12-07)
+
+This was a version bump only for i18n to align it with other projects, there were no code changes.
+
+## 0.66.2-rc.10 (2026-12-03)
+
+This was a version bump only for i18n to align it with other projects, there were no code changes.
+
 ## 0.66.2-rc.9 (2026-12-02)
 
 This was a version bump only for i18n to align it with other projects, there were no code changes.

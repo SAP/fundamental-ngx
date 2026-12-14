@@ -239,6 +239,7 @@ export default {
         closeButton: 'Zavřít'
     },
     coreShellbar: {
+        actionsLabel: 'Shellbar actions',
         assistiveTools: 'Pomocné nástroje',
         backButtonLabel: 'Zpět',
         cancel: 'Zrušit',

@@ -240,6 +240,7 @@ export default {
         closeButton: 'Zavrieť'
     },
     coreShellbar: {
+        actionsLabel: 'Shellbar actions',
         assistiveTools: 'Pomocné nástroje',
         backButtonLabel: 'Späť',
         cancel: 'Zrušiť',

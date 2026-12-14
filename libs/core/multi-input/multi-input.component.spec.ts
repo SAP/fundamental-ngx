@@ -605,4 +605,103 @@ describe('MultiInputComponent', () => {
             expect(component['_renderAllTokens']()).toBe(true);
         });
     });
+
+    describe('readonly mode', () => {
+        async function setSelected(count: number): Promise<void> {
+            await fixture.whenStable();
+            const values = Array.from({ length: count }, (_, i) => `item${i}`);
+            updateComponentInput('dropdownValues', values);
+            component.selected = values;
+            fixture.detectChanges();
+            await fixture.whenStable();
+            fixture.detectChanges();
+        }
+
+        it('defaults readonly to false', () => {
+            expect(component.readonly()).toBe(false);
+        });
+
+        it('renders all tokens (no count-based slicing) when readonly: 50 selected → 50 tokens', async () => {
+            fixture.componentRef.setInput('readonly', true);
+            await setSelected(50);
+
+            expect(fixture.nativeElement.querySelectorAll('fd-token').length).toBe(50);
+        });
+
+        it('reports hiddenCount of 0 when readonly even over the limit', async () => {
+            fixture.componentRef.setInput('readonly', true);
+            await setSelected(50);
+
+            expect(component['hiddenCount']()).toBe(0);
+        });
+
+        it('does not open the popover when readonly', async () => {
+            fixture.componentRef.setInput('readonly', true);
+            await setSelected(3);
+            const openChangeSpy = jest.spyOn(component.openChange, 'emit');
+
+            component.openChangeHandle(true);
+
+            expect(component.open).toBe(false);
+            expect(openChangeSpy).not.toHaveBeenCalled();
+        });
+
+        it('does not expand tokens on input focus when readonly', async () => {
+            fixture.componentRef.setInput('readonly', true);
+            await setSelected(3);
+            const showAllSpy = jest.spyOn(component.tokenizer, '_showAllTokens');
+
+            component._onInputFocus();
+
+            expect(showAllSpy).not.toHaveBeenCalled();
+        });
+
+        it('does not add a new token on submit when readonly', async () => {
+            fixture.componentRef.setInput('readonly', true);
+            component.allowNewTokens = true;
+            await fixture.whenStable();
+            component.searchTerm = 'brand-new';
+
+            component._onSubmit();
+
+            expect(component.selected).toEqual([]);
+        });
+
+        it('sets the native input readOnly attribute when readonly', async () => {
+            fixture.componentRef.setInput('readonly', true);
+            await setSelected(3);
+
+            const input = fixture.nativeElement.querySelector('input');
+            expect(input.readOnly).toBe(true);
+        });
+
+        it('does not open on the mobile "+N more" path when readonly', async () => {
+            component.mobile = true;
+            fixture.componentRef.setInput('readonly', true);
+            await setSelected(20);
+            const openChangeSpy = jest.spyOn(component.openChange, 'emit');
+
+            component._onMoreClicked();
+
+            expect(component.open).toBe(false);
+            expect(openChangeSpy).not.toHaveBeenCalled();
+        });
+
+        it('collapses expanded tokens when readonly is toggled on after "+N more"', async () => {
+            await setSelected(20);
+            const hideSpy = jest.spyOn(component.tokenizer, '_hideTokens');
+
+            // Simulate expanding the token list via the "+N more" indicator.
+            component._onMoreClicked();
+            expect(component['_renderAllTokens']()).toBe(true);
+
+            // Toggling readonly on must reset the expansion (handled by the readonly effect).
+            fixture.componentRef.setInput('readonly', true);
+            fixture.detectChanges();
+            await fixture.whenStable();
+
+            expect(component['_renderAllTokens']()).toBe(false);
+            expect(hideSpy).toHaveBeenCalled();
+        });
+    });
 });

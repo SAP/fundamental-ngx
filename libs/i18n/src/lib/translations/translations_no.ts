@@ -240,6 +240,7 @@ export default {
         closeButton: 'Lukk'
     },
     coreShellbar: {
+        actionsLabel: 'Shellbar actions',
         assistiveTools: 'Hjelpeverktøy',
         backButtonLabel: 'Tilbake',
         cancel: 'Avbryt',

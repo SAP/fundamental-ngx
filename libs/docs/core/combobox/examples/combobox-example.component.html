@@ -97,6 +97,22 @@
     <small>Search Term: {{ searchTermFive }}</small>
 
     <div fd-form-item>
+        <label fd-form-label for="comboboxID5ReadOnly">Readonly with enabled clear button (should not show)</label>
+        <fd-combobox
+            inputId="comboboxID5ReadOnly"
+            ariaLabel="Readonly"
+            [showClearButton]="true"
+            [readOnly]="true"
+            maxHeight="250px"
+            placeholder="Type some text..."
+            [dropdownValues]="fruits"
+            [(ngModel)]="searchTermFiveReadOnly"
+        >
+        </fd-combobox>
+    </div>
+    <small>Search Term: {{ searchTermFiveReadOnly }}</small>
+
+    <div fd-form-item>
         <label fd-form-label for="comboboxID6">Hide Addon Button</label>
         <fd-combobox
             inputId="comboboxID6"
