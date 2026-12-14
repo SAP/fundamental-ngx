@@ -1,0 +1,69 @@
+<fdp-message-popover-form-wrapper #multiFormsWrapper [forms]="formsArray">
+    <!-- Personal Information Form -->
+    <fdp-form-group [formGroup]="personalForm" [useForm]="true" mainTitle="Personal Information" #personalFormDir>
+        <fdp-form-field #firstName id="firstName" label="First Name" placeholder="Enter first name" [required]="true">
+            <fdp-input name="firstName" [formControl]="firstName.formControl"></fdp-input>
+            <span *fdpFormFieldError="'required'; type: 'error'"> First name is required </span>
+        </fdp-form-field>
+
+        <fdp-form-field #lastName id="lastName" label="Last Name" placeholder="Enter last name" [required]="true">
+            <fdp-input name="lastName" [formControl]="lastName.formControl"></fdp-input>
+            <span *fdpFormFieldError="'required'; type: 'error'"> Last name is required </span>
+        </fdp-form-field>
+
+        <fdp-form-field #email id="email" label="Email" placeholder="Enter email address" [required]="true">
+            <fdp-input type="email" name="email" [formControl]="email.formControl"></fdp-input>
+            <span *fdpFormFieldError="'required'; type: 'error'"> Email is required </span>
+            <span *fdpFormFieldError="'email'; type: 'error'"> Email format is invalid </span>
+        </fdp-form-field>
+    </fdp-form-group>
+
+    <!-- Address Form -->
+    <fdp-form-group [formGroup]="addressForm" [useForm]="true" mainTitle="Address Information" #addressFormDir>
+        <fdp-form-field #street id="street" label="Street" placeholder="Enter street address" [required]="true">
+            <fdp-input name="street" [formControl]="street.formControl"></fdp-input>
+            <span *fdpFormFieldError="'required'; type: 'error'"> Street is required </span>
+        </fdp-form-field>
+
+        <fdp-form-field #city id="city" label="City" placeholder="Enter city" [required]="true">
+            <fdp-input name="city" [formControl]="city.formControl"></fdp-input>
+            <span *fdpFormFieldError="'required'; type: 'error'"> City is required </span>
+        </fdp-form-field>
+
+        <fdp-form-field #zipCode id="zipCode" label="ZIP Code" placeholder="Enter 5-digit ZIP" [required]="true">
+            <fdp-input name="zipCode" [formControl]="zipCode.formControl"></fdp-input>
+            <span *fdpFormFieldError="'required'; type: 'error'"> ZIP code is required </span>
+            <span *fdpFormFieldError="'pattern'; type: 'error'"> ZIP code must be 5 digits </span>
+        </fdp-form-field>
+    </fdp-form-group>
+
+    <!-- Business Information Form -->
+    <fdp-form-group [formGroup]="businessForm" [useForm]="true" mainTitle="Business Information" #businessFormDir>
+        <fdp-form-field #company id="company" label="Company" placeholder="Enter company name" [required]="true">
+            <fdp-input name="company" [formControl]="company.formControl"></fdp-input>
+            <span *fdpFormFieldError="'required'; type: 'error'"> Company name is required </span>
+            <span *fdpFormFieldError="'minlength'; type: 'warning'"> Company name must be at least 3 characters </span>
+        </fdp-form-field>
+
+        <fdp-form-field #position id="position" label="Position" placeholder="Enter job position" [required]="true">
+            <fdp-input name="position" [formControl]="position.formControl"></fdp-input>
+            <span *fdpFormFieldError="'required'; type: 'error'"> Position is required </span>
+        </fdp-form-field>
+
+        <fdp-form-field #salary id="salary" label="Expected Salary" placeholder="Enter salary" [required]="true">
+            <fdp-input type="number" name="salary" [formControl]="salary.formControl"></fdp-input>
+            <span *fdpFormFieldError="'required'; type: 'error'"> Salary is required </span>
+            <span *fdpFormFieldError="'min'; type: 'warning'"> Salary must be greater than 0 </span>
+            <span *fdpFormFieldError="'max'; type: 'warning'"> Salary cannot exceed 999,999 </span>
+        </fdp-form-field>
+    </fdp-form-group>
+</fdp-message-popover-form-wrapper>
+
+<div fd-bar barDesign="footer">
+    <div fd-bar-left>
+        <fdp-message-popover [wrapper]="multiFormsWrapper"></fdp-message-popover>
+    </div>
+    <div fd-bar-right>
+        <fdp-button type="submit" (click)="onSubmit($event)" label="Submit All Forms"></fdp-button>
+    </div>
+</div>

@@ -61,6 +61,35 @@
 
 <separator></separator>
 
+<fd-docs-section-title id="multiple-forms" componentName="message-popover">
+    Message Popover with Multiple Forms
+</fd-docs-section-title>
+<description>
+    <p>
+        Message Popover can aggregate validation errors from multiple forms using the <code>[forms]</code> input
+        property.
+    </p>
+    <p>
+        This is particularly useful in parent-child component scenarios where each child component has its own form, but
+        validation errors need to be collected and displayed centrally.
+    </p>
+    <p>
+        In <code>ngAfterViewInit</code>, collect all <code>FormGroupDirective</code> instances using
+        <code>&#64;ViewChildren</code> and pass them as an array to the <code>fdp-message-popover-form-wrapper</code>'s
+        <code>[forms]</code> input.
+    </p>
+    <p>
+        The Message Popover will automatically group errors by form section (mainTitle) when using
+        <code>fdp-form-group</code>.
+    </p>
+</description>
+<component-example>
+    <fdp-message-popover-multiple-forms-example></fdp-message-popover-multiple-forms-example>
+</component-example>
+<code-example [exampleFiles]="messagePopoverMultipleFormsExample"></code-example>
+
+<separator></separator>
+
 <fd-docs-section-title id="form-generator" componentName="message-popover">
     Message Popover with Form Generator component
 </fd-docs-section-title>
