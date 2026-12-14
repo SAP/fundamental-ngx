@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { CheckboxComponent } from '@fundamental-ngx/core/checkbox';
 import {
     DATE_TIME_FORMATS,
     DatetimeAdapter,
@@ -26,9 +27,10 @@ import { MobileModeConfig } from '@fundamental-ngx/core/mobile-mode';
             useValue: FD_DATETIME_FORMATS
         }
     ],
-    imports: [FormLabelComponent, DatetimePickerComponent, FormsModule]
+    imports: [FormLabelComponent, DatetimePickerComponent, FormsModule, CheckboxComponent]
 })
 export class DatetimeMobileExampleComponent {
+    readonly = false;
     mobileLandscapeConfig: MobileModeConfig = {
         title: 'Choose date',
         approveButtonText: 'Approve',

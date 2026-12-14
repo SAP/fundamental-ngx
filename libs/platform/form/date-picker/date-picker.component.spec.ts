@@ -43,7 +43,6 @@ import { PlatformDatePickerModule } from './date-picker.module';
             </ng-template>
         </fdp-form-group>
     `,
-    standalone: true,
     imports: [ReactiveFormsModule, FdpFormGroupModule, FormModule, PlatformDatePickerModule, FdDatetimeModule]
 })
 class TestDatePickerComponent {
@@ -562,6 +561,56 @@ describe('TestDatePickerLegendComponent', () => {
             expect(component.datepicker.showCalendarLegend()).toBe(false);
             expect(component.datepicker.legendCol()).toBe(false);
         });
+    });
+});
+
+@Component({
+    selector: 'fdp-test-date-picker-readonly',
+    template: ` <fdp-date-picker [readonly]="readonly"></fdp-date-picker> `,
+    imports: [PlatformDatePickerModule, FdDatetimeModule]
+})
+class TestDatePickerReadonlyComponent {
+    @ViewChild(PlatformDatePickerComponent) datepicker: PlatformDatePickerComponent<FdDate>;
+
+    readonly = false;
+}
+
+describe('TestDatePickerReadonlyComponent', () => {
+    let component: TestDatePickerReadonlyComponent;
+    let fixture: ComponentFixture<TestDatePickerReadonlyComponent>;
+
+    beforeEach(waitForAsync(() => {
+        TestBed.configureTestingModule({
+            imports: [TestDatePickerReadonlyComponent]
+        }).compileComponents();
+    }));
+
+    beforeEach(() => {
+        fixture = TestBed.createComponent(TestDatePickerReadonlyComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+    });
+
+    it('should default readonly to false', () => {
+        expect(component.datepicker.fdDatePickerComponent.readonly()).toBe(false);
+    });
+
+    it('should pass readonly to the underlying date picker', () => {
+        component.readonly = true;
+        fixture.detectChanges();
+
+        expect(component.datepicker.readonly).toBe(true);
+        expect(component.datepicker.fdDatePickerComponent.readonly()).toBe(true);
+    });
+
+    it('should not open the calendar when readonly', () => {
+        component.readonly = true;
+        fixture.detectChanges();
+
+        const fdDatePicker = component.datepicker.fdDatePickerComponent;
+        fdDatePicker.isOpen = false;
+        fdDatePicker.openCalendar();
+        expect(fdDatePicker.isOpen).toBeFalsy();
     });
 });
 

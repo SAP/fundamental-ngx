@@ -1,64 +1,73 @@
-<fd-popover
-    [(isOpen)]="isOpen"
-    (isOpenChange)="_onOpenStateChanged($event)"
-    [triggers]="[]"
-    [disabled]="disabled"
-    [placement]="placement"
-    [closeOnEscapeKey]="true"
-    [focusAutoCapture]="false"
-    [focusTrapped]="true"
->
-    <fd-popover-control>
-        <fd-input-group
-            #inputGroupComponent
-            (addOnButtonClicked)="_addOnButtonClicked()"
-            [button]="true"
-            [state]="state"
+@if (readonly()) {
+    <ng-template [ngTemplateOutlet]="controlTemplate"></ng-template>
+} @else {
+    <fd-popover
+        [(isOpen)]="isOpen"
+        (isOpenChange)="_onOpenStateChanged($event)"
+        [triggers]="[]"
+        [disabled]="disabled"
+        [placement]="placement"
+        [closeOnEscapeKey]="true"
+        [focusAutoCapture]="false"
+        [focusTrapped]="true"
+    >
+        <fd-popover-control>
+            <ng-template [ngTemplateOutlet]="controlTemplate"></ng-template>
+        </fd-popover-control>
+        <fd-popover-body>
+            <ng-template [ngTemplateOutlet]="formMessageTemplate"></ng-template>
+            <ng-content></ng-content>
+            @if (isOpen) {
+                <fd-time
+                    [tablet]="tablet"
+                    [disabled]="disabled"
+                    [keepTwoDigits]="keepTwoDigitsTime"
+                    [ngModelOptions]="{ standalone: true }"
+                    [ngModel]="time"
+                    (ngModelChange)="_timeComponentValueChanged($event)"
+                    [meridian]="_meridian"
+                    [displayHours]="_displayHours"
+                    [displayMinutes]="_displayMinutes"
+                    [displaySeconds]="_displaySeconds"
+                    [minuteStep]="minuteStep()"
+                    [spinnerButtons]="spinnerButtons"
+                ></fd-time>
+            }
+        </fd-popover-body>
+    </fd-popover>
+}
+<ng-template #controlTemplate>
+    <fd-input-group
+        #inputGroupComponent
+        (addOnButtonClicked)="_addOnButtonClicked()"
+        [button]="true"
+        [state]="state"
+        [disabled]="disabled"
+        [readonly]="readonly()"
+        [buttonFocusable]="buttonFocusable"
+        [isControl]="true"
+        [isExpanded]="isOpen"
+        [glyphAriaLabel]="timePickerButtonLabel || ('coreTimePicker.timePickerButtonLabel' | fdTranslate)()"
+        glyph="fob-watch"
+    >
+        <input
+            type="text"
+            class="fd-input"
+            fd-input-group-input
+            [value]="_inputTimeValue | translateDayPeriod"
+            (focusout)="_timeInputChanged($any($event.currentTarget).value)"
+            (keyup.enter)="_timeInputChanged($any($event.currentTarget).value)"
             [disabled]="disabled"
-            [buttonFocusable]="buttonFocusable"
-            [isControl]="true"
-            [isExpanded]="isOpen"
-            [glyphAriaLabel]="timePickerButtonLabel || ('coreTimePicker.timePickerButtonLabel' | fdTranslate)()"
-            glyph="fob-watch"
-        >
-            <input
-                type="text"
-                class="fd-input"
-                fd-input-group-input
-                [value]="_inputTimeValue | translateDayPeriod"
-                (focusout)="_timeInputChanged($any($event.currentTarget).value)"
-                (keyup.enter)="_timeInputChanged($any($event.currentTarget).value)"
-                [disabled]="disabled"
-                [attr.id]="inputId"
-                [placeholder]="_placeholder"
-                [attr.aria-labelledby]="ariaLabelledBy"
-                [attr.aria-label]="timePickerInputLabel || ('coreTimePicker.timePickerInputLabel' | fdTranslate)()"
-                [attr.aria-describedby]="_formValueStateMessageId"
-                [attr.aria-required]="required"
-            />
-        </fd-input-group>
-    </fd-popover-control>
-    <fd-popover-body>
-        <ng-template [ngTemplateOutlet]="formMessageTemplate"></ng-template>
-        <ng-content></ng-content>
-        @if (isOpen) {
-            <fd-time
-                [tablet]="tablet"
-                [disabled]="disabled"
-                [keepTwoDigits]="keepTwoDigitsTime"
-                [ngModelOptions]="{ standalone: true }"
-                [ngModel]="time"
-                (ngModelChange)="_timeComponentValueChanged($event)"
-                [meridian]="_meridian"
-                [displayHours]="_displayHours"
-                [displayMinutes]="_displayMinutes"
-                [displaySeconds]="_displaySeconds"
-                [minuteStep]="minuteStep()"
-                [spinnerButtons]="spinnerButtons"
-            ></fd-time>
-        }
-    </fd-popover-body>
-</fd-popover>
+            [readonly]="readonly()"
+            [attr.id]="inputId"
+            [placeholder]="_placeholder"
+            [attr.aria-labelledby]="ariaLabelledBy"
+            [attr.aria-label]="timePickerInputLabel || ('coreTimePicker.timePickerInputLabel' | fdTranslate)()"
+            [attr.aria-describedby]="_formValueStateMessageId"
+            [attr.aria-required]="required"
+        />
+    </fd-input-group>
+</ng-template>
 <div [style.display]="'none'" aria-hidden="true">
     <div [attr.id]="_formValueStateMessageId" aria-atomic="true" aria-live="assertive">
         @switch (state) {
