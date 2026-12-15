@@ -1,3 +1,13 @@
+## 0.66.2-rc.19 (2026-12-15)
+
+### 🚀 Features
+
+- **core, platform:** add readonly state to Core and Platform Input Group, Date, DateTime, and Time pickers ([#14728](https://github.com/SAP/fundamental-ngx/pull/14728))
+
+### ❤️ Thank You
+
+- Inna Atanasova @InnaAtanasova
+
 ## 0.66.2-rc.18 (2026-12-11)
 
 ### 🩹 Fixes
