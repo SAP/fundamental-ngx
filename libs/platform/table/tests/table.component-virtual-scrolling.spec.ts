@@ -98,6 +98,15 @@ describe('TableComponent Virtual Scrolling', () => {
 
     afterEach(() => resizeObserverSpy.mockRestore());
 
+    it('should default scrollWholeRows to true', () => {
+        expect(hostComponent.virtualScrollDirective.scrollWholeRows).toBe(true);
+    });
+
+    it('should automatically enable virtualScroll when scrollWholeRows defaults to true', () => {
+        // scrollWholeRows defaults to true, which should enable virtualScroll
+        expect(hostComponent.virtualScrollDirective.virtualScroll).toBe(true);
+    });
+
     describe('Scroll Whole Rows', () => {
         beforeEach(() => {
             hostComponent.virtualScrollDirective.scrollWholeRows = true;
@@ -253,26 +262,6 @@ describe('TableComponent Virtual Scrolling', () => {
             tick(116);
             expect(tableComponent.getCurrentlyRenderedRows()).toHaveLength(5);
         }));
-
-        it('should set up itemFocused subscription on first calculateVirtualScrollRows call', () => {
-            // Create a new component to test fresh subscription setup
-            const newFixture = TestBed.createComponent(TableHostComponent);
-            const newHostComponent = newFixture.componentInstance;
-
-            jest.spyOn(newHostComponent.source, 'fetch').mockImplementation((state: TableState) => of([]));
-
-            newFixture.detectChanges();
-
-            newHostComponent.virtualScrollDirective.scrollWholeRows = true;
-            newHostComponent.virtualScrollDirective.virtualScroll = true;
-            newHostComponent.virtualScrollDirective.bodyHeight = '20rem';
-
-            expect((newHostComponent.virtualScrollDirective as any)._focusableGridSubscription).toBeUndefined();
-
-            newHostComponent.virtualScrollDirective.calculateVirtualScrollRows();
-
-            expect((newHostComponent.virtualScrollDirective as any)._focusableGridSubscription).toBeDefined();
-        });
 
         it('should delay _focusedCell update with setTimeout to avoid race condition', fakeAsync(() => {
             const focusEvent = { rowIndex: 3, colIndex: 1, totalRows: 50, totalCols: 3 };

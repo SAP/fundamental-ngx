@@ -5,14 +5,14 @@ import { FdDate } from '@fundamental-ngx/core/datetime';
 import { PlatformTableModule, TableDataProvider, TableDataSource } from '@fundamental-ngx/platform/table';
 
 @Component({
-    selector: 'fdp-platform-table-virtual-scroll-whole-row-example',
-    templateUrl: './platform-table-virtual-scroll-whole-row-example.component.html',
+    selector: 'fdp-platform-table-virtual-scroll-by-pixel-example',
+    templateUrl: './platform-table-virtual-scroll-by-pixel-example.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     encapsulation: ViewEncapsulation.None,
     imports: [PlatformTableModule],
     standalone: true
 })
-export class PlatformTableVirtualScrollWholeRowExampleComponent {
+export class PlatformTableVirtualScrollByPixelExampleComponent {
     source: TableDataSource<ExampleItem>;
 
     constructor() {
