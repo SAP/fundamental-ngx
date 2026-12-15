@@ -1,3 +1,13 @@
+## 0.66.2-rc.20 (2026-12-15)
+
+### 🚀 Features
+
+- **core:** `fd-side-panel` — new side panel component (desktop mode) ([#14692](https://github.com/SAP/fundamental-ngx/pull/14692))
+
+### ❤️ Thank You
+
+- Maria Dineva @MariaIDineva
+
 ## 0.66.2-rc.19 (2026-12-15)
 
 This was a version bump only for i18n to align it with other projects, there were no code changes.
