@@ -1,7 +1,7 @@
 import { workspaceRoot } from '@nx/devkit';
 import { sync as fastGlobSync } from 'fast-glob';
 import { readFileSync } from 'fs';
-import { extractKeysFromFdLanguageInterface, updateFdLanguageKeyIdentifier } from '../../shared/update-typings';
+import { extractKeysFromFdLanguageInterface } from '../../shared/update-typings';
 import { validatePropertiesFiles } from '../utils/properties-validator';
 
 export interface ValidationError {
@@ -245,7 +245,23 @@ export async function validate(propertiesPath: string): Promise<ValidateResult> 
         console.log('✅ Properties files comment validation passed');
     }
 
-    // Step 3: Validate TypeScript translation files
+    // Step 3: Validate ICU braces in candidate properties values before checking generated translations.
+    console.log('🧩 Validating ICU syntax in .properties files...');
+    for (const propertiesFile of propertiesFiles) {
+        const content = readFileSync(propertiesFile, 'utf-8');
+        const entries = new Map(Object.entries(extractEntriesFromPropertiesFile(content)));
+        const relativePropertiesFile = propertiesFile.replace(workspaceRoot + '/', '');
+        allErrors.push(...validateICUSyntax(relativePropertiesFile, entries));
+    }
+    if (allErrors.length > 0) {
+        return {
+            success: false,
+            errors: allErrors,
+            summary: '❌ Found ' + allErrors.length + ' ICU syntax error(s) in .properties files'
+        };
+    }
+
+    // Step 4: Validate TypeScript translation files
     const tsPattern = `${propertiesPath}/translations*.ts`;
     const tsFiles = fastGlobSync(tsPattern, { cwd: workspaceRoot, ignore: ['**/*.spec.ts'] });
 
@@ -292,26 +308,14 @@ export async function validate(propertiesPath: string): Promise<ValidateResult> 
     allErrors.push(...interfaceErrors);
 
     const success = allErrors.length === 0;
-    const summary = success
+    const validationSummary = success
         ? `✅ All ${tsFiles.length} TypeScript translation files are valid`
         : `❌ Found ${allErrors.length} validation error(s) across ${tsFiles.length} files`;
-
-    // If validation succeeds, rebuild fd-language-key-identifier.ts from fd-language.ts
-    if (success) {
-        console.log('🔄 Rebuilding fd-language-key-identifier.ts...');
-        try {
-            const languageKeys = extractKeysFromFdLanguageInterface();
-            updateFdLanguageKeyIdentifier(languageKeys);
-            console.log('✅ fd-language-key-identifier.ts updated');
-        } catch (error) {
-            console.error('⚠️  Warning: Failed to rebuild fd-language-key-identifier.ts:', error);
-        }
-    }
 
     return {
         success,
         errors: allErrors,
-        summary
+        summary: validationSummary
     };
 }
 
@@ -418,14 +422,14 @@ function extractKeysFromTsFile(content: string): Set<string> {
         const obj = vm.runInNewContext(`(${match[1]})`);
 
         // Recursively extract all keys
-        function extractKeys(obj: any, prefix = ''): void {
-            for (const key in obj) {
-                if (!Object.prototype.hasOwnProperty.call(obj, key)) {
+        function extractKeys(currentObj: any, prefix = ''): void {
+            for (const key in currentObj) {
+                if (!Object.prototype.hasOwnProperty.call(currentObj, key)) {
                     continue;
                 }
                 const fullKey = prefix ? `${prefix}.${key}` : key;
-                if (typeof obj[key] === 'object' && obj[key] !== null) {
-                    extractKeys(obj[key], fullKey);
+                if (typeof currentObj[key] === 'object' && currentObj[key] !== null) {
+                    extractKeys(currentObj[key], fullKey);
                 } else {
                     keys.add(fullKey);
                 }
@@ -454,16 +458,16 @@ function extractEntriesFromTsFile(content: string): Map<string, string> {
         const vm = require('vm');
         const obj = vm.runInNewContext(`(${match[1]})`);
 
-        function extractEntries(obj: any, prefix = ''): void {
-            for (const key in obj) {
-                if (!Object.prototype.hasOwnProperty.call(obj, key)) {
+        function extractEntries(currentObj: any, prefix = ''): void {
+            for (const key in currentObj) {
+                if (!Object.prototype.hasOwnProperty.call(currentObj, key)) {
                     continue;
                 }
                 const fullKey = prefix ? `${prefix}.${key}` : key;
-                if (typeof obj[key] === 'object' && obj[key] !== null) {
-                    extractEntries(obj[key], fullKey);
+                if (typeof currentObj[key] === 'object' && currentObj[key] !== null) {
+                    extractEntries(currentObj[key], fullKey);
                 } else {
-                    entries.set(fullKey, String(obj[key]));
+                    entries.set(fullKey, String(currentObj[key]));
                 }
             }
         }

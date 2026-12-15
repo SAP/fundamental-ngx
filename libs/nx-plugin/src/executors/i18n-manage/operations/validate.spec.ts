@@ -9,10 +9,10 @@ jest.mock('fs', () => {
 jest.mock('fast-glob', () => ({ sync: jest.fn() }));
 jest.mock('@nx/devkit', () => ({ workspaceRoot: '/test-workspace' }));
 
-// Mock extractKeysFromFdLanguageInterface to read from memfs
+// Keep the real writer so filesystem assertions can detect generation during validation.
 jest.mock('../../shared/update-typings', () => ({
-    extractKeysFromFdLanguageInterface: jest.fn(),
-    updateFdLanguageKeyIdentifier: jest.fn()
+    ...jest.requireActual('../../shared/update-typings'),
+    extractKeysFromFdLanguageInterface: jest.fn()
 }));
 
 import { sync as fastGlobSync } from 'fast-glob';
@@ -21,7 +21,7 @@ import { extractKeysFromFdLanguageInterface } from '../../shared/update-typings'
 /**
  * Helper to set up glob mocks for properties and TS files
  */
-function mockGlobForValidation(propertiesFiles: string[], tsFiles: string[]) {
+function mockGlobForValidation(propertiesFiles: string[], tsFiles: string[]): void {
     (fastGlobSync as jest.Mock).mockImplementation((pattern: string) => {
         if (pattern.includes('*.properties')) {
             return propertiesFiles;
@@ -39,9 +39,9 @@ describe('Validate Operation', () => {
         jest.clearAllMocks();
     });
 
-    it('should pass validation for valid files', async () => {
+    it.each(['existing', 'missing'])('should validate without writes (%s identifier)', async (state) => {
         mockGlobForValidation(
-            ['libs/i18n/translations/translations.properties'],
+            ['libs/i18n/translations/translations.properties', 'libs/i18n/translations/translations_de.properties'],
             ['libs/i18n/translations/translations.ts', 'libs/i18n/translations/translations_de.ts']
         );
         (extractKeysFromFdLanguageInterface as jest.Mock).mockReturnValue(['coreButton.save', 'coreInput.name']);
@@ -53,6 +53,8 @@ coreButton.save=Save
 #XFLD: Name field
 coreInput.name=Name
             `.trim(),
+            '/test-workspace/libs/i18n/translations/translations_de.properties':
+                '#XBUT: Save button\ncoreButton.save=Speichern',
             '/test-workspace/libs/i18n/translations/translations.ts': `
 export default {
     coreButton: {
@@ -85,11 +87,118 @@ export interface FdLanguage {
             `.trim()
         });
 
+        if (state === 'existing') {
+            vol.fromJSON({
+                '/test-workspace/libs/i18n/src/lib/models/fd-language-key-identifier.ts':
+                    "export type FdLanguageKeyIdentifier = 'coreButton.save';\n"
+            });
+        }
+        const filesBeforeValidation = vol.toJSON();
+
         const result = await validate('libs/i18n/translations');
 
         expect(result.success).toBe(true);
         expect(result.errors).toHaveLength(0);
         expect(result.summary).toContain('✅');
+        expect(vol.toJSON()).toEqual(filesBeforeValidation);
+    });
+
+    it.each([
+        {
+            scenario: 'invalid syntax',
+            content: '#XBUT: Save button\ncoreButton.save Speichern',
+            type: 'properties-syntax',
+            line: 2,
+            message: 'key=value'
+        },
+        {
+            scenario: 'suspicious content',
+            content: '#XBUT: Save button\ncoreButton.save=<script>alert(1)</script>',
+            type: 'properties-security',
+            line: 2,
+            message: 'script tag'
+        },
+        {
+            scenario: 'missing comment',
+            content: 'coreButton.save=Speichern',
+            type: 'missing-comment',
+            line: 1,
+            message: 'missing a required SAP UI5 comment'
+        },
+        {
+            scenario: 'invalid comment',
+            content: '#XBAD: Save button\ncoreButton.save=Speichern',
+            type: 'invalid-comment',
+            line: 1,
+            message: 'invalid type'
+        }
+    ])('should reject locale properties with $scenario without writes', async ({ content, type, line, message }) => {
+        const propertiesPath = 'libs/i18n/translations';
+        const localeFile = propertiesPath + '/translations_de.properties';
+        mockGlobForValidation(
+            [propertiesPath + '/translations.properties', localeFile],
+            [propertiesPath + '/translations.ts', propertiesPath + '/translations_de.ts']
+        );
+        (extractKeysFromFdLanguageInterface as jest.Mock).mockReturnValue(['coreButton.save']);
+        vol.fromJSON({
+            '/test-workspace/libs/i18n/translations/translations.properties':
+                '#XBUT: Save button\ncoreButton.save=Save',
+            '/test-workspace/libs/i18n/translations/translations_de.properties': content,
+            '/test-workspace/libs/i18n/translations/translations.ts':
+                "export default { coreButton: { save: 'Save' } };",
+            '/test-workspace/libs/i18n/translations/translations_de.ts':
+                "export default { coreButton: { save: 'Speichern' } };",
+            '/test-workspace/libs/i18n/src/lib/models/fd-language.ts':
+                'export interface FdLanguage { coreButton: { save: string; }; }',
+            '/test-workspace/libs/i18n/src/lib/models/fd-language-key-identifier.ts':
+                "export type FdLanguageKeyIdentifier = 'coreButton.save';\n"
+        });
+        const filesBeforeValidation = vol.toJSON();
+
+        const result = await validate(propertiesPath);
+
+        expect(result.success).toBe(false);
+        expect(result.errors).toEqual([
+            expect.objectContaining({ file: localeFile, line, type, message: expect.stringContaining(message) })
+        ]);
+        expect(vol.toJSON()).toEqual(filesBeforeValidation);
+    });
+
+    it('should reject unbalanced ICU braces in candidate properties even when checked-in TypeScript is valid', async () => {
+        const propertiesPath = 'libs/i18n/translations';
+        const localeFile = propertiesPath + '/translations_de.properties';
+        mockGlobForValidation(
+            [propertiesPath + '/translations.properties', localeFile],
+            [propertiesPath + '/translations.ts', propertiesPath + '/translations_de.ts']
+        );
+        (extractKeysFromFdLanguageInterface as jest.Mock).mockReturnValue(['coreButton.save']);
+        vol.fromJSON({
+            '/test-workspace/libs/i18n/translations/translations.properties':
+                '#XBUT: Save button\ncoreButton.save=Save',
+            '/test-workspace/libs/i18n/translations/translations_de.properties':
+                '#XBUT: Save button\ncoreButton.save=Hello {name',
+            '/test-workspace/libs/i18n/translations/translations.ts':
+                "export default { coreButton: { save: 'Save' } };",
+            '/test-workspace/libs/i18n/translations/translations_de.ts':
+                "export default { coreButton: { save: 'Speichern' } };",
+            '/test-workspace/libs/i18n/src/lib/models/fd-language.ts':
+                'export interface FdLanguage { coreButton: { save: string; }; }',
+            '/test-workspace/libs/i18n/src/lib/models/fd-language-key-identifier.ts':
+                "export type FdLanguageKeyIdentifier = 'coreButton.save';\n"
+        });
+        const filesBeforeValidation = vol.toJSON();
+
+        const result = await validate(propertiesPath);
+
+        expect(result.success).toBe(false);
+        expect(result.errors).toEqual([
+            expect.objectContaining({
+                file: localeFile,
+                type: 'icu-syntax',
+                message: expect.stringContaining('unbalanced curly braces')
+            })
+        ]);
+        expect(vol.toJSON()).toEqual(filesBeforeValidation);
     });
 
     it('should detect missing comment headers', async () => {
@@ -316,6 +425,8 @@ export interface FdLanguage {
             `.trim()
         });
 
+        const filesBeforeValidation = vol.toJSON();
+
         const result = await validate('libs/i18n/translations');
 
         expect(result.success).toBe(false);
@@ -323,6 +434,7 @@ export interface FdLanguage {
         expect(result.errors[0].type).toBe('icu-syntax');
         expect(result.errors[0].message).toContain('unbalanced curly braces');
         expect(result.errors[0].message).toContain('coreMessage.greeting');
+        expect(vol.toJSON()).toEqual(filesBeforeValidation);
     });
 
     it('should return error if no TypeScript files found', async () => {
