@@ -19,6 +19,12 @@ $block: fd-multi-combobox;
         @include fd-compact() {
             width: calc(100% - 2rem);
         }
+
+        &.fd-tokenizer--readonly {
+            background-color: transparent;
+            // No addon button is rendered in readonly, so reclaim its reserved space.
+            width: 100%;
+        }
     }
 
     &-input-group-custom {

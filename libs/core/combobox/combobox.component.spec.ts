@@ -639,6 +639,48 @@ describe('ComboboxComponent', () => {
             (component as any)._handleClearSearchTerm();
             expect(component.onChange).toHaveBeenCalledWith(null);
         });
+
+        it('should not clear or propagate when readOnly via _handleClearSearchTerm', () => {
+            component.onMenuClickHandler(items[0]);
+            fixture.detectChanges();
+
+            const valueBefore = component.inputText;
+            jest.spyOn(component, 'onChange');
+
+            component.readOnly = true;
+            fixture.detectChanges();
+
+            (component as any)._handleClearSearchTerm();
+
+            expect(component.inputText).toBe(valueBefore);
+            expect(component.onChange).not.toHaveBeenCalled();
+        });
+
+        it('should render the clear button with showClearButton enabled and a value', () => {
+            component.showClearButton = true;
+            component.onMenuClickHandler(items[0]);
+            fixture.detectChanges();
+
+            expect(fixture.nativeElement.querySelector('.fd-input-group__button')).toBeTruthy();
+        });
+
+        it('should not render the clear button when readOnly with showClearButton enabled', () => {
+            const readOnlyFixture = TestBed.createComponent(ComboboxComponent<Item>);
+            const readOnlyComponent = readOnlyFixture.componentInstance;
+            readOnlyComponent.dropdownValues = items;
+            readOnlyComponent.communicateByObject = true;
+            readOnlyComponent.displayFn = (item: Item): string => item?.displayedValue ?? '';
+            readOnlyComponent.searchFn = () => {};
+            readOnlyComponent.showClearButton = true;
+            readOnlyComponent.readOnly = true;
+            readOnlyFixture.detectChanges();
+
+            readOnlyComponent.onMenuClickHandler(items[0]);
+            readOnlyFixture.detectChanges();
+
+            expect(readOnlyComponent.inputText).toBe(items[0].displayedValue);
+            expect(readOnlyFixture.nativeElement.querySelector('.fd-input-group__button')).toBeFalsy();
+        });
     });
 
     it('should pause and unpause focus trap when open changes', () => {

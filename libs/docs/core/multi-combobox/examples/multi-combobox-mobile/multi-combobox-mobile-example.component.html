@@ -16,3 +16,23 @@
     ></fd-multi-combobox>
 </div>
 <p>Selected: {{ selectedItems | json }}</p>
+
+<p>Mobile Mode Combobox Readonly State:</p>
+
+<div fd-form-item>
+    <label fd-form-label for="mobile-input-readonly">Mobile Mode Combobox:</label>
+    <fd-multi-combobox
+        name="mobileReadonly"
+        inputId="mobile-input-readonly"
+        placeholder="Type some text..."
+        displayKey="name"
+        id="mobileReadonly"
+        [dataSource]="dataSource"
+        [mobile]="true"
+        [mobileConfig]="mobileConfig"
+        (selectionChange)="onSelect($event)"
+        [selectedItems]="selectedItems"
+        [readonly]="true"
+    ></fd-multi-combobox>
+</div>
+<p>Selected: {{ selectedItems | json }}</p>

@@ -239,6 +239,7 @@ export default {
         closeButton: 'Zavřít'
     },
     coreShellbar: {
+        actionsLabel: 'Shellbar actions',
         assistiveTools: 'Pomocné nástroje',
         backButtonLabel: 'Zpět',
         cancel: 'Zrušit',
@@ -247,6 +248,22 @@ export default {
         openSearch: 'Open Search',
         search: 'Hledat',
         shellbarLabel: 'Shellbar'
+    },
+    coreSidePanel: {
+        actionsLabel: 'Actions',
+        close: 'Close',
+        closePanel: 'Close panel',
+        collapsedAnnouncement: 'Side panel collapsed',
+        expandedAnnouncement: 'Side panel expanded',
+        navArrowCollapse: 'Collapse side panel',
+        navArrowExpand: 'Expand side panel',
+        overflowShowLess: 'Show Less',
+        overflowShowMore: 'More Actions',
+        resizeCollapseToMin: 'Collapse to Minimum Width',
+        resizeExpandToMax: 'Expand to Maximum Width',
+        resizeResetToDefault: 'Reset to Default Width',
+        resizeSplitterLabel: 'Resize side panel',
+        sidePanelLabel: 'Side Panel'
     },
     coreSlider: {
         ariaLabel: 'Úchyt posuvníku'

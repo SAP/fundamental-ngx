@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { CheckboxComponent } from '@fundamental-ngx/core/checkbox';
 import { DatePickerComponent } from '@fundamental-ngx/core/date-picker';
 import {
     DATE_TIME_FORMATS,
@@ -16,12 +17,19 @@ import { FormItemComponent, FormLabelComponent } from '@fundamental-ngx/core/for
     template: `
         <form [formGroup]="customForm" class="flex-form">
             <div>
+                <fd-checkbox
+                    label="Set readonly state"
+                    [(ngModel)]="readonly"
+                    [ngModelOptions]="{ standalone: true }"
+                ></fd-checkbox>
+                <br />
                 <div fd-form-item>
                     <label for="fd-date-picker-form-multi-example-1" fd-form-label [required]="true">Date Picker</label>
                     <fd-date-picker
                         [state]="isValid() ? 'success' : 'error'"
                         [message]="isValid() ? 'This is valid Date picker' : 'This is invalid Date picker'"
                         [required]="true"
+                        [readonly]="readonly"
                         [preventScrollOnFocus]="true"
                         [allowMultipleSelection]="true"
                         formControlName="dates"
@@ -84,7 +92,8 @@ import { FormItemComponent, FormLabelComponent } from '@fundamental-ngx/core/for
         FormItemComponent,
         FormLabelComponent,
         DatePickerComponent,
-        FdDatetimeModule
+        FdDatetimeModule,
+        CheckboxComponent
     ]
 })
 export class DatePickerFormMultiExampleComponent {
@@ -92,6 +101,9 @@ export class DatePickerFormMultiExampleComponent {
         dates: new FormControl([FdDate.getNow()]),
         disabledDate: new FormControl({ value: [FdDate.getNow()], disabled: true })
     });
+
+    /** Toggles the readonly state of the main multi-selection date picker. */
+    readonly = false;
 
     isValid(): boolean {
         return !!this.customForm.get('dates')?.valid;

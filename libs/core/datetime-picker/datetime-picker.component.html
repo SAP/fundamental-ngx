@@ -1,36 +1,41 @@
 <ng-template [ngTemplateOutlet]="mobile ? controlTemplate : desktopTemplate"></ng-template>
 <ng-template #desktopTemplate>
-    <fd-popover
-        [(isOpen)]="isOpen"
-        (isOpenChange)="_onOpenStateChanged($event)"
-        [focusTrapped]="true"
-        [focusAutoCapture]="false"
-        [triggers]="[]"
-        [disabled]="disabled"
-        [placement]="placement"
-        [appendTo]="appendTo"
-        [class.fd-popover-full-width]="isFullWidth"
-    >
-        <fd-popover-control>
-            <ng-template [ngTemplateOutlet]="controlTemplate"></ng-template>
-        </fd-popover-control>
-        <fd-popover-body
-            aria-labelledby="fd-form-message"
-            [attr.aria-expanded]="isOpen"
-            [attr.aria-hidden]="!isOpen"
-            [style.display]="'block'"
+    @if (readonly()) {
+        <ng-template [ngTemplateOutlet]="controlTemplate"></ng-template>
+    } @else {
+        <fd-popover
+            [(isOpen)]="isOpen"
+            (isOpenChange)="_onOpenStateChanged($event)"
+            [focusTrapped]="true"
+            [focusAutoCapture]="false"
+            [triggers]="[]"
+            [disabled]="disabled"
+            [placement]="placement"
+            [appendTo]="appendTo"
+            [class.fd-popover-full-width]="isFullWidth"
         >
-            @if (_showPopoverContents) {
-                <ng-template [ngTemplateOutlet]="pickerTemplate"></ng-template>
-            }
-        </fd-popover-body>
-    </fd-popover>
+            <fd-popover-control>
+                <ng-template [ngTemplateOutlet]="controlTemplate"></ng-template>
+            </fd-popover-control>
+            <fd-popover-body
+                aria-labelledby="fd-form-message"
+                [attr.aria-expanded]="isOpen"
+                [attr.aria-hidden]="!isOpen"
+                [style.display]="'block'"
+            >
+                @if (_showPopoverContents) {
+                    <ng-template [ngTemplateOutlet]="pickerTemplate"></ng-template>
+                }
+            </fd-popover-body>
+        </fd-popover>
+    }
 </ng-template>
 <ng-template #controlTemplate>
     <fd-input-group
         #inputGroupComponent
         [state]="state"
         [disabled]="disabled"
+        [readonly]="readonly()"
         [isControl]="true"
         [button]="true"
         [buttonFocusable]="buttonFocusable"
@@ -51,6 +56,7 @@
             [attr.aria-required]="required"
             [placeholder]="placeholder"
             [disabled]="disabled"
+            [readonly]="readonly()"
             [ngModelOptions]="{ standalone: true }"
             [ngModel]="_inputFieldDate | translateDayPeriod"
             (keydown.f4)="togglePopover()"

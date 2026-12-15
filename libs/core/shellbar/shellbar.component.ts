@@ -39,6 +39,10 @@ import { shallowEqual } from 'fast-equals';
 import { BehaviorSubject, Subscription, debounceTime, distinctUntilChanged, merge } from 'rxjs';
 import { Breakpoints, NormalizedBreakpoint, ShellbarGroupFlexOptions, ShellbarSizes } from './model/shellbar-sizes';
 import { ShellbarActionsComponent } from './shellbar-actions/shellbar-actions.component';
+import {
+    FD_SHELLBAR_BRANDING_ACTIVATION,
+    createShellbarBrandingActivationContext
+} from './shellbar-branding-activation';
 import { ShellbarBrandingComponent } from './shellbar-branding/shellbar-branding.component';
 import { ShellbarContextAreaComponent } from './shellbar-context-area/shellbar-context-area.component';
 import { FD_SHELLBAR_COMPONENT, FD_SHELLBAR_SEARCH_COMPONENT } from './tokens';
@@ -54,10 +58,18 @@ import { FD_SHELLBAR_COMPONENT, FD_SHELLBAR_SEARCH_COMPONENT } from './tokens';
     styleUrls: ['./shellbar.component.scss'],
     encapsulation: ViewEncapsulation.None,
     changeDetection: ChangeDetectionStrategy.OnPush,
+    host: {
+        '[attr.role]': 'role() || null',
+        '[attr.aria-label]': '_hostAriaLabel()'
+    },
     providers: [
         {
             provide: FD_SHELLBAR_COMPONENT,
             useExisting: ShellbarComponent
+        },
+        {
+            provide: FD_SHELLBAR_BRANDING_ACTIVATION,
+            useFactory: createShellbarBrandingActivationContext
         }
     ],
     imports: [
@@ -168,6 +180,10 @@ export class ShellbarComponent implements AfterContentInit, AfterViewInit, OnDes
     branding: ShellbarBrandingComponent;
 
     /** @hidden */
+    @ContentChild(ShellbarBrandingComponent, { read: ElementRef })
+    private readonly _brandingElement?: ElementRef<HTMLElement>;
+
+    /** @hidden */
     @ContentChild(ShellbarActionsComponent)
     private _actions?: ShellbarActionsComponent;
 
@@ -195,6 +211,20 @@ export class ShellbarComponent implements AfterContentInit, AfterViewInit, OnDes
     /** ID of the element controlled by the navigation button (for aria-controls). Typically references the side navigation element. */
     readonly navigationButtonControls = input<string | undefined>(undefined);
 
+    /**
+     * Accessible role. No role is applied by default.
+     * Use "banner" when this shellbar owns the page's top-level banner landmark.
+     * Use "group" when embedded in page content or an outer header that already owns the banner.
+     * Bind through the role / aria-label inputs; a host [attr.role] or [attr.aria-label] binding is overwritten.
+     */
+    readonly role = input<'banner' | 'group' | (string & {}) | undefined>(undefined);
+
+    /**
+     * Accessible name. Always applied when provided; defaults to the localized shellbar label when a role is set.
+     * Bind through the role / aria-label inputs; a host [attr.role] or [attr.aria-label] binding is overwritten.
+     */
+    readonly ariaLabel = input<string | undefined>(undefined, { alias: 'aria-label' });
+
     /** @hidden */
     protected readonly navigationIcon = computed<string>(() => (this.isRtl() ? 'slim-arrow-right' : 'nav-back'));
 
@@ -207,6 +237,9 @@ export class ShellbarComponent implements AfterContentInit, AfterViewInit, OnDes
     /** @hidden */
     protected readonly shellbarLabel = resolveTranslationSignal('coreShellbar.shellbarLabel');
 
+    /** @hidden */
+    protected readonly _hostAriaLabel = computed(() => this.ariaLabel() || (this.role() ? this.shellbarLabel() : null));
+
     /**
      * @hidden
      * Backward compatibility getter for single context area.
@@ -217,6 +250,9 @@ export class ShellbarComponent implements AfterContentInit, AfterViewInit, OnDes
 
     /** @hidden */
     private readonly isRtl = computed<boolean>(() => this._rtlService?.rtl() ?? false);
+
+    /** @hidden */
+    private readonly _brandingActivation = inject(FD_SHELLBAR_BRANDING_ACTIVATION);
 
     /**
      * Search component placed inside the shellbar
@@ -231,6 +267,8 @@ export class ShellbarComponent implements AfterContentInit, AfterViewInit, OnDes
             }
             // Notify actions component to remove search icon and reset state
             this._actions?._detachSearch();
+            // A destroyed projected view removes the portal anchor before CDK can restore its element.
+            this._searchPortal?.element.remove();
             return;
         }
 
@@ -351,6 +389,7 @@ export class ShellbarComponent implements AfterContentInit, AfterViewInit, OnDes
 
     /** @hidden */
     ngAfterContentInit(): void {
+        this._brandingActivation.resolveTarget = () => this._resolveBrandingActivationTarget();
         this.applyShellbarModeToCombobox();
         this.applyShellbarModeToButtons();
     }
@@ -466,6 +505,7 @@ export class ShellbarComponent implements AfterContentInit, AfterViewInit, OnDes
     /** @hidden */
     notifyTitleHidden(hidden: boolean): void {
         this.isTitleHidden = hidden;
+        this._brandingActivation.target.set(hidden ? this._resolveBrandingActivationTarget() : null);
         this._actions?.setTitleHidden(
             hidden,
             this.branding?.getTitleText() || '',
@@ -536,6 +576,28 @@ export class ShellbarComponent implements AfterContentInit, AfterViewInit, OnDes
         if (nextElement) {
             nextElement.focus();
         }
+    }
+
+    /** @hidden */
+    private _resolveBrandingActivationTarget(): HTMLElement | null {
+        const brandingElement = this._brandingElement?.nativeElement;
+        if (!this.isTitleHidden || !brandingElement?.isConnected || !this.branding) {
+            return null;
+        }
+
+        if (this.branding.interactiveBranding) {
+            return this._isEnabledBrandingTarget(brandingElement) ? brandingElement : null;
+        }
+
+        const targets = Array.from(brandingElement.querySelectorAll<HTMLElement>('a[href], button')).filter((target) =>
+            this._isEnabledBrandingTarget(target)
+        );
+        return targets.length === 1 ? targets[0] : null;
+    }
+
+    /** @hidden */
+    private _isEnabledBrandingTarget(target: HTMLElement): boolean {
+        return !target.hasAttribute('disabled') && target.getAttribute('aria-disabled') !== 'true';
     }
 
     /** @hidden */
@@ -632,6 +694,9 @@ export class ShellbarComponent implements AfterContentInit, AfterViewInit, OnDes
     }
 
     private _placeSearch(): void {
+        if (!this._searchComponent) {
+            return;
+        }
         const size = this._currentSize$.value;
 
         // Search stays in shellbar at XL only if NO context areas exist

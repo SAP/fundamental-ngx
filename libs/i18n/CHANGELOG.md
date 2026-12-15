@@ -1,3 +1,43 @@
+## 0.66.2-rc.20 (2026-12-15)
+
+### 🚀 Features
+
+- **core:** `fd-side-panel` — new side panel component (desktop mode) ([#14692](https://github.com/SAP/fundamental-ngx/pull/14692))
+
+### ❤️ Thank You
+
+- Maria Dineva @MariaIDineva
+
+## 0.66.2-rc.19 (2026-12-15)
+
+This was a version bump only for i18n to align it with other projects, there were no code changes.
+
+## 0.66.2-rc.18 (2026-12-11)
+
+This was a version bump only for i18n to align it with other projects, there were no code changes.
+
+## 0.66.2-rc.17 (2026-12-11)
+
+This was a version bump only for i18n to align it with other projects, there were no code changes.
+
+## 0.66.2-rc.16 (2026-12-11)
+
+This was a version bump only for i18n to align it with other projects, there were no code changes.
+
+## 0.66.2-rc.15 (2026-12-11)
+
+This was a version bump only for i18n to align it with other projects, there were no code changes.
+
+## 0.66.2-rc.14 (2026-12-11)
+
+### 🩹 Fixes
+
+- **core:** correct shellbar landmark and actions toolbar semantics ([#14709](https://github.com/SAP/fundamental-ngx/pull/14709))
+
+### ❤️ Thank You
+
+- deno
+
 ## 0.66.2-rc.13 (2026-12-08)
 
 This was a version bump only for i18n to align it with other projects, there were no code changes.

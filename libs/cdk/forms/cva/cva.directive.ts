@@ -80,7 +80,16 @@ export class CvaDirective<T = any>
      * readOnly Value to Mark component read only
      */
     @Input()
-    readonly: boolean;
+    set readonly(value: boolean) {
+        if (this._readonly !== value) {
+            this._readonly = value;
+            this._markForCheck();
+            this.stateChanges.next('readonly');
+        }
+    }
+    get readonly(): boolean {
+        return this._readonly;
+    }
 
     /** Binds to control aria-labelledBy attribute */
     @Input()
@@ -223,6 +232,8 @@ export class CvaDirective<T = any>
     private _disabled: boolean;
     /** @hidden */
     private _editable = true;
+    /** @hidden */
+    private _readonly: boolean;
 
     /**
      * @hidden

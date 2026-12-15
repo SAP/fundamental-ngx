@@ -237,6 +237,7 @@ export default {
         closeButton: '关闭'
     },
     coreShellbar: {
+        actionsLabel: 'Shellbar actions',
         assistiveTools: '辅助工具',
         backButtonLabel: '返回',
         cancel: '取消',
@@ -245,6 +246,22 @@ export default {
         openSearch: 'Open Search',
         search: '搜索',
         shellbarLabel: 'Shellbar'
+    },
+    coreSidePanel: {
+        actionsLabel: 'Actions',
+        close: 'Close',
+        closePanel: 'Close panel',
+        collapsedAnnouncement: 'Side panel collapsed',
+        expandedAnnouncement: 'Side panel expanded',
+        navArrowCollapse: 'Collapse side panel',
+        navArrowExpand: 'Expand side panel',
+        overflowShowLess: 'Show Less',
+        overflowShowMore: 'More Actions',
+        resizeCollapseToMin: 'Collapse to Minimum Width',
+        resizeExpandToMax: 'Expand to Maximum Width',
+        resizeResetToDefault: 'Reset to Default Width',
+        resizeSplitterLabel: 'Resize side panel',
+        sidePanelLabel: 'Side Panel'
     },
     coreSlider: {
         ariaLabel: '滑块手柄'

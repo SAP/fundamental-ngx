@@ -1,9 +1,14 @@
+<fd-checkbox label="Set readonly state" [(ngModel)]="readonly" [ngModelOptions]="{ standalone: true }"></fd-checkbox>
+
+<br />
+
 <div fd-form-item>
     <label fd-form-label id="fd-input-group-info-state">Discount Code</label>
-    <fd-form-input-message-group>
+    <fd-form-input-message-group [readonly]="readonly">
         <fd-input-group
             addOnText="Apply"
             state="information"
+            [readonly]="readonly"
             placeholder="Enter promo code"
             [button]="true"
             aria-labelledby="fd-input-group-info-state"
@@ -18,10 +23,11 @@
 
 <div fd-form-item>
     <label fd-form-label id="fd-input-group-success-state">Invitation Code</label>
-    <fd-form-input-message-group>
+    <fd-form-input-message-group [readonly]="readonly">
         <fd-input-group
             state="success"
             addOnText="Verify"
+            [readonly]="readonly"
             placeholder="8-digit code"
             [button]="true"
             aria-labelledby="fd-input-group-success-state"
@@ -36,10 +42,11 @@
 
 <div fd-form-item>
     <label fd-form-label id="fd-input-group-warning-state">Account Number</label>
-    <fd-form-input-message-group>
+    <fd-form-input-message-group [readonly]="readonly">
         <fd-input-group
             state="warning"
             addOnText="Check"
+            [readonly]="readonly"
             placeholder="10-digit account number"
             [button]="true"
             aria-labelledby="fd-input-group-warning-state"
@@ -54,9 +61,10 @@
 
 <div fd-form-item>
     <label fd-form-label id="fd-input-group-error-state">License Key</label>
-    <fd-form-input-message-group>
+    <fd-form-input-message-group [readonly]="readonly">
         <fd-input-group
             state="error"
+            [readonly]="readonly"
             addOnText="Activate"
             placeholder="XXXX-XXXX-XXXX-XXXX"
             [button]="true"
@@ -65,5 +73,20 @@
         <fd-form-message type="error">
             Invalid license key format. Keys must be 16 characters (letters and numbers) separated by dashes.
         </fd-form-message>
+    </fd-form-input-message-group>
+</div>
+
+<br />
+
+<div fd-form-item>
+    <label fd-form-label id="fd-input-group-readonly-state">Readonly state</label>
+    <fd-form-input-message-group>
+        <fd-input-group
+            [readonly]="true"
+            addOnText="Activate"
+            placeholder="XXXX-XXXX-XXXX-XXXX"
+            [button]="true"
+            aria-labelledby="fd-input-group-readonly-state"
+        ></fd-input-group>
     </fd-form-input-message-group>
 </div>

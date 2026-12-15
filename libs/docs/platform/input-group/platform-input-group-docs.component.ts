@@ -12,11 +12,13 @@ import {
 import { PlatformInputGroupCompactExampleComponent } from './examples/platform-input-group-compact-example.component';
 import { PlatformInputGroupDisabledExampleComponent } from './examples/platform-input-group-disabled-example.component';
 import { PlatformInputGroupFormExampleComponent } from './examples/platform-input-group-form-example.component';
+import { PlatformInputGroupReadonlyExampleComponent } from './examples/platform-input-group-readonly-example.component';
 import { PlatformInputGroupStandardExampleComponent } from './examples/platform-input-group-standard-example.component';
 
 const inputGroupStandardExampleHtml = 'platform-input-group-standard-example.component.html';
 const inputGroupCompactExampleHtml = 'platform-input-group-compact-example.component.html';
 const inputGroupDisabledExampleHtml = 'platform-input-group-disabled-example.component.html';
+const inputGroupReadonlyExampleHtml = 'platform-input-group-readonly-example.component.html';
 const inputGroupFormExampleHtml = 'platform-input-group-form-example.component.html';
 const inputGroupFormExampleTs = 'platform-input-group-form-example.component.ts';
 
@@ -32,6 +34,7 @@ const inputGroupFormExampleTs = 'platform-input-group-form-example.component.ts'
         SeparatorComponent,
         PlatformInputGroupCompactExampleComponent,
         PlatformInputGroupDisabledExampleComponent,
+        PlatformInputGroupReadonlyExampleComponent,
         PlatformInputGroupFormExampleComponent
     ]
 })
@@ -57,6 +60,14 @@ export class PlatformInputGroupDocsComponent {
             language: 'html',
             code: getAssetFromModuleAssets(inputGroupDisabledExampleHtml),
             fileName: 'platform-input-group-disabled-example'
+        }
+    ];
+
+    inputGroupReadonly: ExampleFile[] = [
+        {
+            language: 'html',
+            code: getAssetFromModuleAssets(inputGroupReadonlyExampleHtml),
+            fileName: 'platform-input-group-readonly-example'
         }
     ];
 

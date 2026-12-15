@@ -162,6 +162,55 @@ describe('PlatformDatetimePickerComponent', () => {
     });
 });
 
+@Component({
+    selector: 'fdp-test-datetime-picker-readonly',
+    template: ` <fdp-datetime-picker [readonly]="readonly"></fdp-datetime-picker> `,
+    imports: [PlatformDatetimePickerModule, FdDatetimeModule]
+})
+class TestDatetimePickerReadonlyComponent {
+    @ViewChild(PlatformDatetimePickerComponent) datetimePicker: PlatformDatetimePickerComponent<FdDate>;
+
+    readonly = false;
+}
+
+describe('TestDatetimePickerReadonlyComponent', () => {
+    let component: TestDatetimePickerReadonlyComponent;
+    let fixture: ComponentFixture<TestDatetimePickerReadonlyComponent>;
+
+    beforeEach(waitForAsync(() => {
+        TestBed.configureTestingModule({
+            imports: [TestDatetimePickerReadonlyComponent]
+        }).compileComponents();
+    }));
+
+    beforeEach(() => {
+        fixture = TestBed.createComponent(TestDatetimePickerReadonlyComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+    });
+
+    it('should default readonly to false', () => {
+        expect(component.datetimePicker.dateTimePickerComponent.readonly()).toBe(false);
+    });
+
+    it('should pass readonly to the underlying datetime picker', () => {
+        component.readonly = true;
+        fixture.detectChanges();
+
+        expect(component.datetimePicker.readonly).toBe(true);
+        expect(component.datetimePicker.dateTimePickerComponent.readonly()).toBe(true);
+    });
+
+    it('should not open the popover when readonly', () => {
+        component.readonly = true;
+        fixture.detectChanges();
+
+        const fdDatetimePicker = component.datetimePicker.dateTimePickerComponent;
+        fdDatetimePicker.openPopover();
+        expect(fdDatetimePicker.isOpen).toBeFalsy();
+    });
+});
+
 const DATE_TIME_PICKER_IDENTIFIER = 'platform-date-time-picker-unit-test';
 
 runValueAccessorTests({

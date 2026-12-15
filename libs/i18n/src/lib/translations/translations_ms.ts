@@ -239,6 +239,7 @@ export default {
         closeButton: 'Tutup'
     },
     coreShellbar: {
+        actionsLabel: 'Shellbar actions',
         assistiveTools: 'Alat Bantuan',
         backButtonLabel: 'Kembali',
         cancel: 'Batalkan',
@@ -247,6 +248,22 @@ export default {
         openSearch: 'Open Search',
         search: 'Cari',
         shellbarLabel: 'Shellbar'
+    },
+    coreSidePanel: {
+        actionsLabel: 'Actions',
+        close: 'Close',
+        closePanel: 'Close panel',
+        collapsedAnnouncement: 'Side panel collapsed',
+        expandedAnnouncement: 'Side panel expanded',
+        navArrowCollapse: 'Collapse side panel',
+        navArrowExpand: 'Expand side panel',
+        overflowShowLess: 'Show Less',
+        overflowShowMore: 'More Actions',
+        resizeCollapseToMin: 'Collapse to Minimum Width',
+        resizeExpandToMax: 'Expand to Maximum Width',
+        resizeResetToDefault: 'Reset to Default Width',
+        resizeSplitterLabel: 'Resize side panel',
+        sidePanelLabel: 'Side Panel'
     },
     coreSlider: {
         ariaLabel: 'Pemegang Penggelongsor'

@@ -17,6 +17,7 @@ import { TimePickerFormExampleComponent } from './examples/time-picker-form-exam
 import { TimePickerFormatExampleComponent } from './examples/time-picker-format-example.component';
 import { TimePickerLocaleExampleComponent } from './examples/time-picker-locale-example/time-picker-locale-example.component';
 import { TimePickerMinuteStepExample } from './examples/time-picker-minute-step-example';
+import { TimePickerReadonlyExampleComponent } from './examples/time-picker-readonly-example.component';
 
 const timePickerFormScssSrc = 'time-picker-form-example.component.scss';
 
@@ -24,10 +25,12 @@ const timePickerSrc = 'time-picker-example.component.html';
 const timePickerFormatSrc = 'time-picker-format-example.component.html';
 const timePickerFormatSrcTs = 'time-picker-format-example.component.ts';
 const timePickerDisabledSrc = 'time-picker-disabled-example.component.html';
+const timePickerReadonlySrc = 'time-picker-readonly-example.component.html';
 const timePickerCompactSrc = 'time-picker-compact-example.component.html';
 const timePickerNullSrc = 'time-picker-allow-null-example.component.html';
 const timePickerSrcTs = 'time-picker-example.component.ts';
 const timePickerDisabledSrcTs = 'time-picker-disabled-example.component.ts';
+const timePickerReadonlySrcTs = 'time-picker-readonly-example.component.ts';
 const timePickerCompactSrcTs = 'time-picker-compact-example.component.ts';
 const timePickerNullSrcTs = 'time-picker-allow-null-example.component.ts';
 const timePickerLocaleHtmlSrc = 'time-picker-locale-example/time-picker-locale-example.component.html';
@@ -49,6 +52,7 @@ const timePickerMinuteStepHtmlSrc = 'time-picker-minute-step-example.html';
         SeparatorComponent,
         TimePickerFormatExampleComponent,
         TimePickerDisabledExampleComponent,
+        TimePickerReadonlyExampleComponent,
         TimePickerCompactExampleComponent,
         TimePickerAllowNullExampleComponent,
         TimePickerFormExampleComponent,
@@ -88,6 +92,16 @@ export class TimePickerDocsComponent {
             typescriptFileCode: getAssetFromModuleAssets(timePickerDisabledSrcTs),
             fileName: 'time-picker-disabled-example',
             component: 'TimePickerDisabledExampleComponent'
+        }
+    ];
+
+    readonlyTimePicker: ExampleFile[] = [
+        {
+            language: 'html',
+            code: getAssetFromModuleAssets(timePickerReadonlySrc),
+            typescriptFileCode: getAssetFromModuleAssets(timePickerReadonlySrcTs),
+            fileName: 'time-picker-readonly-example',
+            component: 'TimePickerReadonlyExampleComponent'
         }
     ];
 

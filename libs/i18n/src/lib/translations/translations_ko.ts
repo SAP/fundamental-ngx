@@ -239,6 +239,7 @@ export default {
         closeButton: '닫기'
     },
     coreShellbar: {
+        actionsLabel: 'Shellbar actions',
         assistiveTools: '지원 툴',
         backButtonLabel: '뒤로',
         cancel: '취소',
@@ -247,6 +248,22 @@ export default {
         openSearch: 'Open Search',
         search: '검색',
         shellbarLabel: 'Shellbar'
+    },
+    coreSidePanel: {
+        actionsLabel: 'Actions',
+        close: 'Close',
+        closePanel: 'Close panel',
+        collapsedAnnouncement: 'Side panel collapsed',
+        expandedAnnouncement: 'Side panel expanded',
+        navArrowCollapse: 'Collapse side panel',
+        navArrowExpand: 'Expand side panel',
+        overflowShowLess: 'Show Less',
+        overflowShowMore: 'More Actions',
+        resizeCollapseToMin: 'Collapse to Minimum Width',
+        resizeExpandToMax: 'Expand to Maximum Width',
+        resizeResetToDefault: 'Reset to Default Width',
+        resizeSplitterLabel: 'Resize side panel',
+        sidePanelLabel: 'Side Panel'
     },
     coreSlider: {
         ariaLabel: '슬라이더 핸들'

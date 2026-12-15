@@ -1,3 +1,31 @@
+## 0.66.2-rc.20 (2026-12-15)
+
+This was a version bump only for btp to align it with other projects, there were no code changes.
+
+## 0.66.2-rc.19 (2026-12-15)
+
+This was a version bump only for btp to align it with other projects, there were no code changes.
+
+## 0.66.2-rc.18 (2026-12-11)
+
+This was a version bump only for btp to align it with other projects, there were no code changes.
+
+## 0.66.2-rc.17 (2026-12-11)
+
+This was a version bump only for btp to align it with other projects, there were no code changes.
+
+## 0.66.2-rc.16 (2026-12-11)
+
+This was a version bump only for btp to align it with other projects, there were no code changes.
+
+## 0.66.2-rc.15 (2026-12-11)
+
+This was a version bump only for btp to align it with other projects, there were no code changes.
+
+## 0.66.2-rc.14 (2026-12-11)
+
+This was a version bump only for btp to align it with other projects, there were no code changes.
+
 ## 0.66.2-rc.13 (2026-12-08)
 
 This was a version bump only for btp to align it with other projects, there were no code changes.

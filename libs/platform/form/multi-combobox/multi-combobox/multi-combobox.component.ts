@@ -217,6 +217,11 @@ export class MultiComboboxComponent extends BaseMultiCombobox implements OnInit,
 
     /** @hidden */
     moreClicked(): void {
+        // In readonly mode the tokenizer shows hidden tokens in its own overflow popover;
+        // the selection dropdown must stay closed.
+        if (this.readonly) {
+            return;
+        }
         this._suggestions = this.isGroup
             ? this._convertObjectsToGroupOptionItems(this._selectedSuggestions.map(({ value }) => value))
             : this._suggestions.filter((value) =>
