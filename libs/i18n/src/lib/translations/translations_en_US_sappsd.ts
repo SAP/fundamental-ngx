@@ -240,7 +240,7 @@ export default {
         closeButton: '[[[Ĉĺŏşē∙∙∙∙∙∙∙∙∙]]]'
     },
     coreShellbar: {
-        actionsLabel: 'Shellbar actions',
+        actionsLabel: '[[[Ŝĥēĺĺƃąŗ ąċţįŏŋş∙∙∙∙∙∙∙∙]]]',
         assistiveTools: '[[[Āşşįşţįʋē Ţŏŏĺş∙∙∙∙]]]',
         backButtonLabel: '[[[Ɓąċķ]]]',
         cancel: '[[[Ĉąŋċēĺ∙∙∙∙∙∙∙∙]]]',
