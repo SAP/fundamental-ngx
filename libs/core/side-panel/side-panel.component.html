@@ -73,6 +73,18 @@
                         >
                             <span class="fd-side-panel__action" [class.is-active]="item.id() === activeItem()">
                                 <fd-icon class="fd-side-panel__action-icon" [glyph]="item.icon()" [ariaHidden]="true" />
+                                @if (item.showAttentionDot()) {
+                                    @if (item.badgeDisplay() !== null) {
+                                        <span class="fd-side-panel__action-badge" aria-hidden="true">
+                                            <span class="fd-side-panel__action-badge-dot"></span>
+                                            <span class="fd-side-panel__action-badge-count">{{
+                                                item.badgeDisplay()
+                                            }}</span>
+                                        </span>
+                                    } @else {
+                                        <span class="fd-side-panel__action-attention-dot" aria-hidden="true"></span>
+                                    }
+                                }
                             </span>
                             @if (mode() === 'expanded') {
                                 <span class="fd-side-panel__action-label" aria-hidden="true">{{ item.label() }}</span>
@@ -96,6 +108,9 @@
                             (blur)="overflowToggleFocused.set(false)"
                         >
                             <fd-icon glyph="overflow" [ariaHidden]="true" />
+                            @if (hasOverflowAttentionDot()) {
+                                <span class="fd-side-panel__action-attention-dot" aria-hidden="true"></span>
+                            }
                         </button>
                         <fd-menu
                             #overflowMenu
@@ -108,6 +123,19 @@
                                     <a fd-menu-interactive (click)="activateOverflowItem(item)">
                                         <fd-menu-addon position="before" [glyph]="item.icon()" />
                                         <span fd-menu-title>{{ item.label() }}</span>
+                                        @if (item.showAttentionDot()) {
+                                            <span class="fd-side-panel__overflow-menu-indicator">
+                                                @if (item.badgeDisplay() !== null) {
+                                                    <span class="fd-side-panel__overflow-menu-count"
+                                                        >({{ item.badgeDisplay() }})</span
+                                                    >
+                                                }
+                                                <span
+                                                    class="fd-side-panel__overflow-menu-dot"
+                                                    aria-hidden="true"
+                                                ></span>
+                                            </span>
+                                        }
                                     </a>
                                 </li>
                             }

@@ -65,6 +65,46 @@ $fd-side-panel-item-gap: 2rem;
     }
 }
 
+@keyframes fd-side-panel-badge-appear {
+    0% {
+        transform: scale(0.25);
+    }
+
+    65% {
+        transform: scale(1.25);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+@keyframes fd-side-panel-badge-pulse {
+    0% {
+        width: 0.75rem;
+        height: 0.75rem;
+        opacity: 0.2;
+    }
+
+    30% {
+        width: 0.875rem;
+        height: 0.875rem;
+        opacity: 0.2;
+    }
+
+    65% {
+        width: 1rem;
+        height: 1rem;
+        opacity: 0.1;
+    }
+
+    100% {
+        width: 1.125rem;
+        height: 1.125rem;
+        opacity: 0;
+    }
+}
+
 .fd-side-panel {
     @include fd-reset();
     display: flex;
@@ -333,6 +373,83 @@ $fd-side-panel-item-gap: 2rem;
         color: inherit;
     }
 
+    // ── Badge row: red dot + optional count (attention indicator) ──────────
+    // Mirrors the IconTabBar badge/counter (fundamental-styles `fd-icon-tab-bar__badge`
+    // and `fd-icon-tab-bar__counter`) and the side-panel Horizon redline:
+    // – Row: 0.75rem tall, 0.125rem below the action-container top (clear of the focus
+    //   ring, 0.125rem above the circle); the dot starts 2.375rem from the container's inline-start in cozy.
+    //   A percentage inset keeps it on the circle's top inline-end shoulder in compact too.
+    // – Dot: 0.5rem (0.375rem compact) + 0.125rem border, --sapContent_BadgeBackground,
+    //   --sapContent_BadgeBorderColor; entry + pulse animation.
+    // – Count: --sapFontSmallSize, regular weight, --sapContent_LabelColor, after the dot.
+
+    &__action-badge,
+    &__action-attention-dot {
+        position: absolute;
+        // Insets are measured from the circle's padding box (inside its 0.125rem border):
+        // -0.25rem = 0.125rem below the container top, i.e. just inside the 0.125rem focus
+        // ring so the dot never overlaps it. 60% of the 2.5rem padding box + border = 1.625rem
+        // keeps a two-character count ("99", "9+") clear of the ring's inline-end edge too.
+        inset-block-start: -0.25rem;
+        inset-inline-start: 60%;
+        pointer-events: none;
+        z-index: 1;
+    }
+
+    &__action-badge {
+        display: flex;
+        align-items: center;
+        block-size: 0.75rem;
+    }
+
+    &__action-attention-dot,
+    &__action-badge-dot {
+        flex-shrink: 0;
+        box-sizing: content-box;
+        inline-size: 0.5rem;
+        block-size: 0.5rem;
+        border-radius: 50%;
+        background: var(--sapContent_BadgeBackground, #bb0000);
+        border: 0.125rem solid var(--sapContent_BadgeBorderColor, #fff);
+
+        @media (prefers-reduced-motion: no-preference) {
+            animation: fd-side-panel-badge-appear 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+
+            &::after {
+                content: '';
+                position: absolute;
+                left: 50%;
+                top: 50%;
+                transform: translate(-50%, -50%);
+                border-radius: 50%;
+                background: var(--sapContent_BadgeBackground, #bb0000);
+                pointer-events: none;
+                width: 0;
+                height: 0;
+                opacity: 0;
+                animation: fd-side-panel-badge-pulse 0.4s ease-out 0.3s forwards;
+            }
+        }
+    }
+
+    // Containing block for the pulse ring (the standalone dot is already absolute).
+    &__action-badge-dot {
+        position: relative;
+    }
+
+    &__action-badge-count {
+        font-family: var(--sapFontFamily);
+        font-size: var(--sapFontSmallSize, 0.75rem);
+        font-weight: 400;
+        line-height: 0.75rem;
+        color: var(--sapContent_LabelColor, #556b82);
+        white-space: nowrap;
+        forced-color-adjust: none;
+        // Keep "9+" from being bidi-reordered to "+9" in RTL.
+        direction: ltr;
+        unicode-bidi: isolate;
+    }
+
     // ── Action label (icons+label mode) ────────────────────────────────────────
 
     &__action-label {
@@ -347,6 +464,7 @@ $fd-side-panel-item-gap: 2rem;
 
     &__overflow-toggle {
         @include fd-reset();
+        position: relative;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -364,7 +482,10 @@ $fd-side-panel-item-gap: 2rem;
         -webkit-appearance: none;
         vertical-align: middle; // align baseline with adjacent label text
 
-        &:hover {
+        // Hovered, or flagged by an overflow item's attention dot / badge: show the circular
+        // outline so the toggle reads as an action circle that needs attention.
+        &:hover,
+        &:has(.fd-side-panel__action-attention-dot) {
             border-color: var(--sapContent_Selected_ForegroundColor, #0064d9);
         }
 
@@ -452,6 +573,20 @@ $fd-side-panel-item-gap: 2rem;
 
         .fd-side-panel__action-label {
             font-size: var(--sapFontSmallSize, 0.75rem);
+        }
+
+        .fd-side-panel__action-badge {
+            block-size: 0.625rem;
+        }
+
+        .fd-side-panel__action-attention-dot,
+        .fd-side-panel__action-badge-dot {
+            inline-size: 0.375rem;
+            block-size: 0.375rem;
+        }
+
+        .fd-side-panel__action-badge-count {
+            line-height: 0.625rem;
         }
     }
 
@@ -633,6 +768,42 @@ $fd-side-panel-item-gap: 2rem;
     // Icons in overflow list match the action bar icon color (spec B2).
     .fd-menu__addon-before {
         color: var(--sapContent_Selected_ForegroundColor, #0064d9);
+    }
+
+    // Overflow item indicator: "(count)" followed by the red badge dot, at the
+    // inline-end of the menu item. The dot sits top-aligned like a superscript.
+    .fd-side-panel__overflow-menu-indicator {
+        display: inline-flex;
+        align-items: flex-start;
+        flex-shrink: 0;
+        gap: 0.125rem;
+        // The menu link has no inline-end padding (rows normally end in an after-addon),
+        // so reserve space on both sides to keep the dot clear of the menu edge.
+        margin-inline: 0.5rem;
+        align-self: center;
+    }
+
+    .fd-side-panel__overflow-menu-count {
+        font-family: var(--sapFontFamily);
+        font-size: var(--sapFontSize, 0.875rem);
+        font-weight: 400;
+        line-height: 1rem;
+        color: var(--sapContent_LabelColor, #556b82);
+        white-space: nowrap;
+        // Keep "(9+)" from being bidi-reordered in RTL.
+        direction: ltr;
+        unicode-bidi: isolate;
+    }
+
+    // Same size as the action bar badge dot (0.5rem + 0.125rem border).
+    .fd-side-panel__overflow-menu-dot {
+        flex-shrink: 0;
+        box-sizing: content-box;
+        inline-size: 0.5rem;
+        block-size: 0.5rem;
+        border-radius: 50%;
+        background: var(--sapContent_BadgeBackground, #bb0000);
+        border: 0.125rem solid var(--sapContent_BadgeBorderColor, #fff);
     }
 
     &--right {

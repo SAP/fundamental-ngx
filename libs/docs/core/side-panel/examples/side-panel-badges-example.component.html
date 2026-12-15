@@ -1,0 +1,52 @@
+<div class="side-panel-example">
+    <fd-side-panel side="right" ariaLabel="Actions" [(activeItem)]="activeItem">
+        <fd-side-panel-main>
+            <div class="side-panel-example__main-content">
+                <p>
+                    Use <code>[attentionDot]</code> for a red dot indicator. Use <code>[badge]</code> for a numeric
+                    count: values 1–99 are shown as-is, 100+ are shown as&nbsp;"9+". After activating an item, the dot
+                    and the count disappear automatically after 3&thinsp;seconds (configurable via
+                    <code>[attentionDotClearDelay]</code>).
+                </p>
+                <button type="button" (click)="resetAll()">Reset all</button>
+            </div>
+        </fd-side-panel-main>
+
+        <!-- Attention dot (boolean, always red) -->
+        <fd-side-panel-item id="filter" icon="filter" label="Filter" [attentionDot]="filterDot()">
+            <ng-template fdSidePanelContent>Filter group content</ng-template>
+        </fd-side-panel-item>
+
+        <!-- Numeric badge: single digit -->
+        <fd-side-panel-item id="sort" icon="sort" label="Sort" [badge]="sortBadge()">
+            <ng-template fdSidePanelContent>Sort group content</ng-template>
+        </fd-side-panel-item>
+
+        <!-- Numeric badge: double digit (shown as-is) -->
+        <fd-side-panel-item id="group" icon="group-2" label="Group" [badge]="groupBadge()">
+            <ng-template fdSidePanelContent>Group group content</ng-template>
+        </fd-side-panel-item>
+
+        <!-- Numeric badge: 100+ → shown as "9+" -->
+        <fd-side-panel-item id="tasks" icon="task" label="Tasks" [badge]="tasksBadge()">
+            <ng-template fdSidePanelContent>Tasks content</ng-template>
+        </fd-side-panel-item>
+
+        <!-- Both dot and badge on the same item -->
+        <fd-side-panel-item
+            id="chart"
+            icon="bar-chart"
+            label="Chart"
+            [attentionDot]="chartDot()"
+            [badge]="chartBadge()"
+        >
+            <ng-template fdSidePanelContent>Chart content</ng-template>
+        </fd-side-panel-item>
+
+        <!-- No indicators -->
+        <fd-side-panel-item id="settings" icon="settings" label="Settings">
+            <ng-template fdSidePanelContent>Settings content — no indicator</ng-template>
+        </fd-side-panel-item>
+    </fd-side-panel>
+</div>
+<p>Active group: {{ activeItem() ?? 'none' }}</p>

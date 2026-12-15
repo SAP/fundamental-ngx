@@ -15,6 +15,7 @@ import {
     input,
     linkedSignal,
     model,
+    numberAttribute,
     signal,
     untracked,
     viewChild,
@@ -70,6 +71,9 @@ const COLLAPSED_BAR_WIDTH_COZY_REM = 4.25;
 const COLLAPSED_BAR_WIDTH_COMPACT_REM = 4.0;
 /** Number of steps in the double-click width cycle (default → max → min → default). */
 const WIDTH_CYCLE_STEPS = 3;
+
+/** Default delay (ms) before an activated item's attention indicator is cleared. */
+const DEFAULT_ATTENTION_DOT_CLEAR_DELAY = 3000;
 
 /** Display mode of the side panel action bar. */
 export type SidePanelMode = 'collapsed' | 'expanded';
@@ -174,6 +178,15 @@ export class SidePanelComponent {
     readonly resizeStep = input<number>(10);
     /** Shift/Page resize step in px. */
     readonly resizeLargeStep = input<number>(100);
+
+    /**
+     * Delay in milliseconds after an item is activated before its attention indicator (the red
+     * dot and, for items with a `badge`, the count) is cleared. Defaults to 3000 (3 seconds).
+     * Negative values are treated as 0; non-numeric values fall back to the default.
+     */
+    readonly attentionDotClearDelay = input(DEFAULT_ATTENTION_DOT_CLEAR_DELAY, {
+        transform: (value: unknown) => numberAttribute(value, DEFAULT_ATTENTION_DOT_CLEAR_DELAY)
+    });
 
     /**
      * Display mode of the action bar.
@@ -340,6 +353,11 @@ export class SidePanelComponent {
     /** @hidden Items that overflow the visible action bar area. */
     protected readonly overflowItems = computed(() => this.items().slice(this.visibleItemCount()));
 
+    /** @hidden True when at least one overflow item has an active attention dot. */
+    protected readonly hasOverflowAttentionDot = computed(() =>
+        this.overflowItems().some((item) => item.showAttentionDot())
+    );
+
     /** @hidden Reference to the content panel element for bounds measurement. */
     protected readonly contentPanelRef = viewChild<ElementRef<HTMLElement>>('contentPanel');
     /** @hidden Reference to the width context menu (right-click / Shift+F10). */
@@ -445,6 +463,9 @@ export class SidePanelComponent {
      */
     private _overflowLabelWasOpenAtPointerDown = false;
 
+    /** @hidden Active attention-dot clear timers — cleaned up on destroy. */
+    private readonly _attentionDotTimers = new Set<ReturnType<typeof setTimeout>>();
+
     constructor() {
         // Shift+Cmd/Ctrl+P is an opt-in, page-wide expand/collapse shortcut — it must work regardless
         // of where focus is, so it listens on the document. It is skipped for editable targets and
@@ -468,6 +489,8 @@ export class SidePanelComponent {
             this._document.addEventListener('keydown', onDocumentKeydown);
             onCleanup(() => this._document.removeEventListener('keydown', onDocumentKeydown));
         });
+
+        this._destroyRef.onDestroy(() => this._attentionDotTimers.forEach((timer) => clearTimeout(timer)));
 
         // When the overflow menu closes without an item being selected (e.g. Escape or
         // outside click) clear the stale-keyup guard so subsequent Enter presses work.
@@ -591,6 +614,7 @@ export class SidePanelComponent {
         }
         this._focusItem(index);
         this._setActiveItem(item.id());
+        this._scheduleAttentionDotClear(item);
     }
 
     /** @hidden Close the content panel and return focus to the item's action button (or overflow toggle). */
@@ -732,6 +756,7 @@ export class SidePanelComponent {
         }
         this._setActiveItem(item.id());
         this._overflowMenuRef()?.close();
+        this._scheduleAttentionDotClear(item);
     }
 
     /** @hidden Records the overflow menu open state before CDK's capture-phase click handler fires. */
@@ -977,5 +1002,20 @@ export class SidePanelComponent {
         } else {
             this._focusItem(index);
         }
+    }
+
+    /** @hidden Schedule clearing the attention dot (and badge count) once `attentionDotClearDelay` elapses. */
+    private _scheduleAttentionDotClear(item: SidePanelItemComponent): void {
+        if (!item.showAttentionDot()) {
+            return;
+        }
+        const timer = setTimeout(
+            () => {
+                item.showAttentionDot.set(false);
+                this._attentionDotTimers.delete(timer);
+            },
+            Math.max(0, this.attentionDotClearDelay())
+        );
+        this._attentionDotTimers.add(timer);
     }
 }
