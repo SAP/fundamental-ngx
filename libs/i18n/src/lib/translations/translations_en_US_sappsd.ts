@@ -251,20 +251,20 @@ export default {
         shellbarLabel: '[[[Ŝĥēĺĺƃąŗ∙∙∙∙∙∙]]]'
     },
     coreSidePanel: {
-        actionsLabel: 'Actions',
-        close: 'Close',
-        closePanel: 'Close panel',
-        collapsedAnnouncement: 'Side panel collapsed',
-        expandedAnnouncement: 'Side panel expanded',
-        navArrowCollapse: 'Collapse side panel',
-        navArrowExpand: 'Expand side panel',
-        overflowShowLess: 'Show Less',
-        overflowShowMore: 'More Actions',
-        resizeCollapseToMin: 'Collapse to Minimum Width',
-        resizeExpandToMax: 'Expand to Maximum Width',
-        resizeResetToDefault: 'Reset to Default Width',
-        resizeSplitterLabel: 'Resize side panel',
-        sidePanelLabel: 'Side Panel'
+        actionsLabel: '[[[Āċţįŏŋş∙∙∙∙∙∙∙]]]',
+        close: '[[[Ĉĺŏşē∙∙∙∙∙∙∙∙∙]]]',
+        closePanel: '[[[Ĉĺŏşē ρąŋēĺ∙∙∙∙∙∙∙∙]]]',
+        collapsedAnnouncement: '[[[Ŝįƌē ρąŋēĺ ċŏĺĺąρşēƌ∙∙∙∙]]]',
+        expandedAnnouncement: '[[[Ŝįƌē ρąŋēĺ ēχρąŋƌēƌ∙∙∙∙∙]]]',
+        navArrowCollapse: '[[[Ĉŏĺĺąρşē şįƌē ρąŋēĺ∙∙∙∙∙]]]',
+        navArrowExpand: '[[[Ĕχρąŋƌ şįƌē ρąŋēĺ∙∙∙∙∙∙∙]]]',
+        overflowShowLess: '[[[Ŝĥŏŵ Ļēşş∙∙∙∙∙]]]',
+        overflowShowMore: '[[[Μŏŗē Āċţįŏŋş∙∙∙∙∙∙∙]]]',
+        resizeCollapseToMin: '[[[Ĉŏĺĺąρşē ţŏ Μįŋįɱűɱ Ŵįƌţĥ∙∙∙∙∙∙∙]]]',
+        resizeExpandToMax: '[[[Ĕχρąŋƌ ţŏ Μąχįɱűɱ Ŵįƌţĥ∙∙∙∙∙∙]]]',
+        resizeResetToDefault: '[[[Řēşēţ ţŏ Ďēƒąűĺţ Ŵįƌţĥ∙∙∙∙∙]]]',
+        resizeSplitterLabel: '[[[Řēşįžē şįƌē ρąŋēĺ∙∙∙∙∙∙∙]]]',
+        sidePanelLabel: '[[[Ŝįƌē Ƥąŋēĺ∙∙∙∙]]]'
     },
     coreSlider: {
         ariaLabel: '[[[Ŝĺįƌēŗ Ĥąŋƌĺē∙∙∙∙∙∙]]]'
