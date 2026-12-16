@@ -293,10 +293,10 @@ $fd-side-panel-item-gap: 2rem;
         // border-radius applied per-side in --right / --left modifiers above
     }
 
-    // ── Toolbar wrapper (role="toolbar") and listbox ─────────────────────────
-    // The toolbar groups the action-item listbox and the overflow toggle; the
-    // nav arrow sits outside it (a direct action-bar child). Both the toolbar
-    // and the listbox are flex columns carrying the same 2rem item gap.
+    // ── Toolbar wrapper (role="toolbar" or "group") and menubar ──────────────
+    // The wrapper groups the action-item menubar and the overflow toggle; the
+    // nav arrow sits outside it (a direct action-bar child). Both the wrapper
+    // and the menubar are flex columns carrying the same 2rem item gap.
 
     &__toolbar {
         @include fd-reset();

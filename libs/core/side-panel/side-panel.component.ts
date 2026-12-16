@@ -127,8 +127,8 @@ export class SidePanelComponent {
     readonly side = input<SidePanelSide>('right');
 
     /**
-     * Accessible label for the action bar (toolbar and overflow menu).
-     * Defaults to the i18n translation of "Actions" when not provided.
+     * Accessible label for the action menubar and the overflow menu.
+     * Defaults to the i18n translation of "Side panel actions" when not provided.
      */
     readonly ariaLabel = input<string>();
 
@@ -246,8 +246,10 @@ export class SidePanelComponent {
     protected readonly isSingleAction = computed(() => this.items().length === 1);
 
     /**
-     * @hidden ARIA role for the toolbar wrapper.
-     * `toolbar` requires at least 3 interactive controls per ARIA spec; fall back to `group`.
+     * @hidden ARIA role for the wrapper around the menubar.
+     * The APG recommends the toolbar pattern for grouping three or more controls (ARIA itself sets no
+     * minimum), so fewer items fall back to `group`. Disabled items still count: they remain part of
+     * the group.
      */
     protected readonly toolbarRole = computed(() => (this.items().length >= 3 ? 'toolbar' : 'group'));
 

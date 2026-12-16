@@ -248,7 +248,7 @@ export default {
         shellbarLabel: 'Shellbar'
     },
     coreSidePanel: {
-        actionsLabel: 'Actions',
+        actionsLabel: 'Side panel actions',
         close: 'Close',
         closePanel: 'Close panel',
         collapsedAnnouncement: 'Side panel collapsed',

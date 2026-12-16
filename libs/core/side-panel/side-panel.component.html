@@ -49,10 +49,15 @@
                 class="fd-side-panel__toolbar"
                 [attr.role]="toolbarRole()"
                 [attr.aria-orientation]="toolbarRole() === 'toolbar' ? 'vertical' : null"
-                [attr.aria-label]="ariaLabel() || actionsLabel()"
                 (keydown)="onKeydown($event)"
             >
-                <ul class="fd-side-panel__list" role="menubar" aria-orientation="vertical" tabindex="-1">
+                <ul
+                    class="fd-side-panel__list"
+                    role="menubar"
+                    aria-orientation="vertical"
+                    tabindex="-1"
+                    [attr.aria-label]="ariaLabel() || actionsLabel()"
+                >
                     @for (item of items(); track item.id(); let i = $index) {
                         <li
                             #actionOption

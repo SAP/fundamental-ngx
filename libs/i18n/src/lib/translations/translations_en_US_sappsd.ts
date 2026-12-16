@@ -251,7 +251,7 @@ export default {
         shellbarLabel: '[[[Ŝĥēĺĺƃąŗ∙∙∙∙∙∙]]]'
     },
     coreSidePanel: {
-        actionsLabel: 'Actions',
+        actionsLabel: 'Side panel actions',
         close: 'Close',
         closePanel: 'Close panel',
         collapsedAnnouncement: 'Side panel collapsed',

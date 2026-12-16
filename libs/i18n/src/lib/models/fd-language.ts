@@ -978,7 +978,7 @@ export interface FdLanguage {
         resizeResetToDefault: FdLanguageKey;
         /** ARIA label for the side panel resize splitter */
         resizeSplitterLabel: FdLanguageKey;
-        /** Fallback accessible label for the side panel action bar listbox */
+        /** Fallback accessible label for the side panel action bar menubar */
         actionsLabel: FdLanguageKey;
         /** Aria label on a side panel action button that has an attention dot. {label}: item name */
         itemAttentionAriaLabel: FdLanguageKey<{ label: string }>;

@@ -39,6 +39,22 @@ class TestHostComponent {
 }
 
 @Component({
+    selector: 'fd-two-action-test-host',
+    template: `
+        <fd-side-panel>
+            <fd-side-panel-item id="filter" icon="filter" label="Filter">
+                <ng-template fdSidePanelContent>Filter content</ng-template>
+            </fd-side-panel-item>
+            <fd-side-panel-item id="layout" icon="menu2" label="Layout">
+                <ng-template fdSidePanelContent>Layout content</ng-template>
+            </fd-side-panel-item>
+        </fd-side-panel>
+    `,
+    imports: [SidePanelComponent, SidePanelItemComponent, SidePanelContentDirective]
+})
+class TwoActionTestHostComponent {}
+
+@Component({
     selector: 'fd-single-action-test-host',
     template: `
         <fd-side-panel [(open)]="open" [(activeItem)]="activeItem" ariaLabel="Single group">
@@ -129,17 +145,25 @@ describe('SidePanelComponent', () => {
         expect(regionOrder()[0]).toBe('bar');
     });
 
-    it('should render a vertical toolbar wrapping a vertical menubar, labelled once', () => {
+    it('should render a vertical toolbar wrapping a vertical menubar, labelled once on the menubar', () => {
         const toolbar = getToolbar(fixture);
         expect(toolbar.getAttribute('role')).toBe('toolbar');
         expect(toolbar.getAttribute('aria-orientation')).toBe('vertical');
 
         const menubar: HTMLElement = fixture.nativeElement.querySelector('.fd-side-panel__list');
-        expect(toolbar.getAttribute('aria-label')).toBe('Groups');
         expect(menubar.getAttribute('role')).toBe('menubar');
         expect(menubar.getAttribute('aria-orientation')).toBe('vertical');
-        // the same name on the container and the menubar would be announced twice
-        expect(menubar.getAttribute('aria-label')).toBeNull();
+        // The menubar is where focus lands, so it carries the name. The same name on the wrapper
+        // as well would be announced twice.
+        expect(menubar.getAttribute('aria-label')).toBe('Groups');
+        expect(toolbar.getAttribute('aria-label')).toBeNull();
+    });
+
+    it('should keep the toolbar role when some of the three items are disabled', () => {
+        // "Tasks" is disabled in the test host: it is still part of the group.
+        expect(getOptions(fixture).filter((option) => option.getAttribute('aria-disabled') === 'true')).toHaveLength(1);
+        expect(getOptions(fixture)).toHaveLength(3);
+        expect(getToolbar(fixture).getAttribute('role')).toBe('toolbar');
     });
 
     it('should expose menu items with the group name and disabled state', () => {
@@ -1241,6 +1265,29 @@ class AttentionTestHostComponent {
     readonly clearDelay = signal<number | string | undefined>(undefined);
     activeItem: string | null = null;
 }
+
+describe('SidePanelComponent — action bar roles and labels', () => {
+    it('should name the menubar "Side panel actions" by default, and leave the wrapper unnamed', () => {
+        TestBed.configureTestingModule({ imports: [TwoActionTestHostComponent] });
+        const fixture = TestBed.createComponent(TwoActionTestHostComponent);
+        fixture.detectChanges();
+
+        const menubar: HTMLElement = fixture.nativeElement.querySelector('.fd-side-panel__list');
+        expect(menubar.getAttribute('role')).toBe('menubar');
+        expect(menubar.getAttribute('aria-label')).toBe('Side panel actions');
+        expect(getToolbar(fixture).getAttribute('aria-label')).toBeNull();
+    });
+
+    it('should group fewer than three items without the toolbar role', () => {
+        TestBed.configureTestingModule({ imports: [TwoActionTestHostComponent] });
+        const fixture = TestBed.createComponent(TwoActionTestHostComponent);
+        fixture.detectChanges();
+
+        const wrapper = getToolbar(fixture);
+        expect(wrapper.getAttribute('role')).toBe('group');
+        expect(wrapper.getAttribute('aria-orientation')).toBeNull();
+    });
+});
 
 describe('SidePanelComponent — attention dot & badge', () => {
     let fixture: ComponentFixture<AttentionTestHostComponent>;
