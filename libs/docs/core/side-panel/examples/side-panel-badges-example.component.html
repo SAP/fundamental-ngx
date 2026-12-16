@@ -3,12 +3,15 @@
         <fd-side-panel-main>
             <div class="side-panel-example__main-content">
                 <p>
-                    Use <code>[attentionDot]</code> for a red dot indicator. Use <code>[badge]</code> for a numeric
-                    count: values 1–99 are shown as-is, 100+ are shown as&nbsp;"9+". After activating an item, the dot
-                    and the count disappear automatically after 3&thinsp;seconds (configurable via
-                    <code>[attentionDotClearDelay]</code>).
+                    Use <code>[badge]</code> for a numeric count with a red dot: values 1–99 are shown as-is, 100+ are
+                    shown as&nbsp;"9+" in the action bar (the overflow menu shows the full value). Use
+                    <code>[attentionDot]="true"</code> for a dot without a count, or
+                    <code>[attentionDot]="false"</code> for a count without a dot. After activating an item, the dot
+                    disappears after 3&thinsp;seconds (configurable via <code>[attentionDotClearDelay]</code>) and the
+                    count stays. A new count shows the dot again.
                 </p>
-                <button type="button" (click)="resetAll()">Reset all</button>
+                <button fd-button label="New sort item" (click)="addSortItem()"></button>
+                <button fd-button label="Reset all" (click)="resetAll()"></button>
             </div>
         </fd-side-panel-main>
 
@@ -41,6 +44,18 @@
             [badge]="chartBadge()"
         >
             <ng-template fdSidePanelContent>Chart content</ng-template>
+        </fd-side-panel-item>
+
+        <!-- Count without a dot, and no badge animation -->
+        <fd-side-panel-item
+            id="reports"
+            icon="business-objects-experience"
+            label="Reports"
+            [badge]="2"
+            [attentionDot]="false"
+            badgeAnimation="none"
+        >
+            <ng-template fdSidePanelContent>Reports content — count without a dot</ng-template>
         </fd-side-panel-item>
 
         <!-- No indicators -->

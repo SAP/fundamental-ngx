@@ -74,6 +74,8 @@ const WIDTH_CYCLE_STEPS = 3;
 
 /** Default delay (ms) before an activated item's attention indicator is cleared. */
 const DEFAULT_ATTENTION_DOT_CLEAR_DELAY = 3000;
+/** Largest delay `setTimeout` supports (2^31 - 1 ms); larger values overflow and fire immediately. */
+const MAX_TIMEOUT_DELAY = 2_147_483_647;
 
 /** Display mode of the side panel action bar. */
 export type SidePanelMode = 'collapsed' | 'expanded';
@@ -180,9 +182,10 @@ export class SidePanelComponent {
     readonly resizeLargeStep = input<number>(100);
 
     /**
-     * Delay in milliseconds after an item is activated before its attention indicator (the red
-     * dot and, for items with a `badge`, the count) is cleared. Defaults to 3000 (3 seconds).
-     * Negative values are treated as 0; non-numeric values fall back to the default.
+     * Delay in milliseconds after an item is activated before its attention dot is cleared.
+     * A `badge` count stays visible. Defaults to 3000 (3 seconds).
+     * Negative values are treated as 0, values above the browser timer limit (about 24.8 days) are
+     * capped to it, and non-numeric values fall back to the default.
      */
     readonly attentionDotClearDelay = input(DEFAULT_ATTENTION_DOT_CLEAR_DELAY, {
         transform: (value: unknown) => numberAttribute(value, DEFAULT_ATTENTION_DOT_CLEAR_DELAY)
@@ -326,6 +329,11 @@ export class SidePanelComponent {
     protected readonly resizeSplitterLabel = resolveTranslationSignal('coreSidePanel.resizeSplitterLabel');
     /** @hidden Fallback accessible name for the action bar when ariaLabel is not provided. */
     protected readonly actionsLabel = resolveTranslationSignal('coreSidePanel.actionsLabel');
+    /** @hidden Accessible name of the overflow toggle while an overflowed item needs attention. */
+    protected readonly overflowAttentionLabel = resolveTranslationSignal(
+        'coreSidePanel.overflowAttentionAriaLabel',
+        computed(() => ({ label: this.overflowShowMoreLabel() }))
+    );
 
     /**
      * @hidden Number of items that fit in the visible action bar without overflowing.
@@ -463,9 +471,6 @@ export class SidePanelComponent {
      */
     private _overflowLabelWasOpenAtPointerDown = false;
 
-    /** @hidden Active attention-dot clear timers — cleaned up on destroy. */
-    private readonly _attentionDotTimers = new Set<ReturnType<typeof setTimeout>>();
-
     constructor() {
         // Shift+Cmd/Ctrl+P is an opt-in, page-wide expand/collapse shortcut — it must work regardless
         // of where focus is, so it listens on the document. It is skipped for editable targets and
@@ -489,8 +494,6 @@ export class SidePanelComponent {
             this._document.addEventListener('keydown', onDocumentKeydown);
             onCleanup(() => this._document.removeEventListener('keydown', onDocumentKeydown));
         });
-
-        this._destroyRef.onDestroy(() => this._attentionDotTimers.forEach((timer) => clearTimeout(timer)));
 
         // When the overflow menu closes without an item being selected (e.g. Escape or
         // outside click) clear the stale-keyup guard so subsequent Enter presses work.
@@ -1004,18 +1007,14 @@ export class SidePanelComponent {
         }
     }
 
-    /** @hidden Schedule clearing the attention dot (and badge count) once `attentionDotClearDelay` elapses. */
+    /**
+     * @hidden Schedule clearing the item's attention dot once `attentionDotClearDelay` elapses.
+     * Only when the item was opened: closing an already active item does not count as "seen".
+     */
     private _scheduleAttentionDotClear(item: SidePanelItemComponent): void {
-        if (!item.showAttentionDot()) {
+        if (this.activeItem() !== item.id()) {
             return;
         }
-        const timer = setTimeout(
-            () => {
-                item.showAttentionDot.set(false);
-                this._attentionDotTimers.delete(timer);
-            },
-            Math.max(0, this.attentionDotClearDelay())
-        );
-        this._attentionDotTimers.add(timer);
+        item.scheduleAttentionClear(Math.min(Math.max(0, this.attentionDotClearDelay()), MAX_TIMEOUT_DELAY));
     }
 }

@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, model, signal } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, inject, Injector, model, signal } from '@angular/core';
+import { ButtonComponent } from '@fundamental-ngx/core/button';
 import { SidePanelModule } from '@fundamental-ngx/core/side-panel';
 
 @Component({
@@ -6,7 +7,7 @@ import { SidePanelModule } from '@fundamental-ngx/core/side-panel';
     templateUrl: './side-panel-badges-example.component.html',
     styleUrl: './side-panel.component.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [SidePanelModule]
+    imports: [SidePanelModule, ButtonComponent]
 })
 export class SidePanelBadgesExampleComponent {
     activeItem = model<string | null>(null);
@@ -18,19 +19,29 @@ export class SidePanelBadgesExampleComponent {
     chartDot = signal(true);
     chartBadge = signal<number | null>(3);
 
+    private readonly _injector = inject(Injector);
+
+    /** A new count arrives: the count animates and the dot is shown again. */
+    addSortItem(): void {
+        this.sortBadge.update((count) => (count ?? 0) + 1);
+    }
+
     resetAll(): void {
-        // Signal inputs update during CD, not synchronously. Clear the indicators, then restore
-        // them on the next tick so the linkedSignal inside each item sees the source change and
-        // shows the attention dot again.
+        // Inputs only reach the items during change detection. Clear the dots and counts now and restore them
+        // after the render that applied the cleared values, so each item sees a real input change and
+        // shows its indicator again.
         const badges = [this.sortBadge, this.groupBadge, this.tasksBadge, this.chartBadge];
         const values = badges.map((badge) => badge());
         this.filterDot.set(false);
         this.chartDot.set(false);
         badges.forEach((badge) => badge.set(null));
-        setTimeout(() => {
-            this.filterDot.set(true);
-            this.chartDot.set(true);
-            badges.forEach((badge, i) => badge.set(values[i]));
-        });
+        afterNextRender(
+            () => {
+                this.filterDot.set(true);
+                this.chartDot.set(true);
+                badges.forEach((badge, i) => badge.set(values[i]));
+            },
+            { injector: this._injector }
+        );
     }
 }

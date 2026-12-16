@@ -63,9 +63,9 @@
                             [class.is-disabled]="item.disabled()"
                             [class.is-focused]="focusedContainerIndex() === i"
                             [attr.aria-expanded]="item.id() === activeItem() ? 'true' : 'false'"
-                            [attr.aria-label]="item.label()"
+                            [attr.aria-label]="item.accessibleLabel()"
                             [attr.aria-disabled]="item.disabled() || null"
-                            [attr.title]="item.label()"
+                            [attr.title]="item.accessibleLabel()"
                             [tabindex]="i === focusedIndex() ? 0 : -1"
                             (click)="activate(item, i)"
                             (focus)="onActionFocus(i)"
@@ -73,17 +73,29 @@
                         >
                             <span class="fd-side-panel__action" [class.is-active]="item.id() === activeItem()">
                                 <fd-icon class="fd-side-panel__action-icon" [glyph]="item.icon()" [ariaHidden]="true" />
-                                @if (item.showAttentionDot()) {
-                                    @if (item.badgeDisplay() !== null) {
-                                        <span class="fd-side-panel__action-badge" aria-hidden="true">
-                                            <span class="fd-side-panel__action-badge-dot"></span>
-                                            <span class="fd-side-panel__action-badge-count">{{
-                                                item.badgeDisplay()
-                                            }}</span>
-                                        </span>
-                                    } @else {
-                                        <span class="fd-side-panel__action-attention-dot" aria-hidden="true"></span>
-                                    }
+                                @if (item.hasBadge()) {
+                                    <span
+                                        class="fd-side-panel__action-badge"
+                                        [class]="'fd-side-panel__badge--animation-' + item.badgeAnimation()"
+                                        aria-hidden="true"
+                                        animate.leave="fd-side-panel__badge--leaving"
+                                    >
+                                        <span
+                                            class="fd-side-panel__action-badge-dot"
+                                            [class.is-hidden]="!item.showAttentionDot()"
+                                        ></span>
+                                        @if (item.badgeDisplay() !== null) {
+                                            <span
+                                                class="fd-side-panel__action-badge-count"
+                                                [class.is-updated-odd]="item.badgeCountUpdate() === 'odd'"
+                                                [class.is-updated-even]="item.badgeCountUpdate() === 'even'"
+                                                animate.leave="fd-side-panel__badge--leaving"
+                                                ><span class="fd-side-panel__action-badge-count-text">{{
+                                                    item.badgeDisplay()
+                                                }}</span></span
+                                            >
+                                        }
+                                    </span>
                                 }
                             </span>
                             @if (mode() === 'expanded') {
@@ -102,14 +114,24 @@
                             [fdMenuTrigger]="overflowMenu"
                             tabindex="-1"
                             [attr.aria-label]="
-                                overflowMenu.isOpen() ? overflowShowLessLabel() : overflowShowMoreLabel()
+                                overflowMenu.isOpen()
+                                    ? overflowShowLessLabel()
+                                    : hasOverflowAttentionDot()
+                                      ? overflowAttentionLabel()
+                                      : overflowShowMoreLabel()
                             "
                             (focus)="overflowToggleFocused.set(true)"
                             (blur)="overflowToggleFocused.set(false)"
                         >
                             <fd-icon glyph="overflow" [ariaHidden]="true" />
                             @if (hasOverflowAttentionDot()) {
-                                <span class="fd-side-panel__action-attention-dot" aria-hidden="true"></span>
+                                <span
+                                    class="fd-side-panel__action-badge fd-side-panel__badge--animation-full"
+                                    aria-hidden="true"
+                                    animate.leave="fd-side-panel__badge--leaving"
+                                >
+                                    <span class="fd-side-panel__action-badge-dot"></span>
+                                </span>
                             }
                         </button>
                         <fd-menu
@@ -123,15 +145,19 @@
                                     <a fd-menu-interactive (click)="activateOverflowItem(item)">
                                         <fd-menu-addon position="before" [glyph]="item.icon()" />
                                         <span fd-menu-title>{{ item.label() }}</span>
-                                        @if (item.showAttentionDot()) {
-                                            <span class="fd-side-panel__overflow-menu-indicator">
-                                                @if (item.badgeDisplay() !== null) {
+                                        @if (item.hasBadge()) {
+                                            <span
+                                                class="fd-side-panel__overflow-menu-indicator"
+                                                [class]="'fd-side-panel__badge--animation-' + item.badgeAnimation()"
+                                            >
+                                                @if (item.badgeValue() !== null) {
                                                     <span class="fd-side-panel__overflow-menu-count"
-                                                        >({{ item.badgeDisplay() }})</span
+                                                        >({{ item.badgeValue() }})</span
                                                     >
                                                 }
                                                 <span
                                                     class="fd-side-panel__overflow-menu-dot"
+                                                    [class.is-hidden]="!item.showAttentionDot()"
                                                     aria-hidden="true"
                                                 ></span>
                                             </span>
