@@ -34,7 +34,10 @@
                 </fd-popover-control>
                 @if (item.details) {
                     <ng-template fdPopoverBody>
-                        <ng-template [ngTemplateOutlet]="item.details"></ng-template>
+                        <ng-template
+                            [ngTemplateOutlet]="item.details"
+                            [ngTemplateOutletContext]="{ $implicit: item }"
+                        ></ng-template>
                     </ng-template>
                 }
             </fd-popover>
@@ -148,6 +151,7 @@
             [avatars]="hiddenItems"
             [overflowPopoverTitle]="overflowPopoverTitle"
             [overflowHeadingLevel]="overflowHeadingLevel()"
+            [showItemDetailsHeader]="showItemDetailsHeader()"
             (escapePressed)="popoverRef?.close()"
         />
     }

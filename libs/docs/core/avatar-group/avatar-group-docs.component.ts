@@ -8,6 +8,7 @@ import {
     getAssetFromModuleAssets,
     getExampleFile
 } from '@fundamental-ngx/docs/shared';
+import { AvatarGroupCustomDetailsHeaderExampleComponent } from './examples/custom-details-header/avatar-group-custom-details-header-example.component';
 import { AvatarGroupDefaultExampleComponent } from './examples/default/avatar-group-default-example.component';
 import { GroupTypeExampleComponent } from './examples/group-type/group-type-example.component';
 import { AvatarGroupMaxVisibleExampleComponent } from './examples/max-visible/avatar-group-max-visible-example.component';
@@ -36,6 +37,7 @@ const service = () => ({
         AvatarGroupDefaultExampleComponent,
         AvatarGroupVerticalExampleComponent,
         GroupTypeExampleComponent,
+        AvatarGroupCustomDetailsHeaderExampleComponent,
         AvatarGroupPopoverPlacementExampleComponent,
         AvatarGroupOverflowButtonCircleExampleComponent,
         AvatarGroupMaxVisibleExampleComponent
@@ -57,6 +59,16 @@ export class AvatarGroupDocsComponent {
             component: 'GroupTypeExampleComponent',
             fileName: 'avatar-group-group-type-example',
             path: 'group-type'
+        }),
+        service()
+    ];
+
+    avatarGroupCustomDetailsHeaderExample: ExampleFile[] = [
+        getExampleFile('custom-details-header/avatar-group-custom-details-header-example.component.html'),
+        getExampleFile('custom-details-header/avatar-group-custom-details-header-example.component.ts', {
+            component: 'AvatarGroupCustomDetailsHeaderExampleComponent',
+            fileName: 'avatar-group-custom-details-header-example',
+            path: 'custom-details-header'
         }),
         service()
     ];
