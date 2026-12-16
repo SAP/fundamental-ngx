@@ -11,7 +11,8 @@
                     count stays. A new count shows the dot again.
                 </p>
                 <button fd-button label="New sort item" (click)="addSortItem()"></button>
-                <button fd-button label="Reset all" (click)="resetAll()"></button>
+                <button fd-button label="New notifications" (click)="addNotifications()"></button>
+                <button fd-button label="Toggle Filter dot" (click)="toggleFilterDot()"></button>
             </div>
         </fd-side-panel-main>
 
@@ -36,13 +37,7 @@
         </fd-side-panel-item>
 
         <!-- Both dot and badge on the same item -->
-        <fd-side-panel-item
-            id="chart"
-            icon="bar-chart"
-            label="Chart"
-            [attentionDot]="chartDot()"
-            [badge]="chartBadge()"
-        >
+        <fd-side-panel-item id="chart" icon="bar-chart" label="Chart" [attentionDot]="true" [badge]="chartBadge()">
             <ng-template fdSidePanelContent>Chart content</ng-template>
         </fd-side-panel-item>
 

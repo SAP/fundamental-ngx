@@ -147,7 +147,11 @@
                         >
                             @for (item of overflowItems(); track item.id()) {
                                 <li fd-menu-item [disabled]="item.disabled()">
-                                    <a fd-menu-interactive (click)="activateOverflowItem(item)">
+                                    <a
+                                        fd-menu-interactive
+                                        [attr.aria-label]="item.hasBadge() ? item.accessibleLabel() : null"
+                                        (click)="activateOverflowItem(item)"
+                                    >
                                         <fd-menu-addon position="before" [glyph]="item.icon()" />
                                         <span fd-menu-title>{{ item.label() }}</span>
                                         @if (item.hasBadge()) {

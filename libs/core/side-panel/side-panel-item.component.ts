@@ -29,12 +29,9 @@ let sidePanelItemId = 0;
  */
 export type SidePanelBadgeAnimation = 'full' | 'update' | 'none';
 
-/** Action bar text for a badge value: the value for 1–99, "9+" for ≥100; null when it is not a valid count. */
-function formatBadge(value: unknown): string | null {
-    if (typeof value !== 'number' || Number.isNaN(value) || value < 1) {
-        return null;
-    }
-    return value >= 100 ? '9+' : String(value);
+/** A badge value as a valid count (a finite number of at least 1), or null. */
+function normalizeBadge(value: unknown): number | null {
+    return typeof value === 'number' && Number.isFinite(value) && value >= 1 ? value : null;
 }
 
 /**
@@ -79,6 +76,8 @@ export class SidePanelItemComponent implements OnChanges {
      *
      * The dot clears automatically after the item is activated (after the panel's
      * `attentionDotClearDelay`, 3 s by default), and is shown again whenever `attentionDot` or `badge` changes.
+     * The countdown starts only when the item is activated: if the item is already open when a new count
+     * arrives, the dot stays until the item is closed and activated again.
      */
     readonly attentionDot = input<boolean | null, unknown>(null, {
         transform: (value: unknown) => (value === null || value === undefined ? null : booleanAttribute(value))
@@ -104,13 +103,19 @@ export class SidePanelItemComponent implements OnChanges {
     readonly showAttentionDot = computed(() => this._showAttention());
 
     /** @hidden Formatted badge text: the value for 1–99, "9+" for ≥100; null when there is no valid badge. */
-    readonly badgeDisplay = computed(() => formatBadge(this.badge()));
+    readonly badgeDisplay = computed(() => {
+        const count = this._validBadge();
+        return count === null ? null : count >= 100 ? '9+' : String(count);
+    });
 
     /** @hidden Unformatted badge text, shown in the overflow menu; null when there is no valid badge. */
-    readonly badgeValue = computed(() => (this.badgeDisplay() === null ? null : String(this.badge())));
+    readonly badgeValue = computed(() => {
+        const count = this._validBadge();
+        return count === null ? null : String(count);
+    });
 
     /** @hidden Whether the item renders a badge at all: a dot that is (or was) shown, a count, or both. */
-    readonly hasBadge = computed(() => this._dotEnabled() || this.badgeDisplay() !== null);
+    readonly hasBadge = computed(() => this._dotEnabled() || this._validBadge() !== null);
 
     /**
      * @hidden Restarts the count's update animation: alternates between two identical CSS animations each
@@ -138,8 +143,11 @@ export class SidePanelItemComponent implements OnChanges {
     /** @hidden Captured content template, rendered by the parent while the item is active. */
     readonly content = contentChild(FD_SIDE_PANEL_CONTENT);
 
+    /** @hidden The badge as a valid count, or null. Indicator state follows this, not the formatted text, so 100 → 120 is a change. */
+    private readonly _validBadge = computed(() => normalizeBadge(this.badge()));
+
     /** @hidden Whether the inputs ask for the attention dot (before it is cleared by an activation). */
-    private readonly _dotEnabled = computed(() => this.attentionDot() ?? this.badgeDisplay() !== null);
+    private readonly _dotEnabled = computed(() => this.attentionDot() ?? this._validBadge() !== null);
 
     /**
      * @hidden Writable indicator state; resets whenever `attentionDot` or `badge` changes. Both inputs are
@@ -147,7 +155,7 @@ export class SidePanelItemComponent implements OnChanges {
      */
     private readonly _showAttention = linkedSignal(() => {
         this.attentionDot();
-        this.badgeDisplay();
+        this._validBadge();
         return this._dotEnabled();
     });
 
@@ -158,7 +166,7 @@ export class SidePanelItemComponent implements OnChanges {
     private readonly _badgeCountUpdates = signal(0);
 
     /** @hidden Changes identity whenever an indicator input changes — used to detect stale clear timers. */
-    private readonly _indicatorState = computed(() => ({ dot: this.attentionDot(), badge: this.badgeDisplay() }));
+    private readonly _indicatorState = computed(() => ({ dot: this.attentionDot(), badge: this._validBadge() }));
 
     /** @hidden */
     private readonly _attentionAriaLabel = resolveTranslationSignal(
@@ -186,8 +194,8 @@ export class SidePanelItemComponent implements OnChanges {
         if (!change || change.firstChange) {
             return;
         }
-        const previous = formatBadge(change.previousValue);
-        const current = formatBadge(change.currentValue);
+        const previous = normalizeBadge(change.previousValue);
+        const current = normalizeBadge(change.currentValue);
         if (previous === null || current === null) {
             // The count appeared or disappeared: its next change is the first update again.
             this._badgeCountUpdates.set(0);

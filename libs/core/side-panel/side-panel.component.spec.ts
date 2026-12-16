@@ -1527,7 +1527,7 @@ describe('SidePanelComponent — attention dot & badge', () => {
             expect(getCount()).toBe(expected);
         });
 
-        it.each([[0], [-3], [NaN], [undefined]])('should show no indicator for badge %p', (value) => {
+        it.each([[0], [-3], [NaN], [Infinity], [undefined]])('should show no indicator for badge %p', (value) => {
             host.sortBadge.set(value as number | null);
             fixture.detectChanges();
             expect(getAction(1).querySelector('.fd-side-panel__action-badge')).toBeNull();
@@ -1613,6 +1613,26 @@ describe('SidePanelComponent — attention dot & badge', () => {
 
             expect(hasBarDot(1)).toBe(true);
             expect(getAction(1).querySelector('.fd-side-panel__action-badge-count')?.textContent?.trim()).toBe('6');
+        });
+
+        it('should show the dot again and replay the update animation when the count changes within "9+"', () => {
+            host.sortBadge.set(100);
+            fixture.detectChanges();
+            getOptions(fixture)[1].click();
+            fixture.detectChanges();
+            jest.advanceTimersByTime(3000);
+            fixture.detectChanges();
+            expect(hasBarDot(1)).toBe(false);
+            const count = (): Element | null => getAction(1).querySelector('.fd-side-panel__action-badge-count');
+            const before = count()?.classList.contains('is-updated-odd');
+
+            host.sortBadge.set(120);
+            fixture.detectChanges();
+
+            expect(count()?.textContent?.trim()).toBe('9+');
+            expect(hasBarDot(1)).toBe(true);
+            expect(count()?.classList.contains('is-updated-odd')).not.toBe(before);
+            expect(getOptions(fixture)[1].getAttribute('aria-label')).toBe('Sort, 120 new');
         });
 
         it('should keep a new badge value visible when it arrives during the countdown', () => {
@@ -1814,6 +1834,20 @@ describe('SidePanelComponent — attention dot & badge', () => {
             );
 
             expect(byLabel('Settings').querySelector('.fd-side-panel__overflow-menu-indicator')).toBeNull();
+        }));
+
+        it('should name overflow menu items by their attention state or count', fakeAsync(() => {
+            host.sortBadge.set(null);
+            host.sortDot.set(true);
+            fixture.detectChanges();
+            forceOverflow();
+            const links = openOverflowMenu();
+            const byLabel = (label: string): HTMLElement =>
+                links.find((link) => link.textContent?.includes(label)) as HTMLElement;
+
+            expect(byLabel('Sort').getAttribute('aria-label')).toBe('Sort, needs attention');
+            expect(byLabel('Tasks').getAttribute('aria-label')).toBe('Tasks, 120 new');
+            expect(byLabel('Settings').getAttribute('aria-label')).toBeNull();
         }));
 
         it('should keep the count and drop the dot in the overflow menu once the item is cleared', fakeAsync(() => {
