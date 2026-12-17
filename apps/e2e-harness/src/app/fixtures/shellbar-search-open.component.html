@@ -1,0 +1,37 @@
+<main data-testid="shellbar-search-open-fixture">
+    <h1>Shellbar Search Open (SB-GAP-010 / SB-GAP-002)</h1>
+    <section data-testid="shellbar-host">
+        <fd-shellbar data-testid="shellbar-host" [size]="pinnedSize()">
+            <fd-shellbar-branding>
+                <fd-shellbar-title>Test App</fd-shellbar-title>
+            </fd-shellbar-branding>
+
+            @if (hasSearch()) {
+                <!-- context area ensures Search is collapsed behind icon at l/xl -->
+                <fd-shellbar-context-area>
+                    <span data-testid="ctx-item">Context</span>
+                </fd-shellbar-context-area>
+                <fdp-search-field
+                    data-testid="shellbar-search"
+                    [suggestions]="suggestions"
+                    (cancelSearch)="onCancelSearch()"
+                ></fdp-search-field>
+            }
+
+            <fd-shellbar-actions (searchOpen)="onSearchOpen($event)">
+                @if (mode() === 'direct') {
+                    <fd-shellbar-action glyph="action-settings" ariaLabel="Settings"></fd-shellbar-action>
+                }
+                <!-- @for without @if wrapper: actions are direct children of fd-shellbar-actions for correct overflow detection -->
+                @for (a of activeOverflowActions(); track a.label) {
+                    <fd-shellbar-action [glyph]="a.glyph" [label]="a.label"></fd-shellbar-action>
+                }
+            </fd-shellbar-actions>
+        </fd-shellbar>
+    </section>
+
+    <!-- counters for Playwright assertions -->
+    <output data-testid="cancel-search-count">{{ cancelSearchCount() }}</output>
+    <output data-testid="search-open-count">{{ searchOpenCount() }}</output>
+    <output data-testid="search-open-values">{{ searchOpenValues() | json }}</output>
+</main>

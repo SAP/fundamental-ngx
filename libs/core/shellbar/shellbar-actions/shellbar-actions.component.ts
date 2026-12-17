@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import {
     ChangeDetectionStrategy,
     ChangeDetectorRef,
@@ -15,7 +16,8 @@ import {
     contentChildren,
     inject,
     input,
-    signal
+    signal,
+    viewChild
 } from '@angular/core';
 
 import { ButtonComponent, FD_BUTTON_COMPONENT } from '@fundamental-ngx/core/button';
@@ -185,7 +187,16 @@ export class ShellbarActionsComponent implements OnDestroy {
     private readonly _projectedButtons = contentChildren<ButtonComponent>(FD_BUTTON_COMPONENT, { descendants: true });
 
     /** @hidden */
+    private readonly _searchAction = viewChild<ShellbarActionComponent>('searchAction');
+
+    /** @hidden */
+    private readonly _mobileActions = viewChild(ShellbarActionsMobileComponent, { read: ElementRef });
+
+    /** @hidden */
     private readonly _cd = inject(ChangeDetectorRef);
+
+    /** @hidden */
+    private readonly _document = inject(DOCUMENT);
 
     /** @hidden */
     private readonly _shellbar = inject(FD_SHELLBAR_COMPONENT);
@@ -193,10 +204,24 @@ export class ShellbarActionsComponent implements OnDestroy {
     /** @hidden */
     private _searchComponent: Nullable<SearchComponent>;
 
+    /** @hidden Set by the Shellbar: expanded Search replaces the whole Shellbar (small-screen presentation). */
+    private _searchReplacesShellbar = false;
+
     /** @hidden */
     _toggleSearch: () => void = () => {
         this._setSearchVisibility(!this.showSearch);
     };
+
+    /** @hidden Focuses the control that opens Search: the Search icon, or the overflow trigger. */
+    focusSearchEntryPoint(): void {
+        this._searchEntryPoint()?.focus();
+    }
+
+    /** @hidden */
+    searchEntryPointHasFocus(): boolean {
+        const entryPoint = this._searchEntryPoint();
+        return !!entryPoint && this._document.activeElement === entryPoint;
+    }
 
     /** @hidden */
     public get userItem(): ShellbarUser {
@@ -258,7 +283,7 @@ export class ShellbarActionsComponent implements OnDestroy {
         this.showSearch = visible;
         this.searchOpen.emit(this.showSearch);
 
-        if (this.currentSize === 's') {
+        if (this.currentSize === 's' || this._searchReplacesShellbar) {
             return;
         }
 
@@ -272,6 +297,20 @@ export class ShellbarActionsComponent implements OnDestroy {
         this.hiddenLogoElement.set(logoElement);
         this.brandingAriaLabel.set(ariaLabel);
         this._cd.detectChanges();
+    }
+
+    /** @hidden Called by the Shellbar: expanded Search replaces the whole Shellbar (small-screen presentation). */
+    setSearchReplacement(value: boolean): void {
+        this._searchReplacesShellbar = value;
+    }
+
+    /** @hidden Opens Search (never closes it); an already open Search only receives focus. */
+    protected openSearch(): void {
+        if (this.showSearch) {
+            this._searchComponent?.focus();
+            return;
+        }
+        this._setSearchVisibility(true);
     }
 
     /** @hidden */
@@ -320,5 +359,14 @@ export class ShellbarActionsComponent implements OnDestroy {
         if (this._shellbar) {
             this._shellbar._searchToggledFromActions();
         }
+    }
+
+    /** @hidden */
+    private _searchEntryPoint(): HTMLElement | null {
+        return (
+            this._searchAction()?._elRef.nativeElement.querySelector('button') ??
+            this._mobileActions()?.nativeElement.querySelector('button') ??
+            null
+        );
     }
 }
