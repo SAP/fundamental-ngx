@@ -20,39 +20,63 @@
 }
 
 <ng-template #mainTpl>
-    <div #mainContainer class="fd-side-panel__main-container">
+    <!-- Inert while the full-screen mobile panel is open: the covered page can't be tabbed to or read. -->
+    <div #mainContainer class="fd-side-panel__main-container" [attr.inert]="isMobile() && open() ? '' : null">
         <ng-content select="fd-side-panel-main" />
     </div>
 </ng-template>
 
 <ng-template #barTpl>
     <div #actionBar class="fd-side-panel__action-bar">
-        <div class="fd-side-panel__action-container fd-side-panel__nav-container">
-            <button
-                #navArrow
-                type="button"
-                class="fd-side-panel__nav-arrow"
-                [attr.aria-expanded]="isNavArrowExpanded()"
-                [attr.aria-label]="isNavArrowExpanded() ? navArrowCollapseLabel() : navArrowExpandLabel()"
-                [attr.title]="isNavArrowExpanded() ? navArrowCollapseLabel() : navArrowExpandLabel()"
-                (click)="toggleNavArrow()"
-            >
-                <fd-icon [glyph]="navArrowIcon()" [ariaHidden]="true" />
-            </button>
-            @if (isSingleAction() && mode() === 'expanded') {
-                <span class="fd-side-panel__action-label">{{ items()[0]?.label() }}</span>
-            }
-        </div>
+        @if (isMobile() && isSingleAction()) {
+            <!-- Phone single-item bar: the whole row is the tap target; the visible label names the button. -->
+            <div class="fd-side-panel__action-container fd-side-panel__nav-container">
+                <button
+                    #navArrow
+                    type="button"
+                    class="fd-side-panel__nav-arrow"
+                    [attr.aria-expanded]="isNavArrowExpanded()"
+                    [attr.title]="items()[0]?.label()"
+                    (click)="toggleNavArrow()"
+                >
+                    <fd-icon [glyph]="navArrowIcon()" [ariaHidden]="true" />
+                    <span class="fd-side-panel__action-label">{{ items()[0]?.label() }}</span>
+                </button>
+            </div>
+        } @else if (!isMobile()) {
+            <div class="fd-side-panel__action-container fd-side-panel__nav-container">
+                <button
+                    #navArrow
+                    type="button"
+                    class="fd-side-panel__nav-arrow"
+                    [attr.aria-expanded]="isNavArrowExpanded()"
+                    [attr.aria-label]="isNavArrowExpanded() ? navArrowCollapseLabel() : navArrowExpandLabel()"
+                    [attr.title]="isNavArrowExpanded() ? navArrowCollapseLabel() : navArrowExpandLabel()"
+                    (click)="toggleNavArrow()"
+                >
+                    <fd-icon [glyph]="navArrowIcon()" [ariaHidden]="true" />
+                </button>
+                @if (isSingleAction() && effectiveMode() === 'expanded') {
+                    <span class="fd-side-panel__action-label">{{ items()[0]?.label() }}</span>
+                }
+            </div>
+        }
 
         @if (!isSingleAction()) {
             <div
                 class="fd-side-panel__toolbar"
                 [attr.role]="toolbarRole()"
-                [attr.aria-orientation]="toolbarRole() === 'toolbar' ? 'vertical' : null"
+                [attr.aria-orientation]="toolbarRole() === 'toolbar' ? barOrientation() : null"
                 [attr.aria-label]="ariaLabel() || actionsLabel()"
                 (keydown)="onKeydown($event)"
             >
-                <ul class="fd-side-panel__list" role="menubar" aria-orientation="vertical" tabindex="-1">
+                <ul
+                    class="fd-side-panel__list"
+                    role="menubar"
+                    tabindex="-1"
+                    [class.fd-side-panel__list--centered]="isListCentered()"
+                    [attr.aria-orientation]="barOrientation()"
+                >
                     @for (item of items(); track item.id(); let i = $index) {
                         <li
                             #actionOption
@@ -74,13 +98,13 @@
                             <span class="fd-side-panel__action" [class.is-active]="item.id() === activeItem()">
                                 <fd-icon class="fd-side-panel__action-icon" [glyph]="item.icon()" [ariaHidden]="true" />
                             </span>
-                            @if (mode() === 'expanded') {
+                            @if (isMobile() || effectiveMode() === 'expanded') {
                                 <span class="fd-side-panel__action-label" aria-hidden="true">{{ item.label() }}</span>
                             }
                         </li>
                     }
                 </ul>
-                @if (overflowItems().length) {
+                @if (!isMobile() && overflowItems().length) {
                     <div class="fd-side-panel__action-container" [class.is-focused]="overflowToggleFocused()">
                         <button
                             #overflowToggle
@@ -112,7 +136,7 @@
                                 </li>
                             }
                         </fd-menu>
-                        @if (mode() === 'expanded') {
+                        @if (effectiveMode() === 'expanded') {
                             <span
                                 class="fd-side-panel__action-label"
                                 aria-hidden="true"
@@ -128,6 +152,19 @@
     </div>
 </ng-template>
 
+<ng-template #singleActionCloseTpl>
+    <button
+        #contentPanelClose
+        type="button"
+        class="fd-side-panel__content-panel-close"
+        [attr.aria-label]="closePanelLabel()"
+        [attr.title]="closePanelLabel()"
+        (click)="toggleNavArrow()"
+    >
+        <fd-icon [glyph]="navArrowIcon()" [ariaHidden]="true" />
+    </button>
+</ng-template>
+
 <ng-template #contentTpl>
     @if (open()) {
         <div
@@ -138,19 +175,22 @@
             [attr.aria-label]="activeGroupLabel()"
         >
             <div class="fd-side-panel__content-panel-header">
-                <fd-icon class="fd-side-panel__content-panel-icon" [glyph]="activeGroupIcon()" [ariaHidden]="true" />
+                @if (!isMobile()) {
+                    <fd-icon
+                        class="fd-side-panel__content-panel-icon"
+                        [glyph]="activeGroupIcon()"
+                        [ariaHidden]="true"
+                    />
+                }
+                <!-- Mobile single action (UI5 phone): down arrow before the title, the pair centred. -->
+                @if (isMobile() && isSingleAction()) {
+                    <ng-container [ngTemplateOutlet]="singleActionCloseTpl" />
+                }
                 <span class="fd-side-panel__content-panel-title">{{ activeGroupLabel() }}</span>
                 @if (isSingleAction()) {
-                    <button
-                        #contentPanelClose
-                        type="button"
-                        class="fd-side-panel__content-panel-close"
-                        [attr.aria-label]="closePanelLabel()"
-                        [attr.title]="closePanelLabel()"
-                        (click)="toggleNavArrow()"
-                    >
-                        <fd-icon [glyph]="navArrowIcon()" [ariaHidden]="true" />
-                    </button>
+                    @if (!isMobile()) {
+                        <ng-container [ngTemplateOutlet]="singleActionCloseTpl" />
+                    }
                 } @else {
                     <button
                         #contentPanelClose

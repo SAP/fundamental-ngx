@@ -1,0 +1,36 @@
+<div class="side-panel-example__controls">
+    <span>Density</span>
+    <fd-radio-button name="mobile-side-panel-density" value="cozy" [(ngModel)]="density"> Cozy </fd-radio-button>
+    <fd-radio-button name="mobile-side-panel-density" value="compact" [(ngModel)]="density"> Compact </fd-radio-button>
+    <fd-checkbox label="Single action" [(ngModel)]="singleAction"></fd-checkbox>
+</div>
+<div class="side-panel-mobile-example">
+    <fd-side-panel
+        mobile
+        ariaLabel="Actions"
+        [fdContentDensity]="density()"
+        [(activeItem)]="activeItem"
+        [(open)]="open"
+    >
+        <fd-side-panel-main>
+            <div class="side-panel-mobile-example__main-content">
+                @for (paragraph of paragraphs; track paragraph) {
+                    <p>
+                        {{ paragraph }}. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor
+                        incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation
+                        ullamco laboris nisi ut aliquip ex ea commodo consequat.
+                    </p>
+                }
+            </div>
+        </fd-side-panel-main>
+
+        @for (item of shownItems(); track item.id) {
+            <fd-side-panel-item [id]="item.id" [icon]="item.icon" [label]="item.label">
+                <ng-template fdSidePanelContent>
+                    <div class="side-panel-example__panel-body">{{ item.label }} content</div>
+                </ng-template>
+            </fd-side-panel-item>
+        }
+    </fd-side-panel>
+</div>
+<p>Active group: {{ activeItem() ?? 'none' }} · Panel open: {{ open() }}</p>
