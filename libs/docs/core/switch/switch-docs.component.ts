@@ -14,6 +14,7 @@ import {
     getAssetFromModuleAssets
 } from '@fundamental-ngx/docs/shared';
 import { DisabledSwitchExampleComponent } from './examples/disabled-switch-example/disabled-switch-example.component';
+import { ReadonlySwitchExampleComponent } from './examples/readonly-switch-example/readonly-switch-example.component';
 import { SemanticSwitchExampleComponent } from './examples/semantic-switch-example/semantic-switch-example.component';
 import { SwitchBindingExampleComponent } from './examples/switch-binding-example/switch-binding-example.component';
 import { SwitchFormsExampleComponent } from './examples/switch-form-example/switch-forms-example.component';
@@ -21,6 +22,7 @@ import { SwitchSizesExampleComponent } from './examples/switch-sizes-example/swi
 
 const switchSizeExampleScssCode = 'switch-sizes-example/switch-sizes-example.component.scss';
 const switchDisableExampleScssCode = 'disabled-switch-example/disabled-switch-example.component.scss';
+const switchReadonlyExampleScssCode = 'readonly-switch-example/readonly-switch-example.component.scss';
 const switchBindingExampleScssCode = 'switch-binding-example/switch-binding-example.component.scss';
 
 const switchFormExampleScssCode = 'switch-form-example/switch-forms-example.component.scss';
@@ -29,6 +31,8 @@ const switchSizeExample = 'switch-sizes-example/switch-sizes-example.component.h
 const switchSizeExampleTsCode = 'switch-sizes-example/switch-sizes-example.component.ts';
 const switchDisableExample = 'disabled-switch-example/disabled-switch-example.component.html';
 const switchDisableExampleTsCode = 'disabled-switch-example/disabled-switch-example.component.ts';
+const switchReadonlyExample = 'readonly-switch-example/readonly-switch-example.component.html';
+const switchReadonlyExampleTsCode = 'readonly-switch-example/readonly-switch-example.component.ts';
 const switchBindingExampleHtml = 'switch-binding-example/switch-binding-example.component.html';
 const switchBindingExampleTsCode = 'switch-binding-example/switch-binding-example.component.ts';
 const switchFormExampleHtmlSrc = 'switch-form-example/switch-forms-example.component.html';
@@ -47,6 +51,7 @@ const semanticSwitchExampleTs = 'semantic-switch-example/semantic-switch-example
         CodeExampleComponent,
         SeparatorComponent,
         DisabledSwitchExampleComponent,
+        ReadonlySwitchExampleComponent,
         SwitchBindingExampleComponent,
         SemanticSwitchExampleComponent,
         SwitchFormsExampleComponent,
@@ -87,6 +92,17 @@ export class SwitchDocsComponent {
             typescriptFileCode: getAssetFromModuleAssets(switchDisableExampleTsCode),
             component: 'DisabledSwitchExampleComponent',
             scssFileCode: getAssetFromModuleAssets(switchDisableExampleScssCode)
+        }
+    ];
+
+    switchReadonly: ExampleFile[] = [
+        {
+            language: 'html',
+            fileName: 'readonly-switch-example',
+            code: getAssetFromModuleAssets(switchReadonlyExample),
+            typescriptFileCode: getAssetFromModuleAssets(switchReadonlyExampleTsCode),
+            component: 'ReadonlySwitchExampleComponent',
+            scssFileCode: getAssetFromModuleAssets(switchReadonlyExampleScssCode)
         }
     ];
 
