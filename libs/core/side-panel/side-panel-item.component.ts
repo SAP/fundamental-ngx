@@ -130,14 +130,21 @@ export class SidePanelItemComponent implements OnChanges {
     });
 
     /**
-     * @hidden Accessible name of the action button. Includes the count (while a badge is set) or the
-     * attention state (while only the dot is shown), because the visual dot and count are `aria-hidden`.
+     * @hidden Accessible name of the action button, e.g. "Sort, 5, New items were added": the label, the count
+     * (while a badge is set) and "New items were added" (while the dot is shown), joined like the separately
+     * translated parts of UI5's IconTabBar badge name. Needed because the visual dot and count are `aria-hidden`.
      */
     readonly accessibleLabel = computed(() => {
-        if (this.badgeDisplay() !== null) {
-            return this._badgeAriaLabel();
+        const count = this.badgeValue();
+        const attention = this._attentionAriaLabel();
+        const parts = [this.label()];
+        if (count !== null) {
+            parts.push(count);
         }
-        return this.showAttentionDot() ? this._attentionAriaLabel() : this.label();
+        if (this.showAttentionDot()) {
+            parts.push(attention);
+        }
+        return parts.join(', ');
     });
 
     /** @hidden Captured content template, rendered by the parent while the item is active. */
@@ -169,16 +176,7 @@ export class SidePanelItemComponent implements OnChanges {
     private readonly _indicatorState = computed(() => ({ dot: this.attentionDot(), badge: this._validBadge() }));
 
     /** @hidden */
-    private readonly _attentionAriaLabel = resolveTranslationSignal(
-        'coreSidePanel.itemAttentionAriaLabel',
-        computed(() => ({ label: this.label() }))
-    );
-
-    /** @hidden */
-    private readonly _badgeAriaLabel = resolveTranslationSignal(
-        'coreSidePanel.itemBadgeAriaLabel',
-        computed(() => ({ label: this.label(), count: this.badgeValue() ?? '' }))
-    );
+    private readonly _attentionAriaLabel = resolveTranslationSignal('coreSidePanel.itemAttentionAriaLabel');
 
     /** @hidden */
     private _clearTimer: ReturnType<typeof setTimeout> | null = null;

@@ -71,7 +71,11 @@
     Use <code>badgeAnimation</code> (<code>'full'</code>, <code>'update'</code> or <code>'none'</code>) to change this;
     animations are always off when the user prefers reduced motion. Items in the overflow menu show the count in
     brackets, followed by the dot while it is shown, and the <code>•••</code> overflow toggle shows the dot while any
-    overflow item still needs attention.
+    overflow item still needs attention. <br /><br />
+    Screen readers announce the indicator as part of the item's name, following the badges of
+    <strong>sap.m.IconTabBar</strong>: <em>"Filter, New items were added"</em> for a dot,
+    <em>"Sort, 5, New items were added"</em> for a count with a dot, and <em>"Sort, 5"</em> once the dot is cleared. The
+    overflow toggle reads <em>"More Actions, Contains actions with new items"</em>.
 </description>
 <component-example>
     <fd-side-panel-badges-example></fd-side-panel-badges-example>

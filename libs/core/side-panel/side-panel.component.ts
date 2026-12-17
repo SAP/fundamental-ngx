@@ -331,10 +331,9 @@ export class SidePanelComponent {
     protected readonly resizeSplitterLabel = resolveTranslationSignal('coreSidePanel.resizeSplitterLabel');
     /** @hidden Fallback accessible name for the action bar when ariaLabel is not provided. */
     protected readonly actionsLabel = resolveTranslationSignal('coreSidePanel.actionsLabel');
-    /** @hidden Accessible name of the overflow toggle while an overflowed item needs attention. */
-    protected readonly overflowAttentionLabel = resolveTranslationSignal(
-        'coreSidePanel.overflowAttentionAriaLabel',
-        computed(() => ({ label: this.overflowShowMoreLabel() }))
+    /** @hidden Accessible name of the overflow toggle while an overflowed item has an attention dot. */
+    protected readonly overflowAttentionLabel = computed(
+        () => `${this.overflowShowMoreLabel()}, ${this._overflowAttentionText()}`
     );
 
     /**
@@ -413,6 +412,9 @@ export class SidePanelComponent {
         // These cases are mutually exclusive, so we select the right default here.
         return this.open() && !this.isSingleAction() ? CONTENT_PANEL_OPEN_DEFAULT_WIDTH : this.defaultWidth();
     });
+
+    /** @hidden Appended to the overflow toggle's name while an overflowed item has an attention dot. */
+    private readonly _overflowAttentionText = resolveTranslationSignal('coreSidePanel.overflowAttentionAriaLabel');
 
     /** @hidden Action menu item (`<li role="menuitem">`) elements, in projection order. */
     private readonly _actionOptions = viewChildren<ElementRef<HTMLLIElement>>('actionOption');

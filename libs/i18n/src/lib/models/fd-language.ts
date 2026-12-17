@@ -980,11 +980,9 @@ export interface FdLanguage {
         resizeSplitterLabel: FdLanguageKey;
         /** Fallback accessible label for the side panel action bar menubar */
         actionsLabel: FdLanguageKey;
-        /** Aria label on a side panel action button that has an attention dot. {label}: item name */
-        itemAttentionAriaLabel: FdLanguageKey<{ label: string }>;
-        /** Aria label on a side panel action button that has a numeric badge. {label}: item name, {count}: badge value */
-        itemBadgeAriaLabel: FdLanguageKey<{ label: string; count: string }>;
-        /** Aria label on the overflow toggle button while an overflowed item needs attention. {label}: the regular toggle label */
-        overflowAttentionAriaLabel: FdLanguageKey<{ label: string }>;
+        /** Appended to the accessible name of a side panel action button while its attention dot is shown */
+        itemAttentionAriaLabel: FdLanguageKey;
+        /** Appended to the accessible name of the side panel overflow toggle while an overflowed item has an attention dot */
+        overflowAttentionAriaLabel: FdLanguageKey;
     };
 }
