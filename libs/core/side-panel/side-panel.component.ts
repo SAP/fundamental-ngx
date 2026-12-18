@@ -35,7 +35,7 @@ import {
 } from '@fundamental-ngx/core/menu';
 import { ResizeSplitterComponent } from '@fundamental-ngx/core/resize-splitter';
 import { resolveTranslationSignal } from '@fundamental-ngx/i18n';
-import { SidePanelItemComponent } from './side-panel-item.component';
+import { SidePanelBadgeAnimation, SidePanelItemComponent } from './side-panel-item.component';
 
 /** Edge the side panel is anchored to. */
 export type SidePanelSide = 'left' | 'right';
@@ -367,6 +367,17 @@ export class SidePanelComponent {
         this.overflowItems().some((item) => item.showAttentionDot())
     );
 
+    /**
+     * @hidden Animation of the overflow toggle's dot. The toggle stands for several items, so it animates
+     * when any overflowed item that renders a badge has `badgeAnimation` `'full'`. `'update'` only
+     * animates counts, which the toggle does not show, so it counts as `'none'`. Derived from the items'
+     * settings rather than from whether their dots are shown, so the class does not change while the
+     * toggle's dot is leaving.
+     */
+    protected readonly overflowBadgeAnimation = computed<SidePanelBadgeAnimation>(() =>
+        this.overflowItems().some((item) => item.hasBadge() && item.badgeAnimation() === 'full') ? 'full' : 'none'
+    );
+
     /** @hidden Reference to the content panel element for bounds measurement. */
     protected readonly contentPanelRef = viewChild<ElementRef<HTMLElement>>('contentPanel');
     /** @hidden Reference to the width context menu (right-click / Shift+F10). */
@@ -475,6 +486,9 @@ export class SidePanelComponent {
      */
     private _overflowLabelWasOpenAtPointerDown = false;
 
+    /** @hidden The open item and its indicator state as last seen, to tell a change from an activation. */
+    private _openItemState: { item: SidePanelItemComponent; state: object | undefined } | null = null;
+
     constructor() {
         // Shift+Cmd/Ctrl+P is an opt-in, page-wide expand/collapse shortcut — it must work regardless
         // of where focus is, so it listens on the document. It is skipped for editable targets and
@@ -497,6 +511,20 @@ export class SidePanelComponent {
             };
             this._document.addEventListener('keydown', onDocumentKeydown);
             onCleanup(() => this._document.removeEventListener('keydown', onDocumentKeydown));
+        });
+
+        // Restart the clear countdown when the indicator inputs of the open item change (e.g. a new count
+        // arrives), so the dot that re-appears clears again. Activating or closing an item does not go
+        // through here: only a change of an item that stays open does.
+        effect(() => {
+            const item = this._activeItem();
+            const open = this.open();
+            const state = item?.indicatorState();
+            const previous = this._openItemState;
+            this._openItemState = item && open ? { item, state } : null;
+            if (item && previous && previous.item === item && previous.state !== state) {
+                untracked(() => this._scheduleAttentionDotClear(item));
+            }
         });
 
         // When the overflow menu closes without an item being selected (e.g. Escape or

@@ -131,7 +131,8 @@
                             <fd-icon glyph="overflow" [ariaHidden]="true" />
                             @if (hasOverflowAttentionDot()) {
                                 <span
-                                    class="fd-side-panel__action-badge fd-side-panel__badge--animation-full"
+                                    class="fd-side-panel__action-badge"
+                                    [class]="'fd-side-panel__badge--animation-' + overflowBadgeAnimation()"
                                     aria-hidden="true"
                                     animate.leave="fd-side-panel__badge--leaving"
                                 >

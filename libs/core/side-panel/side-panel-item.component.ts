@@ -76,11 +76,11 @@ export class SidePanelItemComponent implements OnChanges {
      *
      * The dot clears automatically after the item is activated (after the panel's
      * `attentionDotClearDelay`, 3 s by default), and is shown again whenever `attentionDot` or `badge` changes.
-     * The countdown starts only when the item is activated: if the item is already open when a new count
-     * arrives, the dot stays until the item is closed and activated again.
+     * If the item is open when that happens, the countdown starts again and the dot clears once the delay
+     * has passed. Closing an open item does not start a countdown.
      */
-    readonly attentionDot = input<boolean | null, unknown>(null, {
-        transform: (value: unknown) => (value === null || value === undefined ? null : booleanAttribute(value))
+    readonly attentionDot = input<boolean | null, boolean | string | null | undefined>(null, {
+        transform: (value) => (value === null || value === undefined ? null : booleanAttribute(value))
     });
 
     /**
@@ -150,6 +150,12 @@ export class SidePanelItemComponent implements OnChanges {
     /** @hidden Captured content template, rendered by the parent while the item is active. */
     readonly content = contentChild(FD_SIDE_PANEL_CONTENT);
 
+    /**
+     * @hidden Changes identity whenever an indicator input changes (`attentionDot`, or the valid `badge`).
+     * The parent uses it to restart the clear countdown of an open item, and the timer to detect staleness.
+     */
+    readonly indicatorState = computed(() => ({ dot: this.attentionDot(), badge: this._validBadge() }));
+
     /** @hidden The badge as a valid count, or null. Indicator state follows this, not the formatted text, so 100 → 120 is a change. */
     private readonly _validBadge = computed(() => normalizeBadge(this.badge()));
 
@@ -171,9 +177,6 @@ export class SidePanelItemComponent implements OnChanges {
      * every `badge` change, including ones while the count is not rendered (a lazy signal would miss those).
      */
     private readonly _badgeCountUpdates = signal(0);
-
-    /** @hidden Changes identity whenever an indicator input changes — used to detect stale clear timers. */
-    private readonly _indicatorState = computed(() => ({ dot: this.attentionDot(), badge: this._validBadge() }));
 
     /** @hidden */
     private readonly _attentionAriaLabel = resolveTranslationSignal('coreSidePanel.itemAttentionAriaLabel');
@@ -211,10 +214,10 @@ export class SidePanelItemComponent implements OnChanges {
         if (!untracked(this._showAttention)) {
             return;
         }
-        const state = untracked(this._indicatorState);
+        const state = untracked(this.indicatorState);
         this._clearTimer = setTimeout(() => {
             this._clearTimer = null;
-            if (untracked(this._indicatorState) === state) {
+            if (untracked(this.indicatorState) === state) {
                 this._showAttention.set(false);
             }
         }, delay);
