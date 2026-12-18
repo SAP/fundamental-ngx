@@ -79,11 +79,11 @@ $fd-side-panel-item-gap: 2rem;
 
     40% {
         transform: scale(1);
-        box-shadow: 0 0 0 0.0625rem color-mix(in srgb, var(--sapContent_BadgeBackground, #aa0808) 20%, transparent);
+        box-shadow: 0 0 0 0.0625rem color-mix(in srgb, var(--sapContent_BadgeBackground) 20%, transparent);
     }
 
     100% {
-        box-shadow: 0 0 0 0.375rem color-mix(in srgb, var(--sapContent_BadgeBackground, #aa0808) 0%, transparent);
+        box-shadow: 0 0 0 0.375rem color-mix(in srgb, var(--sapContent_BadgeBackground) 0%, transparent);
     }
 }
 
@@ -484,8 +484,8 @@ $fd-side-panel-item-gap: 2rem;
         inline-size: 0.5rem;
         block-size: 0.5rem;
         border-radius: 50%;
-        background: var(--sapContent_BadgeBackground, #aa0808);
-        border: 0.125rem solid var(--sapContent_BadgeBorderColor, #fff);
+        background: var(--sapContent_BadgeBackground);
+        border: 0.125rem solid var(--sapContent_BadgeBorderColor);
         transform: scale(1);
 
         &.is-hidden {
@@ -498,10 +498,10 @@ $fd-side-panel-item-gap: 2rem;
         inset-block-start: 0;
         inset-inline-start: 0.75rem;
         font-family: var(--sapFontFamily);
-        font-size: var(--sapFontSmallSize, 0.75rem);
+        font-size: var(--sapFontSmallSize);
         font-weight: 500;
         line-height: 0.75rem;
-        color: var(--sapContent_LabelColor, #556b82);
+        color: var(--sapContent_LabelColor);
         white-space: nowrap;
         forced-color-adjust: none;
     }
@@ -548,7 +548,7 @@ $fd-side-panel-item-gap: 2rem;
         // The circular outline only shows on hover (and when open); an overflow item's attention
         // dot does not add one.
         &:hover {
-            border-color: var(--sapContent_Selected_ForegroundColor, #0064d9);
+            border-color: var(--sapContent_Selected_ForegroundColor);
         }
 
         &:focus {
@@ -833,10 +833,10 @@ $fd-side-panel-item-gap: 2rem;
 
     .fd-side-panel__overflow-menu-count {
         font-family: var(--sapFontFamily);
-        font-size: var(--sapFontSize, 0.875rem);
+        font-size: var(--sapFontSize);
         font-weight: 400;
         line-height: 1rem;
-        color: var(--sapContent_LabelColor, #556b82);
+        color: var(--sapContent_LabelColor);
         white-space: nowrap;
         // Keep "(9+)" from being bidi-reordered in RTL.
         direction: ltr;
@@ -851,8 +851,8 @@ $fd-side-panel-item-gap: 2rem;
         inline-size: 0.5rem;
         block-size: 0.5rem;
         border-radius: 50%;
-        background: var(--sapContent_BadgeBackground, #aa0808);
-        border: 0.0625rem solid var(--sapContent_BadgeBorderColor, #fff);
+        background: var(--sapContent_BadgeBackground);
+        border: 0.0625rem solid var(--sapContent_BadgeBorderColor);
         transform: scale(1);
 
         &.is-hidden {
