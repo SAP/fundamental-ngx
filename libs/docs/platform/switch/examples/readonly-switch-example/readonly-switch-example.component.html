@@ -1,0 +1,24 @@
+<fdp-form-group [formGroup]="customForm">
+    <fdp-form-field id="switch-readonly" label="Default readonly Switch" [rank]="1">
+        <fdp-switch
+            name="switch-readonly"
+            ariaLabel="Switch readonly"
+            ariaLabelledBy="switch-readonly-label"
+            fdCozy
+            [semantic]="false"
+            [readonly]="true"
+        >
+        </fdp-switch>
+    </fdp-form-field>
+
+    <fdp-form-field id="form-switch-readonly" label="Form Default readonly Switch" [rank]="1">
+        <fdp-switch
+            name="form-switch-readonly"
+            ariaLabel="Form Switch readonly"
+            ariaLabelledBy="form-switch-readonly-label"
+            [readonly]="true"
+            formControlName="fieldReadonly"
+        >
+        </fdp-switch>
+    </fdp-form-field>
+</fdp-form-group>

@@ -1,6 +1,20 @@
 import { Directive, inject, Input, TemplateRef } from '@angular/core';
 
 /**
+ * Context of the avatar group item details template.
+ */
+export interface AvatarGroupItemDetailsContext {
+    /** The avatar group item whose details are rendered. */
+    $implicit: AvatarGroupItemDirective;
+    /**
+     * Returns to the list of avatars.
+     * Set only when the details are rendered in the overflow popover,
+     * so a custom header can provide back navigation when `showItemDetailsHeader` is `false`.
+     */
+    back?: () => void;
+}
+
+/**
  * Avatar group item directive, used to provide a template for the avatar group item.
  */
 @Directive({
@@ -25,20 +39,21 @@ export class AvatarGroupItemDirective {
 
     /**
      * Template for the details of the avatar group item.
-     * This template it used to render additional information in the overflow popover.
+     * This template is used to render additional information in the item popover and in the overflow popover.
+     * The template receives an `AvatarGroupItemDetailsContext`.
      * */
     @Input('fdAvatarGroupItem')
-    set details(detailsTemplate: TemplateRef<void> | string) {
+    set details(detailsTemplate: TemplateRef<AvatarGroupItemDetailsContext> | string) {
         if (typeof detailsTemplate === 'string') {
             return;
         }
         this._details = detailsTemplate;
     }
 
-    get details(): TemplateRef<void> {
+    get details(): TemplateRef<AvatarGroupItemDetailsContext> {
         return this._details;
     }
 
     /** @hidden */
-    private _details: TemplateRef<void>;
+    private _details: TemplateRef<AvatarGroupItemDetailsContext>;
 }

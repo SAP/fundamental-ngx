@@ -23,6 +23,37 @@
 </component-example>
 <code-example [exampleFiles]="avatarGroupGroupExample"></code-example>
 
+<fd-docs-section-title id="custom-details-header" componentName="avatar-group">
+    Hiding the Item Details Header
+</fd-docs-section-title>
+<description>
+    <p>
+        By default, opening an item's details in the overflow popover shows a header with a back button and the item
+        title. Set <code>[showItemDetailsHeader]="false"</code> to hide it. The header above the list of avatars is not
+        affected. Clear the checkbox in the example to see the details view with no header at all.
+    </p>
+    <p>Without the header, users get back to the list of avatars like this:</p>
+    <ul>
+        <li>
+            <kbd>Escape</kbd> in the details view returns to the list. A second <kbd>Escape</kbd> closes the popover.
+        </li>
+        <li>
+            Closing the popover, for example by clicking outside it, and opening it again always starts on the list.
+        </li>
+    </ul>
+    <p>
+        To give mouse and touch users a direct way back, add your own header to the details template, for example a
+        <code>fd-quick-view-title</code> with a back button. The template receives a <code>back</code> function in its
+        context (<code>let-back="back"</code>) that returns to the list. <code>back</code> is only set inside the
+        overflow popover, so wrap the button in <code>&#64;if (back)</code> when the same template is also used in
+        <code>individual</code> mode.
+    </p>
+</description>
+<component-example>
+    <fd-avatar-group-custom-details-header-example></fd-avatar-group-custom-details-header-example>
+</component-example>
+<code-example [exampleFiles]="avatarGroupCustomDetailsHeaderExample"></code-example>
+
 <fd-docs-section-title id="popover-placement" componentName="avatar-group">
     Group Popover Placement
 </fd-docs-section-title>

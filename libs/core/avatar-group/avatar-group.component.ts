@@ -11,6 +11,7 @@ import {
     QueryList,
     ViewChildren,
     ViewEncapsulation,
+    booleanAttribute,
     computed,
     inject,
     input,
@@ -156,6 +157,17 @@ export class AvatarGroupComponent implements AvatarGroupHostConfig {
      * @default null
      */
     readonly maxVisibleItems = input<number | null>(null);
+
+    /**
+     * Whether the header with the back button and the item title is shown
+     * when an item's details are opened in the overflow popover.
+     * Set to `false` when the details template provides its own header, for example a `fd-quick-view-title`.
+     * The details template then receives a `back` function in its context (`let-back="back"`)
+     * to navigate back to the list, and Escape returns to the list instead of closing the popover.
+     * Has no effect when a custom overflow body is provided via `fdAvatarGroupOverflowBody`.
+     * @default true
+     */
+    readonly showItemDetailsHeader = input(true, { transform: booleanAttribute });
 
     /** @hidden */
     readonly _avatarGroupHost = viewChild(AvatarGroupHostComponent);
