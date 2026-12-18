@@ -25,7 +25,13 @@
         </fd-side-panel-main>
 
         @for (item of shownItems(); track item.id) {
-            <fd-side-panel-item [id]="item.id" [icon]="item.icon" [label]="item.label">
+            <fd-side-panel-item
+                [id]="item.id"
+                [icon]="item.icon"
+                [label]="item.label"
+                [attentionDot]="item.attentionDot"
+                [badge]="item.badge ?? null"
+            >
                 <ng-template fdSidePanelContent>
                     <div class="side-panel-example__panel-body">{{ item.label }} content</div>
                 </ng-template>

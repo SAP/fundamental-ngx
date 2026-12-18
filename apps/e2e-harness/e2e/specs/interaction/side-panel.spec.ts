@@ -6,7 +6,8 @@ const MOBILE_ROUTE = 'core/side-panel/mobile';
 const PHONE_VIEWPORT = { width: 375, height: 812 };
 
 function tab(page: Page, label: string): Locator {
-    return page.getByRole('menuitem', { name: label, exact: true });
+    // Tabs with a badge append its state to the accessible name ("Label Two, 5 items, New items added").
+    return page.getByRole('menuitem', { name: new RegExp(`^${label}(,|$)`) });
 }
 
 async function scrollMain(page: Page, top: number): Promise<void> {
@@ -129,6 +130,29 @@ test.describe('core/side-panel — mobile', () => {
             'visibility',
             'visible'
         );
+    });
+
+    test('badges on the tabs stay inside the tab bar, with labels shown and hidden', async ({ page }) => {
+        const insideBar = async (): Promise<void> => {
+            const bar = await page.locator('.fd-side-panel__action-bar').boundingBox();
+            // The first four tabs fit; the rest scroll sideways, out of the bar.
+            for (const label of ['Group Name', 'Label Two', 'Long Group Name Here']) {
+                const badge = tab(page, label).locator('.fd-side-panel__action-badge-dot');
+                const box = await badge.boundingBox();
+                if (!box || box.width === 0) {
+                    continue;
+                }
+                expect(box.y).toBeGreaterThanOrEqual(bar?.y ?? 0);
+                expect(box.x + box.width).toBeLessThanOrEqual((bar?.x ?? 0) + (bar?.width ?? 0));
+            }
+        };
+        await expect(tab(page, 'Label Two').locator('.fd-side-panel__action-badge-count')).toHaveText('5');
+        await expect(tab(page, 'Long Group Name Here').locator('.fd-side-panel__action-badge-count')).toHaveText('9+');
+        await insideBar();
+
+        await scrollMain(page, 300);
+        await expect(page.locator('.fd-side-panel--labels-hidden')).toHaveCount(1);
+        await insideBar();
     });
 
     test('a two-line label fits the tab bar, so the selection bar on the top edge is not clipped', async ({ page }) => {

@@ -9,6 +9,10 @@ interface MobileExampleItem {
     id: string;
     icon: string;
     label: string;
+    /** Attention dot (`true`/`false`) shown on the tab. */
+    attentionDot?: boolean;
+    /** Numeric count shown on the tab. */
+    badge?: number;
 }
 
 @Component({
@@ -25,15 +29,15 @@ export class SidePanelMobileExampleComponent {
     open = signal(false);
 
     readonly items: MobileExampleItem[] = [
-        { id: 'group', icon: 'group', label: 'Group Name' },
-        { id: 'label-two', icon: 'bell', label: 'Label Two' },
+        { id: 'group', icon: 'group', label: 'Group Name', attentionDot: true },
+        { id: 'label-two', icon: 'bell', label: 'Label Two', badge: 5 },
         { id: 'label', icon: 'action-settings', label: 'Label' },
-        { id: 'long-group', icon: 'customer', label: 'Long Group Name Here' },
+        { id: 'long-group', icon: 'customer', label: 'Long Group Name Here', badge: 120 },
         // More than four items: the tab bar scrolls horizontally (no overflow menu on mobile).
-        { id: 'calendar', icon: 'calendar', label: 'Calendar' },
+        { id: 'calendar', icon: 'calendar', label: 'Calendar', badge: 12, attentionDot: false },
         { id: 'documents', icon: 'documents', label: 'Documents' },
         { id: 'map', icon: 'map', label: 'Map' },
-        { id: 'messages', icon: 'email', label: 'Messages' }
+        { id: 'messages', icon: 'email', label: 'Messages', attentionDot: true, badge: 3 }
     ];
 
     /** The "Single action" variant renders only the first item. */
