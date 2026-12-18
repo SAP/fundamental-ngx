@@ -86,3 +86,41 @@ assert.match(verificationStep.run, /dist\/libs\/mcp-server\/src\/data\/component
 assert.equal((JSON.stringify(workflow).match(/npx nx run mcp-server:build --skip-nx-cache/g) ?? []).length, 1);
 
 console.log('Create Release MCP artifact contract passed');
+
+// Release credentials: GitHub App token instead of the fundamental-bot PAT.
+const workflowText = fs.readFileSync(workflowPath, 'utf8');
+const checkoutStep = findStep((step) => step.uses?.startsWith('actions/checkout@'), 'repository checkout');
+const gitUserStep = findStep((step) => step.uses === './.github/actions/set-up-git', 'git user setup');
+const appTokenStep = findStep(
+    (step) => step.uses?.startsWith('actions/create-github-app-token@'),
+    'GitHub App token creation'
+);
+const pushCredentialsStep = findStep((step) => step.name === 'Configure push credentials', 'push credentials setup');
+const pushStepIndexes = steps
+    .map((step, index) => (/git push/.test(step.run ?? '') ? index : -1))
+    .filter((index) => index !== -1);
+
+for (const secret of ['GHACTIONS', 'GH_NAME', 'GH_EMAIL']) {
+    assert.ok(!workflowText.includes(`secrets.${secret}`), `create-release must not use secrets.${secret}`);
+}
+assert.equal(checkoutStep.with.token, undefined);
+assert.equal(checkoutStep.with['persist-credentials'], false);
+assert.equal(gitUserStep.with.name, 'sap-fundamental-release[bot]');
+assert.equal(gitUserStep.with.email, '370717761+sap-fundamental-release[bot]@users.noreply.github.com');
+assert.match(appTokenStep.uses, /^actions\/create-github-app-token@[0-9a-f]{40}( |$)/);
+assert.equal(appTokenStep.if, undefined);
+assert.equal(appTokenStep.with['client-id'], '${{ secrets.RELEASE_APP_CLIENT_ID }}');
+assert.equal(appTokenStep.with['private-key'], '${{ secrets.RELEASE_APP_KEY }}');
+assert.equal(appTokenStep.with.repositories, 'fundamental-ngx');
+assert.equal(appTokenStep.with['app-id'], undefined);
+assert.equal(pushCredentialsStep.env.APP_TOKEN, `\${{ steps.${appTokenStep.id}.outputs.token }}`);
+assert.equal(pushCredentialsStep.if, undefined);
+assert.ok(pushStepIndexes.length >= 3, 'release, hotfix sync and hotfix branch cleanup must push');
+assert.ok(steps.indexOf(appTokenStep) < steps.indexOf(pushCredentialsStep));
+assert.ok(pushStepIndexes.every((index) => index > steps.indexOf(pushCredentialsStep)));
+assert.ok(steps.indexOf(appTokenStep) > steps.indexOf(localMcpPrepareStep), 'token must be created after the build');
+assert.equal(createRelease.environment, 'release');
+assert.equal(workflow.concurrency.group, 'create-release-${{ github.ref }}');
+assert.equal(workflow.concurrency['cancel-in-progress'], false);
+
+console.log('Create Release GitHub App credential contract passed');
