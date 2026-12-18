@@ -49,6 +49,23 @@ test.describe('core/side-panel — mobile', () => {
         await expect(tab(page, 'Label')).toBeFocused();
     });
 
+    test('pressing Tab on a selected tab moves focus to the close button of the open content', async ({ page }) => {
+        const labelTwo = tab(page, 'Label Two');
+        await labelTwo.click();
+        const close = page.locator('.fd-side-panel__content-panel-close');
+        await expect(close).toBeVisible();
+        await labelTwo.focus();
+        await expect(labelTwo).toBeFocused();
+
+        await page.keyboard.press('Tab');
+
+        await expect(close).toBeFocused();
+
+        await page.keyboard.press('Shift+Tab');
+
+        await expect(labelTwo).toBeFocused();
+    });
+
     test('scrolling the main content down hides the tab labels and scrolling back to the top shows them', async ({
         page
     }) => {
@@ -66,6 +83,30 @@ test.describe('core/side-panel — mobile', () => {
             'visibility',
             'visible'
         );
+    });
+
+    test('keeping the content scrolled to the very end keeps the labels hidden and the bar stable', async ({
+        page
+    }) => {
+        const shownHeight = await tabBarHeight(page);
+
+        // Hiding the labels shortens the bar and clamps the scroll position at the end; that clamp must not
+        // read as scrolling up, or the labels flicker and the bar keeps resizing for as long as the user pushes.
+        const heights: number[] = [];
+        for (let i = 0; i < 20; i++) {
+            await scrollMain(page, 1_000_000);
+            await page.waitForTimeout(60);
+            heights.push(await tabBarHeight(page));
+        }
+
+        const settled = heights.slice(8);
+        expect(settled.every((height) => height === settled[0])).toBe(true);
+        expect(settled[0]).toBeLessThan(shownHeight);
+        await expect(tab(page, 'Group Name').locator('.fd-side-panel__action-label')).toHaveCSS('visibility', 'hidden');
+
+        // A real scroll up from the end still brings the labels back.
+        await scrollMain(page, 400);
+        await expect.poll(() => tabBarHeight(page)).toBe(shownHeight);
     });
 
     test('a two-line label fits the tab bar, so the selection bar on the top edge is not clipped', async ({ page }) => {

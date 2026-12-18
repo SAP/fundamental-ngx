@@ -557,11 +557,18 @@ export class SidePanelComponent {
                     return;
                 }
                 const scrollTop = main.scrollTop;
+                // Hiding the labels shortens the bar, so the scroll container grows and a position at
+                // the very end is clamped back up. That clamp is a layout effect, not the user scrolling
+                // up: reading it as "up" would show the labels, regrow the bar and start the cycle again.
+                const pinnedAtEnd =
+                    scrollTop >= main.scrollHeight - main.clientHeight - 1 && main.scrollHeight > main.clientHeight;
                 pendingDecision = setTimeout(() => {
                     pendingDecision = undefined;
                     if (scrollTop <= 0) {
                         // Covers iOS overscroll bounce at the top.
                         this._mobileLabelsHidden.set(false);
+                    } else if (scrollTop < lastScrollTop && pinnedAtEnd) {
+                        // Still at the end after the layout shift: keep the current state.
                     } else if (scrollTop > lastScrollTop) {
                         this._mobileLabelsHidden.set(true);
                     } else if (scrollTop < lastScrollTop) {
@@ -715,12 +722,18 @@ export class SidePanelComponent {
         const index = this._activeItemIndex();
         this.open.set(false);
         this.activeItem.set(null);
+        this._focusItemTrigger(index);
+    }
+
+    /** @hidden Shift+Tab on the close button returns focus to the active item's tab (or the overflow toggle). */
+    protected onCloseKeydown(event: KeyboardEvent): void {
+        if (event.key !== 'Tab' || !event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) {
+            return;
+        }
+        const index = this._activeItemIndex();
         if (index > -1) {
-            if (index >= this.visibleItemCount()) {
-                this._overflowToggleRef()?.nativeElement.focus();
-            } else {
-                this._focusItem(index);
-            }
+            event.preventDefault();
+            this._focusItemTrigger(index);
         }
     }
 
@@ -737,6 +750,23 @@ export class SidePanelComponent {
     /** @hidden Roving-tabindex navigation across the action bar (vertical on desktop, horizontal in mobile). */
     protected onKeydown(event: KeyboardEvent): void {
         if (this.isSingleAction()) {
+            return;
+        }
+        // Tabs pattern: Tab from the action bar moves into the open content panel (its close button),
+        // regardless of where the bar sits in the DOM.
+        if (
+            event.key === 'Tab' &&
+            !event.shiftKey &&
+            !event.ctrlKey &&
+            !event.metaKey &&
+            !event.altKey &&
+            this.open()
+        ) {
+            const close = this._contentPanelClose()?.nativeElement;
+            if (close) {
+                event.preventDefault();
+                close.focus();
+            }
             return;
         }
         const visible = this.visibleItemCount();
@@ -1086,6 +1116,18 @@ export class SidePanelComponent {
         const hasOverflow = this.overflowItems().length > 0;
         const navCount = visible + (hasOverflow ? 1 : 0);
         return (current + step + navCount) % navCount;
+    }
+
+    /** @hidden Focus the bar control for the item at `index` — its tab, or the overflow toggle when it is hidden. */
+    private _focusItemTrigger(index: number): void {
+        if (index < 0) {
+            return;
+        }
+        if (index >= this.visibleItemCount()) {
+            this._overflowToggleRef()?.nativeElement.focus();
+        } else {
+            this._focusItem(index);
+        }
     }
 
     /** @hidden Move roving focus to the given index. */

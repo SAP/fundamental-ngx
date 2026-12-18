@@ -507,6 +507,87 @@ describe('SidePanelComponent — content panel', () => {
         expect(panel).toBeNull();
     });
 
+    describe('Tab from the action bar', () => {
+        const pressTab = (el: HTMLElement, init: KeyboardEventInit = {}): KeyboardEvent => {
+            const event = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true, ...init });
+            el.dispatchEvent(event);
+            return event;
+        };
+
+        it('moves focus to the close button of the open content panel', () => {
+            const [filterButton] = Array.from<HTMLElement>(
+                fixture.nativeElement.querySelectorAll('.fd-side-panel__action')
+            );
+            filterButton.click();
+            fixture.detectChanges();
+            filterButton.focus();
+
+            const event = pressTab(filterButton);
+
+            const close = fixture.nativeElement.querySelector('.fd-side-panel__content-panel-close');
+            expect(document.activeElement).toBe(close);
+            expect(event.defaultPrevented).toBe(true);
+        });
+
+        it('does not intercept Shift+Tab', () => {
+            const [filterButton] = Array.from<HTMLElement>(
+                fixture.nativeElement.querySelectorAll('.fd-side-panel__action')
+            );
+            filterButton.click();
+            fixture.detectChanges();
+            filterButton.focus();
+
+            const event = pressTab(filterButton, { shiftKey: true });
+
+            expect(event.defaultPrevented).toBe(false);
+            expect(document.activeElement).not.toBe(
+                fixture.nativeElement.querySelector('.fd-side-panel__content-panel-close')
+            );
+        });
+
+        it('returns focus to the active tab on Shift+Tab from the close button', () => {
+            const [filterButton] = Array.from<HTMLElement>(
+                fixture.nativeElement.querySelectorAll('.fd-side-panel__action')
+            );
+            filterButton.click();
+            fixture.detectChanges();
+            const close: HTMLElement = fixture.nativeElement.querySelector('.fd-side-panel__content-panel-close');
+            close.focus();
+
+            const event = pressTab(close, { shiftKey: true });
+
+            expect(event.defaultPrevented).toBe(true);
+            expect(document.activeElement).toBe(getOptions(fixture)[0]);
+        });
+
+        it('does not intercept plain Tab on the close button', () => {
+            const [filterButton] = Array.from<HTMLElement>(
+                fixture.nativeElement.querySelectorAll('.fd-side-panel__action')
+            );
+            filterButton.click();
+            fixture.detectChanges();
+            const close: HTMLElement = fixture.nativeElement.querySelector('.fd-side-panel__content-panel-close');
+
+            const event = pressTab(close);
+
+            expect(event.defaultPrevented).toBe(false);
+        });
+
+        it('does not intercept Tab while the panel is closed', () => {
+            const [filterButton] = Array.from<HTMLElement>(
+                fixture.nativeElement.querySelectorAll('.fd-side-panel__action')
+            );
+            filterButton.focus();
+
+            const event = pressTab(filterButton);
+
+            expect(event.defaultPrevented).toBe(false);
+            expect(document.activeElement).not.toBe(
+                fixture.nativeElement.querySelector('.fd-side-panel__content-panel-close')
+            );
+        });
+    });
+
     it('should close the content panel via the close button', () => {
         const [filterButton] = Array.from<HTMLButtonElement>(
             fixture.nativeElement.querySelectorAll('.fd-side-panel__action')
@@ -1486,6 +1567,39 @@ describe('SidePanelComponent — mobile', () => {
             });
         });
 
+        it('moves focus to the close button when Tab is pressed on a tab in mobile', () => {
+            const tabEl = getOptions(fixture)[0];
+            tabEl.click();
+            fixture.detectChanges();
+            tabEl.focus();
+
+            const event = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+            tabEl.dispatchEvent(event);
+
+            const close = fixture.nativeElement.querySelector('.fd-side-panel__content-panel-close');
+            expect(document.activeElement).toBe(close);
+            expect(event.defaultPrevented).toBe(true);
+        });
+
+        it('returns focus to the active tab when Shift+Tab is pressed on the close button in mobile', () => {
+            const tabEl = getOptions(fixture)[0];
+            tabEl.click();
+            fixture.detectChanges();
+            const close: HTMLElement = fixture.nativeElement.querySelector('.fd-side-panel__content-panel-close');
+            close.focus();
+
+            const event = new KeyboardEvent('keydown', {
+                key: 'Tab',
+                shiftKey: true,
+                bubbles: true,
+                cancelable: true
+            });
+            close.dispatchEvent(event);
+
+            expect(event.defaultPrevented).toBe(true);
+            expect(document.activeElement).toBe(tabEl);
+        });
+
         it('keeps the decline close icon for multiple items in mobile', () => {
             getOptions(fixture)[0].click();
             fixture.detectChanges();
@@ -1772,6 +1886,32 @@ describe('SidePanelComponent — mobile', () => {
 
             scrollAndDecide(-20);
             expect(hostEl().classList).not.toContain(LABELS_HIDDEN);
+        });
+
+        describe('at the end of the content', () => {
+            // jsdom has no layout: define the scroll geometry so `scrollTop` 900 is the very end.
+            beforeEach(() => {
+                Object.defineProperty(main(), 'scrollHeight', { configurable: true, value: 1000 });
+                Object.defineProperty(main(), 'clientHeight', { configurable: true, value: 100 });
+            });
+
+            it('keeps the labels hidden when the scroll position is clamped at the end', () => {
+                scrollAndDecide(900);
+                expect(hostEl().classList).toContain(LABELS_HIDDEN);
+
+                // The shorter bar enlarges the scroll container, so the browser clamps back to the new end.
+                Object.defineProperty(main(), 'clientHeight', { configurable: true, value: 132 });
+                scrollAndDecide(868);
+                expect(hostEl().classList).toContain(LABELS_HIDDEN);
+            });
+
+            it('shows the labels when the user scrolls up away from the end', () => {
+                scrollAndDecide(900);
+                expect(hostEl().classList).toContain(LABELS_HIDDEN);
+
+                scrollAndDecide(700);
+                expect(hostEl().classList).not.toContain(LABELS_HIDDEN);
+            });
         });
 
         it('decides at most once per 100 ms', () => {

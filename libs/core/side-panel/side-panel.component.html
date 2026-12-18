@@ -199,6 +199,7 @@
                         [attr.aria-label]="closeLabel()"
                         [attr.title]="closeLabel()"
                         (click)="closeContentPanel()"
+                        (keydown)="onCloseKeydown($event)"
                     >
                         <fd-icon glyph="decline" [ariaHidden]="true" />
                     </button>
