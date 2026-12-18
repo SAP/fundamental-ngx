@@ -185,10 +185,10 @@ export class MessagePopoverFormWrapperComponent implements MessagePopoverWrapper
                 this.errors$.set(errors);
             });
 
-        this._listenToFormFieldErrors(this._projectedFormFieldControls.toArray());
+        this._listenToFormFieldErrors(this._projectedFormFieldControls?.toArray() ?? []);
 
         this._projectedFormFieldControls?.changes.subscribe(() => {
-            this._listenToFormFieldErrors(this._projectedFormFieldControls.toArray());
+            this._listenToFormFieldErrors(this._projectedFormFieldControls?.toArray() ?? []);
         });
     }
 

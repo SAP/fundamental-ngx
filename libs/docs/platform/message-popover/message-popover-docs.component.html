@@ -61,6 +61,42 @@
 
 <separator></separator>
 
+<fd-docs-section-title id="multiple-forms" componentName="message-popover">
+    Message Popover with Multiple Forms
+</fd-docs-section-title>
+<description>
+    <p>
+        Message Popover can aggregate validation errors from multiple forms using the <code>[forms]</code> and
+        <code>[formFields]</code> input properties.
+    </p>
+    <p>
+        When forms are located in child components (not as projected content inside the wrapper), you must explicitly
+        pass both <code>[forms]</code> and <code>[formFields]</code> to the wrapper. The wrapper's
+        <code>&#64;ContentChildren</code> query cannot reach into child component templates, so you need to collect
+        these references in the parent component and pass them down.
+    </p>
+    <p>
+        In your parent component's <code>ngAfterViewInit</code>, collect the <code>FormGroupDirective</code> instances
+        and <code>PlatformFormFieldControl</code> instances from each child component, then pass them as arrays:
+        <code>[forms]="allForms"</code> and <code>[formFields]="allFormFields"</code>.
+    </p>
+    <p>
+        The Message Popover will automatically group errors by form section (mainTitle) when using
+        <code>fdp-form-group</code>.
+    </p>
+    <p>
+        <strong>Note:</strong> If all your forms are directly projected inside the wrapper (wrapped in
+        <code>&lt;fdp-message-popover-form-wrapper&gt;</code>), you don't need <code>[forms]</code> or
+        <code>[formFields]</code> — the wrapper will automatically collect them via <code>&#64;ContentChildren</code>.
+    </p>
+</description>
+<component-example>
+    <fdp-message-popover-multiple-forms-example></fdp-message-popover-multiple-forms-example>
+</component-example>
+<code-example [exampleFiles]="messagePopoverMultipleFormsExample"></code-example>
+
+<separator></separator>
+
 <fd-docs-section-title id="form-generator" componentName="message-popover">
     Message Popover with Form Generator component
 </fd-docs-section-title>

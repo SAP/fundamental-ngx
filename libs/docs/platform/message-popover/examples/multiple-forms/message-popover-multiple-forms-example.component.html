@@ -1,0 +1,26 @@
+<!--
+  This example demonstrates how to assign a message popover to forms outside of the wrapper.
+  Forms are in child components, but the submit button is in the parent.
+  You must pass [forms] and [formFields] explicitly to the wrapper.
+-->
+
+<!-- Child components contain the forms -->
+<fdp-personal-info-form #personalForm />
+<fdp-address-info-form #addressForm />
+<fdp-business-info-form #businessForm />
+
+<!--
+  When forms are in child components (not projected content),
+  you must pass both [forms] AND [formFields] explicitly
+-->
+<fdp-message-popover-form-wrapper #multiFormsWrapper [forms]="allForms" [formFields]="allFormFields">
+</fdp-message-popover-form-wrapper>
+
+<div fd-bar barDesign="footer">
+    <div fd-bar-left>
+        <fdp-message-popover [wrapper]="multiFormsWrapper"></fdp-message-popover>
+    </div>
+    <div fd-bar-right>
+        <fdp-button type="submit" (click)="onSubmit()" label="Submit All Forms"></fdp-button>
+    </div>
+</div>

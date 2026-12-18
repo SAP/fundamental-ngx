@@ -333,6 +333,7 @@ export type FdLanguageKeyIdentifier =
     | 'platformList.loadingAriaLabel'
     | 'platformMessagePopover.allErrors'
     | 'platformMessagePopover.backButton'
+    | 'platformMessagePopover.closeButton'
     | 'platformMessagePopover.defaultErrors.email'
     | 'platformMessagePopover.defaultErrors.max'
     | 'platformMessagePopover.defaultErrors.maxLength'
