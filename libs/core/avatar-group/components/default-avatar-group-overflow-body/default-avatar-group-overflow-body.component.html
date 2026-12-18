@@ -1,31 +1,33 @@
-<div fd-popover-body-header>
-    <div fd-bar barDesign="header">
-        <div fd-bar-left>
-            @if (_isDetailStage) {
-                <fd-button-bar
-                    (click)="openOverflowMain()"
-                    [glyph]="navigationArrow()"
-                    fdType="transparent"
-                    [attr.aria-label]="('coreAvatarGroup.backButton' | fdTranslate)()"
-                    [title]="('coreAvatarGroup.backButton' | fdTranslate)()"
-                ></fd-button-bar>
-            }
-            <fd-bar-element
-                ><span
-                    class="fd-title"
-                    [class]="'fd-title--h' + overflowHeadingLevel()"
-                    role="heading"
-                    [attr.aria-level]="overflowHeadingLevel()"
+@if (!_isDetailStage || showItemDetailsHeader()) {
+    <div fd-popover-body-header>
+        <div fd-bar barDesign="header">
+            <div fd-bar-left>
+                @if (_isDetailStage) {
+                    <fd-button-bar
+                        (click)="openOverflowMain()"
+                        [glyph]="navigationArrow()"
+                        fdType="transparent"
+                        [attr.aria-label]="('coreAvatarGroup.backButton' | fdTranslate)()"
+                        [title]="('coreAvatarGroup.backButton' | fdTranslate)()"
+                    ></fd-button-bar>
+                }
+                <fd-bar-element
+                    ><span
+                        class="fd-title"
+                        [class]="'fd-title--h' + overflowHeadingLevel()"
+                        role="heading"
+                        [attr.aria-level]="overflowHeadingLevel()"
+                    >
+                        {{ _isDetailStage ? _selectedItem.title : overflowPopoverTitle }}
+                    </span></fd-bar-element
                 >
-                    {{ _isDetailStage ? _selectedItem.title : overflowPopoverTitle }}
-                </span></fd-bar-element
-            >
-            @if (_isDetailStage) {
-                <fd-bar-element>&nbsp;</fd-bar-element>
-            }
+                @if (_isDetailStage) {
+                    <fd-bar-element>&nbsp;</fd-bar-element>
+                }
+            </div>
         </div>
     </div>
-</div>
+}
 <div
     class="fd-avatar-group__overflow-body"
     [class.fd-avatar-group__overflow-body--no-padding]="_isDetailStage"
@@ -47,6 +49,9 @@
             </ng-template>
         }
     } @else {
-        <ng-template [ngTemplateOutlet]="_selectedItem.details"></ng-template>
+        <ng-template
+            [ngTemplateOutlet]="_selectedItem.details"
+            [ngTemplateOutletContext]="_detailsContext"
+        ></ng-template>
     }
 </div>
