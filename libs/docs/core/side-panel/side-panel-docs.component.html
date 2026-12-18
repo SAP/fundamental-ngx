@@ -54,3 +54,32 @@
     <fd-side-panel-resizable-example></fd-side-panel-resizable-example>
 </component-example>
 <code-example [exampleFiles]="resizable"></code-example>
+
+<fd-docs-section-title id="badges" componentName="side-panel"> Badge dot &amp; numeric badge </fd-docs-section-title>
+<description>
+    Each <code>fd-side-panel-item</code> can flag that it needs attention with a small red dot on the action circle,
+    optionally followed by a numeric count. Use <code>[badge]="n"</code> to show the count with the dot, or
+    <code>[attentionDot]="true"</code> to show the dot alone. Set <code>[attentionDot]="false"</code> together with
+    <code>[badge]</code> to show the count without the dot. In the action bar, values 1–99 are displayed as-is and
+    values 100 and above are shown as <code>"9+"</code>; the overflow menu shows the full value. Set
+    <code>[badge]="null"</code> (the default) to hide the count. <br /><br />
+    The dot is cleared automatically 3&thinsp;seconds after the item is activated (set
+    <code>[attentionDotClearDelay]</code> on <code>fd-side-panel</code> to change the delay in milliseconds), and
+    appears again when <code>attentionDot</code> or <code>badge</code> changes. The count stays until you change or
+    remove <code>badge</code>. The animations follow the <strong>sap.f.SidePanel</strong> badge: the dot scales in with
+    a pulse and scales out when cleared, and the count scales in, bounces when it changes and scales out when removed.
+    Use <code>badgeAnimation</code> (<code>'full'</code>, <code>'update'</code> or <code>'none'</code>) to change this;
+    animations are always off when the user prefers reduced motion. Items in the overflow menu show the count in
+    brackets, followed by the dot while it is shown, and the <code>•••</code> overflow toggle shows the dot while any
+    overflow item still needs attention. <br /><br />
+    Screen readers announce the indicator as part of the item's name, following the badges of
+    <strong>sap.m.IconTabBar</strong>: <em>"Filter, New items added"</em> for a dot,
+    <em>"Sort, 5 items, New items added"</em> for a count with a dot, and <em>"Sort, 5 items"</em> once the dot is
+    cleared. The count is announced as it is shown, so the action bar's <em>"9+"</em> is read as
+    <em>"Tasks, 9+ items"</em> while the overflow menu, which shows the full value, reads <em>"Tasks, 120 items"</em>.
+    The overflow toggle reads <em>"More Actions, Contains actions with new items"</em>.
+</description>
+<component-example>
+    <fd-side-panel-badges-example></fd-side-panel-badges-example>
+</component-example>
+<code-example [exampleFiles]="badges"></code-example>

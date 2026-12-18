@@ -248,13 +248,17 @@ export default {
         shellbarLabel: 'Shellbar'
     },
     coreSidePanel: {
-        actionsLabel: 'Actions',
+        actionsLabel: 'Side panel actions',
         close: 'Close',
         closePanel: 'Close panel',
         collapsedAnnouncement: 'Side panel collapsed',
         expandedAnnouncement: 'Side panel expanded',
+        itemAttentionAriaLabel: 'New items added',
+        itemCountPluralAriaLabel: '{count} items',
+        itemCountSingularAriaLabel: '1 item',
         navArrowCollapse: 'Collapse side panel',
         navArrowExpand: 'Expand side panel',
+        overflowAttentionAriaLabel: 'Contains actions with new items',
         overflowShowLess: 'Show Less',
         overflowShowMore: 'More Actions',
         resizeCollapseToMin: 'Collapse to Minimum Width',

@@ -1,10 +1,11 @@
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { Component, signal } from '@angular/core';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RtlService } from '@fundamental-ngx/cdk/utils';
+import { MenuComponent } from '@fundamental-ngx/core/menu';
 import { SidePanelContentDirective } from './side-panel-content.directive';
-import { SidePanelItemComponent } from './side-panel-item.component';
+import { SidePanelBadgeAnimation, SidePanelItemComponent } from './side-panel-item.component';
 import { SidePanelMainComponent } from './side-panel-main.component';
 import { SidePanelComponent, SidePanelMode, SidePanelSide } from './side-panel.component';
 
@@ -36,6 +37,22 @@ class TestHostComponent {
     activeItem: string | null = null;
     mode: SidePanelMode = 'collapsed';
 }
+
+@Component({
+    selector: 'fd-two-action-test-host',
+    template: `
+        <fd-side-panel>
+            <fd-side-panel-item id="filter" icon="filter" label="Filter">
+                <ng-template fdSidePanelContent>Filter content</ng-template>
+            </fd-side-panel-item>
+            <fd-side-panel-item id="layout" icon="menu2" label="Layout">
+                <ng-template fdSidePanelContent>Layout content</ng-template>
+            </fd-side-panel-item>
+        </fd-side-panel>
+    `,
+    imports: [SidePanelComponent, SidePanelItemComponent, SidePanelContentDirective]
+})
+class TwoActionTestHostComponent {}
 
 @Component({
     selector: 'fd-single-action-test-host',
@@ -128,17 +145,25 @@ describe('SidePanelComponent', () => {
         expect(regionOrder()[0]).toBe('bar');
     });
 
-    it('should render a vertical toolbar wrapping a vertical menubar, labelled once', () => {
+    it('should render a vertical toolbar wrapping a vertical menubar, labelled once on the menubar', () => {
         const toolbar = getToolbar(fixture);
         expect(toolbar.getAttribute('role')).toBe('toolbar');
         expect(toolbar.getAttribute('aria-orientation')).toBe('vertical');
 
         const menubar: HTMLElement = fixture.nativeElement.querySelector('.fd-side-panel__list');
-        expect(toolbar.getAttribute('aria-label')).toBe('Groups');
         expect(menubar.getAttribute('role')).toBe('menubar');
         expect(menubar.getAttribute('aria-orientation')).toBe('vertical');
-        // the same name on the container and the menubar would be announced twice
-        expect(menubar.getAttribute('aria-label')).toBeNull();
+        // The menubar is where focus lands, so it carries the name. The same name on the wrapper
+        // as well would be announced twice.
+        expect(menubar.getAttribute('aria-label')).toBe('Groups');
+        expect(toolbar.getAttribute('aria-label')).toBeNull();
+    });
+
+    it('should keep the toolbar role when some of the three items are disabled', () => {
+        // "Tasks" is disabled in the test host: it is still part of the group.
+        expect(getOptions(fixture).filter((option) => option.getAttribute('aria-disabled') === 'true')).toHaveLength(1);
+        expect(getOptions(fixture)).toHaveLength(3);
+        expect(getToolbar(fixture).getAttribute('role')).toBe('toolbar');
     });
 
     it('should expose menu items with the group name and disabled state', () => {
@@ -1192,5 +1217,793 @@ describe('SidePanel resizable splitter', () => {
         expect((panel as any).contentPanelWidthPx()).toBe(100);
         (panel as any).cycleWidth(); // 3rd -> default
         expect((panel as any).contentPanelWidthPx()).toBe(250);
+    });
+});
+
+@Component({
+    selector: 'fd-attention-test-host',
+    template: `
+        <fd-side-panel ariaLabel="Groups" [(activeItem)]="activeItem" [attentionDotClearDelay]="clearDelay()">
+            <fd-side-panel-item id="filter" icon="filter" label="Filter" [attentionDot]="filterDot()">
+                <ng-template fdSidePanelContent>Filter content</ng-template>
+            </fd-side-panel-item>
+            <fd-side-panel-item
+                id="sort"
+                icon="sort"
+                label="Sort"
+                [attentionDot]="sortDot()"
+                [badge]="sortBadge()"
+                [badgeAnimation]="sortAnimation()"
+                [disabled]="sortDisabled()"
+            >
+                <ng-template fdSidePanelContent>Sort content</ng-template>
+            </fd-side-panel-item>
+            <fd-side-panel-item
+                id="tasks"
+                icon="task"
+                label="Tasks"
+                [badge]="tasksBadge()"
+                [badgeAnimation]="tasksAnimation()"
+            >
+                <ng-template fdSidePanelContent>Tasks content</ng-template>
+            </fd-side-panel-item>
+            <fd-side-panel-item id="settings" icon="action-settings" label="Settings">
+                <ng-template fdSidePanelContent>Settings content</ng-template>
+            </fd-side-panel-item>
+        </fd-side-panel>
+    `,
+    imports: [SidePanelComponent, SidePanelItemComponent, SidePanelContentDirective]
+})
+class AttentionTestHostComponent {
+    readonly filterDot = signal(true);
+    readonly sortBadge = signal<number | null>(5);
+    /** Not set by default: the dot follows the badge. */
+    readonly sortDot = signal<boolean | null>(null);
+    readonly sortAnimation = signal<SidePanelBadgeAnimation>('full');
+    readonly tasksBadge = signal<number | null>(120);
+    readonly tasksAnimation = signal<SidePanelBadgeAnimation>('full');
+    readonly sortDisabled = signal(false);
+    /** Unbound by default (`undefined`) so the panel falls back to its 3000 ms default. */
+    readonly clearDelay = signal<number | string | undefined>(undefined);
+    activeItem: string | null = null;
+}
+
+describe('SidePanelComponent — action bar roles and labels', () => {
+    it('should name the menubar "Side panel actions" by default, and leave the wrapper unnamed', () => {
+        TestBed.configureTestingModule({ imports: [TwoActionTestHostComponent] });
+        const fixture = TestBed.createComponent(TwoActionTestHostComponent);
+        fixture.detectChanges();
+
+        const menubar: HTMLElement = fixture.nativeElement.querySelector('.fd-side-panel__list');
+        expect(menubar.getAttribute('role')).toBe('menubar');
+        expect(menubar.getAttribute('aria-label')).toBe('Side panel actions');
+        expect(getToolbar(fixture).getAttribute('aria-label')).toBeNull();
+    });
+
+    it('should group fewer than three items without the toolbar role', () => {
+        TestBed.configureTestingModule({ imports: [TwoActionTestHostComponent] });
+        const fixture = TestBed.createComponent(TwoActionTestHostComponent);
+        fixture.detectChanges();
+
+        const wrapper = getToolbar(fixture);
+        expect(wrapper.getAttribute('role')).toBe('group');
+        expect(wrapper.getAttribute('aria-orientation')).toBeNull();
+    });
+});
+
+describe('SidePanelComponent — attention dot & badge', () => {
+    let fixture: ComponentFixture<AttentionTestHostComponent>;
+    let host: AttentionTestHostComponent;
+
+    function getSidePanel(): SidePanelComponent {
+        return fixture.debugElement.query(By.directive(SidePanelComponent)).componentInstance as SidePanelComponent;
+    }
+
+    function getAction(index: number): HTMLElement {
+        return getOptions(fixture)[index].querySelector('.fd-side-panel__action') as HTMLElement;
+    }
+
+    /** True when the item's bar dot is rendered and not cleared (a cleared dot scales to 0 and keeps its place). */
+    function hasBarDot(index: number): boolean {
+        const dot = getAction(index).querySelector('.fd-side-panel__action-badge-dot');
+        return !!dot && !dot.classList.contains('is-hidden');
+    }
+
+    function getOverflowToggle(): HTMLButtonElement | null {
+        return fixture.nativeElement.querySelector('.fd-side-panel__overflow-toggle');
+    }
+
+    /** Forces items after the first one into the overflow menu (see the overflow suite for the maths). */
+    function forceOverflow(): void {
+        const comp = getSidePanel() as any;
+        comp['_availBarHeight'].set(200);
+        comp['_navContainerH'].set(60);
+        comp['_itemContainerH'].set(48);
+        comp['_itemGapPx'].set(4);
+        fixture.detectChanges();
+    }
+
+    /** Call inside `fakeAsync` — the menu attaches its overlay asynchronously. */
+    function openOverflowMenu(): HTMLElement[] {
+        // The menu wires its popover body in afterNextRender — let it render once before opening.
+        fixture.detectChanges();
+        tick();
+        fixture.debugElement.query(By.directive(MenuComponent)).componentInstance.open();
+        fixture.detectChanges();
+        tick();
+        fixture.detectChanges();
+        return Array.from(document.querySelectorAll<HTMLElement>('[fd-menu-interactive]'));
+    }
+
+    beforeEach(() => {
+        TestBed.configureTestingModule({ imports: [AttentionTestHostComponent] });
+        fixture = TestBed.createComponent(AttentionTestHostComponent);
+        host = fixture.componentInstance;
+        fixture.detectChanges();
+    });
+
+    afterEach(() => {
+        jest.useRealTimers();
+    });
+
+    describe('action bar', () => {
+        it('should show a plain attention dot when attentionDot is set', () => {
+            expect(hasBarDot(0)).toBe(true);
+            expect(getAction(0).querySelector('.fd-side-panel__action-badge-count')).toBeNull();
+        });
+
+        it('should show a dot with the count when a badge is set', () => {
+            const badge = getAction(1).querySelector('.fd-side-panel__action-badge');
+            expect(badge).not.toBeNull();
+            expect(badge?.querySelector('.fd-side-panel__action-badge-dot')).not.toBeNull();
+            expect(badge?.querySelector('.fd-side-panel__action-badge-count')?.textContent?.trim()).toBe('5');
+            expect(hasBarDot(1)).toBe(true);
+        });
+
+        it('should show the count without a dot when attentionDot is false', () => {
+            host.sortDot.set(false);
+            fixture.detectChanges();
+
+            expect(hasBarDot(1)).toBe(false);
+            expect(getAction(1).querySelector('.fd-side-panel__action-badge-count')?.textContent?.trim()).toBe('5');
+            expect(getOptions(fixture)[1].getAttribute('aria-label')).toBe('Sort, 5 items');
+        });
+
+        it('should show the dot without a badge when attentionDot is true', () => {
+            host.sortDot.set(true);
+            host.sortBadge.set(null);
+            fixture.detectChanges();
+
+            expect(hasBarDot(1)).toBe(true);
+            expect(getAction(1).querySelector('.fd-side-panel__action-badge-count')).toBeNull();
+        });
+
+        it('should hide the indicator from assistive technology', () => {
+            expect(getAction(0).querySelector('.fd-side-panel__action-badge')?.getAttribute('aria-hidden')).toBe(
+                'true'
+            );
+            expect(getAction(1).querySelector('.fd-side-panel__action-badge')?.getAttribute('aria-hidden')).toBe(
+                'true'
+            );
+        });
+
+        it('should render no indicator for an item without attentionDot or badge', () => {
+            expect(getAction(3).querySelector('.fd-side-panel__action-badge')).toBeNull();
+        });
+
+        it('should remove the indicator when attentionDot is turned off', () => {
+            host.filterDot.set(false);
+            fixture.detectChanges();
+            expect(getAction(0).querySelector('.fd-side-panel__action-badge')).toBeNull();
+        });
+
+        it('should remove the badge when it is set to null', () => {
+            host.sortBadge.set(null);
+            fixture.detectChanges();
+            expect(getAction(1).querySelector('.fd-side-panel__action-badge')).toBeNull();
+        });
+    });
+
+    describe('accessible names', () => {
+        it('should include the attention state or the count in the action button name', () => {
+            const options = getOptions(fixture);
+            expect(options[0].getAttribute('aria-label')).toBe('Filter, New items added');
+            expect(options[1].getAttribute('aria-label')).toBe('Sort, 5 items, New items added');
+            expect(options[2].getAttribute('aria-label')).toBe('Tasks, 9+ items, New items added');
+            expect(options[3].getAttribute('aria-label')).toBe('Settings');
+        });
+
+        it('should announce a count of 1 in the singular', () => {
+            host.sortBadge.set(1);
+            fixture.detectChanges();
+            expect(getOptions(fixture)[1].getAttribute('aria-label')).toBe('Sort, 1 item, New items added');
+        });
+
+        it.each([
+            [99, 'Tasks, 99 items, New items added'],
+            [100, 'Tasks, 9+ items, New items added'],
+            [1000, 'Tasks, 9+ items, New items added']
+        ])('should announce a bar count of %s as the bar shows it', (value, expected) => {
+            host.tasksBadge.set(value);
+            fixture.detectChanges();
+            expect(getOptions(fixture)[2].getAttribute('aria-label')).toBe(expected);
+        });
+
+        it('should show the count as the bar shows it and the attention state in the tooltip', () => {
+            const options = getOptions(fixture);
+            expect(options[0].getAttribute('title')).toBe('Filter, New items added');
+            expect(options[1].getAttribute('title')).toBe('Sort, 5 items, New items added');
+            // The bar shows "9+", so the tooltip and the name say the same.
+            expect(options[2].getAttribute('title')).toBe('Tasks, 9+ items, New items added');
+            expect(options[3].getAttribute('title')).toBe('Settings');
+        });
+
+        it('should keep the count in the tooltip after the dot is cleared and flag it again on a new badge', () => {
+            jest.useFakeTimers();
+            getOptions(fixture)[1].click();
+            fixture.detectChanges();
+            jest.advanceTimersByTime(3000);
+            fixture.detectChanges();
+            expect(getOptions(fixture)[1].getAttribute('title')).toBe('Sort, 5 items');
+
+            host.sortBadge.set(8);
+            fixture.detectChanges();
+            expect(getOptions(fixture)[1].getAttribute('title')).toBe('Sort, 8 items, New items added');
+        });
+
+        it('should restore the plain name once the indicator is cleared', () => {
+            jest.useFakeTimers();
+            getOptions(fixture)[0].click();
+            fixture.detectChanges();
+            jest.advanceTimersByTime(3000);
+            fixture.detectChanges();
+
+            expect(getOptions(fixture)[0].getAttribute('aria-label')).toBe('Filter');
+        });
+
+        it('should announce attention on the overflow toggle', () => {
+            forceOverflow();
+            expect(getOverflowToggle()?.getAttribute('aria-label')).toBe(
+                'More Actions, Contains actions with new items'
+            );
+        });
+
+        it('should show the same text as a tooltip on the overflow toggle', () => {
+            forceOverflow();
+            expect(getOverflowToggle()?.getAttribute('title')).toBe('More Actions, Contains actions with new items');
+            expect(getOverflowToggle()?.getAttribute('title')).toBe(getOverflowToggle()?.getAttribute('aria-label'));
+        });
+
+        it('should show the plain tooltip on the overflow toggle when no overflowed item has a dot', () => {
+            host.sortBadge.set(null);
+            host.tasksBadge.set(null);
+            fixture.detectChanges();
+            forceOverflow();
+
+            expect(getOverflowToggle()?.getAttribute('title')).toBe('More Actions');
+            expect(getOverflowToggle()?.getAttribute('title')).toBe(getOverflowToggle()?.getAttribute('aria-label'));
+        });
+
+        it('should animate the overflow toggle dot when an overflowed item uses the "full" animation', () => {
+            host.sortAnimation.set('none');
+            host.tasksAnimation.set('full');
+            fixture.detectChanges();
+            forceOverflow();
+
+            const badge = getOverflowToggle()?.querySelector('.fd-side-panel__action-badge');
+            expect(badge?.classList).toContain('fd-side-panel__badge--animation-full');
+        });
+
+        it.each(['update', 'none'] as const)(
+            'should not animate the overflow toggle dot when every overflowed item uses "%s"',
+            (mode) => {
+                host.sortAnimation.set(mode);
+                host.tasksAnimation.set(mode);
+                fixture.detectChanges();
+                forceOverflow();
+
+                const badge = getOverflowToggle()?.querySelector('.fd-side-panel__action-badge');
+                expect(badge).not.toBeNull();
+                expect(badge?.classList).toContain('fd-side-panel__badge--animation-none');
+                expect(badge?.classList).not.toContain('fd-side-panel__badge--animation-full');
+            }
+        );
+    });
+
+    describe('badge layout and animation', () => {
+        it('should keep the cleared dot in place so the count does not move', () => {
+            jest.useFakeTimers();
+            getOptions(fixture)[1].click();
+            fixture.detectChanges();
+            jest.advanceTimersByTime(3000);
+            fixture.detectChanges();
+
+            const badge = getAction(1).querySelector('.fd-side-panel__action-badge');
+            const dot = badge?.querySelector('.fd-side-panel__action-badge-dot');
+            expect(dot?.classList).toContain('is-hidden');
+            // The dot is still the first child, so the count keeps its position.
+            expect(badge?.firstElementChild).toBe(dot);
+            expect(badge?.querySelector('.fd-side-panel__action-badge-count')?.textContent?.trim()).toBe('5');
+        });
+
+        it.each(['full', 'update', 'none'] as const)('should apply the "%s" animation mode to the badge', (mode) => {
+            host.tasksAnimation.set(mode);
+            fixture.detectChanges();
+            const badge = getAction(2).querySelector('.fd-side-panel__action-badge');
+            expect(badge?.classList).toContain(`fd-side-panel__badge--animation-${mode}`);
+            expect(badge?.classList).toContain('fd-side-panel__action-badge');
+        });
+
+        it('should default to the "full" animation mode', () => {
+            expect(getAction(1).querySelector('.fd-side-panel__action-badge')?.classList).toContain(
+                'fd-side-panel__badge--animation-full'
+            );
+        });
+
+        it('should restart the update animation each time the count changes', () => {
+            const count = (): Element | null => getAction(1).querySelector('.fd-side-panel__action-badge-count');
+            expect(count()?.classList).not.toContain('is-updated-odd');
+            expect(count()?.classList).not.toContain('is-updated-even');
+
+            host.sortBadge.set(6);
+            fixture.detectChanges();
+            expect(count()?.classList).toContain('is-updated-odd');
+
+            host.sortBadge.set(7);
+            fixture.detectChanges();
+            expect(count()?.classList).toContain('is-updated-even');
+            expect(count()?.classList).not.toContain('is-updated-odd');
+        });
+
+        it('should play the appear animation, not the update one, when a count re-appears', () => {
+            host.sortBadge.set(6);
+            fixture.detectChanges();
+            host.sortBadge.set(null);
+            fixture.detectChanges();
+            host.sortBadge.set(8);
+            fixture.detectChanges();
+
+            const count = getAction(1).querySelector('.fd-side-panel__action-badge-count');
+            expect(count?.classList).not.toContain('is-updated-odd');
+            expect(count?.classList).not.toContain('is-updated-even');
+        });
+    });
+
+    describe('badge formatting', () => {
+        function getCount(): string | undefined {
+            return getAction(1).querySelector('.fd-side-panel__action-badge-count')?.textContent?.trim();
+        }
+
+        it.each([
+            [1, '1'],
+            [9, '9'],
+            [10, '10'],
+            [99, '99'],
+            [100, '9+'],
+            [120, '9+'],
+            [1000, '9+']
+        ])('should display badge %p as "%s"', (value, expected) => {
+            host.sortBadge.set(value);
+            fixture.detectChanges();
+            expect(getCount()).toBe(expected);
+        });
+
+        it.each([[0], [-3], [NaN], [Infinity], [undefined]])('should show no indicator for badge %p', (value) => {
+            host.sortBadge.set(value as number | null);
+            fixture.detectChanges();
+            expect(getAction(1).querySelector('.fd-side-panel__action-badge')).toBeNull();
+            expect(hasBarDot(1)).toBe(false);
+            expect(getAction(1).textContent).not.toContain('undefined');
+        });
+    });
+
+    describe('clearing after activation', () => {
+        beforeEach(() => {
+            jest.useFakeTimers();
+        });
+
+        it('should clear the attention dot 3 seconds after the item is activated', () => {
+            getOptions(fixture)[0].click();
+            fixture.detectChanges();
+            expect(host.activeItem).toBe('filter');
+            expect(hasBarDot(0)).toBe(true);
+
+            jest.advanceTimersByTime(2999);
+            fixture.detectChanges();
+            expect(hasBarDot(0)).toBe(true);
+
+            jest.advanceTimersByTime(1);
+            fixture.detectChanges();
+            expect(hasBarDot(0)).toBe(false);
+        });
+
+        it('should clear only the dot of a badged item and keep the count', () => {
+            getOptions(fixture)[1].click();
+            fixture.detectChanges();
+            expect(hasBarDot(1)).toBe(true);
+
+            jest.advanceTimersByTime(3000);
+            fixture.detectChanges();
+
+            expect(hasBarDot(1)).toBe(false);
+            expect(getAction(1).querySelector('.fd-side-panel__action-badge-count')?.textContent?.trim()).toBe('5');
+        });
+
+        it('should keep the count and drop "New items added" from the accessible name after the dot is cleared', () => {
+            getOptions(fixture)[1].click();
+            fixture.detectChanges();
+            jest.advanceTimersByTime(3000);
+            fixture.detectChanges();
+
+            expect(getOptions(fixture)[1].getAttribute('aria-label')).toBe('Sort, 5 items');
+        });
+
+        it('should only clear the indicator of the activated item', () => {
+            getOptions(fixture)[0].click();
+            fixture.detectChanges();
+
+            jest.advanceTimersByTime(3000);
+            fixture.detectChanges();
+
+            expect(getAction(1).querySelector('.fd-side-panel__action-badge')).not.toBeNull();
+            expect(getAction(2).querySelector('.fd-side-panel__action-badge')).not.toBeNull();
+        });
+
+        it('should not clear the indicator of a disabled item that is clicked', () => {
+            host.sortDisabled.set(true);
+            fixture.detectChanges();
+
+            getOptions(fixture)[1].click();
+            fixture.detectChanges();
+            jest.advanceTimersByTime(3000);
+            fixture.detectChanges();
+
+            expect(host.activeItem).toBeNull();
+            expect(getAction(1).querySelector('.fd-side-panel__action-badge')).not.toBeNull();
+        });
+
+        it('should show the dot again when the badge value changes after clearing', () => {
+            getOptions(fixture)[1].click();
+            fixture.detectChanges();
+            jest.advanceTimersByTime(3000);
+            fixture.detectChanges();
+            expect(hasBarDot(1)).toBe(false);
+
+            host.sortBadge.set(6);
+            fixture.detectChanges();
+
+            expect(hasBarDot(1)).toBe(true);
+            expect(getAction(1).querySelector('.fd-side-panel__action-badge-count')?.textContent?.trim()).toBe('6');
+        });
+
+        it('should show the dot again and replay the update animation when the count changes within "9+"', () => {
+            host.sortBadge.set(100);
+            fixture.detectChanges();
+            getOptions(fixture)[1].click();
+            fixture.detectChanges();
+            jest.advanceTimersByTime(3000);
+            fixture.detectChanges();
+            expect(hasBarDot(1)).toBe(false);
+            const count = (): Element | null => getAction(1).querySelector('.fd-side-panel__action-badge-count');
+            const before = count()?.classList.contains('is-updated-odd');
+
+            host.sortBadge.set(120);
+            fixture.detectChanges();
+
+            expect(count()?.textContent?.trim()).toBe('9+');
+            expect(hasBarDot(1)).toBe(true);
+            expect(count()?.classList.contains('is-updated-odd')).not.toBe(before);
+            expect(getOptions(fixture)[1].getAttribute('aria-label')).toBe('Sort, 9+ items, New items added');
+        });
+
+        it('should keep a new badge value visible when it arrives during the countdown', () => {
+            getOptions(fixture)[1].click();
+            fixture.detectChanges();
+            jest.advanceTimersByTime(2000);
+
+            host.sortBadge.set(6);
+            fixture.detectChanges();
+            jest.advanceTimersByTime(1000);
+            fixture.detectChanges();
+
+            expect(getAction(1).querySelector('.fd-side-panel__action-badge-count')?.textContent?.trim()).toBe('6');
+            jest.advanceTimersByTime(10000);
+            fixture.detectChanges();
+            expect(getAction(1).querySelector('.fd-side-panel__action-badge-count')?.textContent?.trim()).toBe('6');
+        });
+
+        it('should clear a re-flagged item after the delay following its next activation', () => {
+            getOptions(fixture)[1].click(); // open
+            getOptions(fixture)[1].click(); // close
+            host.sortBadge.set(7);
+            fixture.detectChanges();
+            getOptions(fixture)[1].click(); // open again
+            fixture.detectChanges();
+
+            jest.advanceTimersByTime(3000);
+            fixture.detectChanges();
+
+            expect(hasBarDot(1)).toBe(false);
+            expect(getAction(1).querySelector('.fd-side-panel__action-badge-count')?.textContent?.trim()).toBe('7');
+        });
+
+        it('should not start the countdown when an already open item is closed', () => {
+            getOptions(fixture)[0].click(); // open
+            fixture.detectChanges();
+            jest.advanceTimersByTime(3000);
+            fixture.detectChanges();
+            expect(hasBarDot(0)).toBe(false);
+
+            getOptions(fixture)[0].click(); // close
+            fixture.detectChanges();
+            host.filterDot.set(false);
+            fixture.detectChanges();
+            host.filterDot.set(true);
+            fixture.detectChanges();
+            expect(hasBarDot(0)).toBe(true);
+
+            jest.advanceTimersByTime(3000);
+            fixture.detectChanges();
+
+            expect(host.activeItem).toBeNull();
+            expect(hasBarDot(0)).toBe(true);
+        });
+
+        it('should clear the dot again when it re-appears on an item that is still open', () => {
+            getOptions(fixture)[0].click(); // open
+            fixture.detectChanges();
+            jest.advanceTimersByTime(3000);
+            fixture.detectChanges();
+            expect(hasBarDot(0)).toBe(false);
+
+            host.filterDot.set(false);
+            fixture.detectChanges();
+            host.filterDot.set(true);
+            fixture.detectChanges();
+            expect(hasBarDot(0)).toBe(true);
+
+            jest.advanceTimersByTime(2999);
+            fixture.detectChanges();
+            expect(hasBarDot(0)).toBe(true);
+
+            jest.advanceTimersByTime(1);
+            fixture.detectChanges();
+            expect(hasBarDot(0)).toBe(false);
+        });
+
+        it('should clear the dot of a new count that arrives while the item is open, and keep the count', () => {
+            getOptions(fixture)[1].click(); // open
+            fixture.detectChanges();
+            jest.advanceTimersByTime(3000);
+            fixture.detectChanges();
+            expect(hasBarDot(1)).toBe(false);
+
+            host.sortBadge.set(6);
+            fixture.detectChanges();
+            expect(hasBarDot(1)).toBe(true);
+
+            jest.advanceTimersByTime(3000);
+            fixture.detectChanges();
+
+            expect(host.activeItem).toBe('sort');
+            expect(hasBarDot(1)).toBe(false);
+            expect(getAction(1).querySelector('.fd-side-panel__action-badge-count')?.textContent?.trim()).toBe('6');
+        });
+
+        it('should restart the countdown of an open item when another count arrives mid-countdown', () => {
+            getOptions(fixture)[1].click(); // open
+            fixture.detectChanges();
+            jest.advanceTimersByTime(2000);
+
+            host.sortBadge.set(6);
+            fixture.detectChanges();
+            jest.advanceTimersByTime(2000); // 4 s after activation, 2 s after the new count
+            fixture.detectChanges();
+            expect(hasBarDot(1)).toBe(true);
+
+            jest.advanceTimersByTime(1000);
+            fixture.detectChanges();
+            expect(hasBarDot(1)).toBe(false);
+        });
+
+        it('should not throw when the panel is destroyed before the delay elapses', () => {
+            getOptions(fixture)[0].click();
+            fixture.detectChanges();
+
+            fixture.destroy();
+
+            expect(() => jest.advanceTimersByTime(3000)).not.toThrow();
+        });
+    });
+
+    describe('configurable clear delay', () => {
+        function hasFilterDot(): boolean {
+            return hasBarDot(0);
+        }
+
+        function activateFilter(): void {
+            getOptions(fixture)[0].click();
+            fixture.detectChanges();
+        }
+
+        function advance(ms: number): void {
+            jest.advanceTimersByTime(ms);
+            fixture.detectChanges();
+        }
+
+        beforeEach(() => {
+            jest.useFakeTimers();
+        });
+
+        it('should clear the indicator after a custom attentionDotClearDelay', () => {
+            host.clearDelay.set(5000);
+            fixture.detectChanges();
+            activateFilter();
+
+            advance(4999);
+            expect(hasFilterDot()).toBe(true);
+
+            advance(1);
+            expect(hasFilterDot()).toBe(false);
+        });
+
+        it('should clear the dot of a badged item after the custom delay and keep the count', () => {
+            host.clearDelay.set(1000);
+            fixture.detectChanges();
+            getOptions(fixture)[1].click();
+            fixture.detectChanges();
+
+            advance(1000);
+            expect(hasBarDot(1)).toBe(false);
+            expect(getAction(1).querySelector('.fd-side-panel__action-badge-count')).not.toBeNull();
+        });
+
+        it('should accept the delay as a numeric string attribute', () => {
+            host.clearDelay.set('500');
+            fixture.detectChanges();
+            activateFilter();
+
+            advance(499);
+            expect(hasFilterDot()).toBe(true);
+
+            advance(1);
+            expect(hasFilterDot()).toBe(false);
+        });
+
+        it('should clear on the next timer tick when the delay is 0', () => {
+            host.clearDelay.set(0);
+            fixture.detectChanges();
+            activateFilter();
+            expect(hasFilterDot()).toBe(true);
+
+            advance(0);
+            expect(hasFilterDot()).toBe(false);
+        });
+
+        it('should treat a negative delay as 0', () => {
+            host.clearDelay.set(-100);
+            fixture.detectChanges();
+            activateFilter();
+
+            advance(0);
+            expect(hasFilterDot()).toBe(false);
+        });
+
+        it('should not clear immediately when the delay exceeds the browser timer limit', () => {
+            host.clearDelay.set(Infinity);
+            fixture.detectChanges();
+            activateFilter();
+
+            advance(60000);
+            expect(hasFilterDot()).toBe(true);
+        });
+
+        it('should fall back to 3000 ms for a non-numeric value', () => {
+            host.clearDelay.set('soon');
+            fixture.detectChanges();
+            activateFilter();
+
+            advance(2999);
+            expect(hasFilterDot()).toBe(true);
+
+            advance(1);
+            expect(hasFilterDot()).toBe(false);
+        });
+
+        it('should use the delay in effect when the item is activated', () => {
+            host.clearDelay.set(1000);
+            fixture.detectChanges();
+            activateFilter();
+
+            host.clearDelay.set(5000);
+            fixture.detectChanges();
+
+            advance(1000);
+            expect(hasFilterDot()).toBe(false);
+        });
+    });
+
+    describe('overflow menu', () => {
+        it('should show an attention dot on the overflow toggle when an overflowed item has an indicator', () => {
+            forceOverflow();
+            expect(getOverflowToggle()?.querySelector('.fd-side-panel__action-badge-dot')).not.toBeNull();
+        });
+
+        it('should not show a dot on the overflow toggle when no overflowed item has an indicator', () => {
+            host.sortBadge.set(null);
+            host.tasksBadge.set(null);
+            fixture.detectChanges();
+            forceOverflow();
+
+            expect(getOverflowToggle()).not.toBeNull();
+            expect(getOverflowToggle()?.querySelector('.fd-side-panel__action-badge-dot')).toBeNull();
+        });
+
+        it('should show the count and dot next to overflowed items', fakeAsync(() => {
+            forceOverflow();
+            const links = openOverflowMenu();
+            const byLabel = (label: string): HTMLElement =>
+                links.find((link) => link.textContent?.includes(label)) as HTMLElement;
+
+            const sort = byLabel('Sort');
+            expect(sort.querySelector('.fd-side-panel__overflow-menu-count')?.textContent?.trim()).toBe('(5)');
+            expect(sort.querySelector('.fd-side-panel__overflow-menu-dot')?.classList).not.toContain('is-hidden');
+
+            // The overflow menu shows the value unchanged; only the action bar abbreviates to "9+".
+            expect(byLabel('Tasks').querySelector('.fd-side-panel__overflow-menu-count')?.textContent?.trim()).toBe(
+                '(120)'
+            );
+
+            expect(byLabel('Settings').querySelector('.fd-side-panel__overflow-menu-indicator')).toBeNull();
+        }));
+
+        it('should name overflow menu items by their attention state or count', fakeAsync(() => {
+            host.sortBadge.set(null);
+            host.sortDot.set(true);
+            fixture.detectChanges();
+            forceOverflow();
+            const links = openOverflowMenu();
+            const byLabel = (label: string): HTMLElement =>
+                links.find((link) => link.textContent?.includes(label)) as HTMLElement;
+
+            expect(byLabel('Sort').getAttribute('aria-label')).toBe('Sort, New items added');
+            // The menu shows the full count, so it is announced in full.
+            expect(byLabel('Tasks').getAttribute('aria-label')).toBe('Tasks, 120 items, New items added');
+            expect(byLabel('Settings').getAttribute('aria-label')).toBeNull();
+        }));
+
+        it('should keep the count and drop the dot in the overflow menu once the item is cleared', fakeAsync(() => {
+            forceOverflow();
+            const comp = getSidePanel() as any;
+            const sortItem = comp['overflowItems']().find((item: SidePanelItemComponent) => item.id() === 'sort');
+            comp['activateOverflowItem'](sortItem);
+            fixture.detectChanges();
+            tick(3000);
+            fixture.detectChanges();
+
+            const links = openOverflowMenu();
+            const sort = links.find((link) => link.textContent?.includes('Sort')) as HTMLElement;
+            expect(sort.querySelector('.fd-side-panel__overflow-menu-count')?.textContent?.trim()).toBe('(5)');
+            expect(sort.querySelector('.fd-side-panel__overflow-menu-dot')?.classList).toContain('is-hidden');
+        }));
+
+        it('should clear the overflow toggle dot 3 seconds after the last flagged overflow item is activated', () => {
+            jest.useFakeTimers();
+            host.tasksBadge.set(null);
+            fixture.detectChanges();
+            forceOverflow();
+
+            const comp = getSidePanel() as any;
+            const sortItem = comp['overflowItems']().find((item: SidePanelItemComponent) => item.id() === 'sort');
+            comp['activateOverflowItem'](sortItem);
+            fixture.detectChanges();
+            expect(host.activeItem).toBe('sort');
+            expect(getOverflowToggle()?.querySelector('.fd-side-panel__action-badge-dot')).not.toBeNull();
+
+            jest.advanceTimersByTime(3000);
+            fixture.detectChanges();
+
+            expect(getOverflowToggle()?.querySelector('.fd-side-panel__action-badge-dot')).toBeNull();
+        });
     });
 });

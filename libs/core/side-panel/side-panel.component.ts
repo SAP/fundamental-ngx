@@ -15,6 +15,7 @@ import {
     input,
     linkedSignal,
     model,
+    numberAttribute,
     signal,
     untracked,
     viewChild,
@@ -34,7 +35,7 @@ import {
 } from '@fundamental-ngx/core/menu';
 import { ResizeSplitterComponent } from '@fundamental-ngx/core/resize-splitter';
 import { resolveTranslationSignal } from '@fundamental-ngx/i18n';
-import { SidePanelItemComponent } from './side-panel-item.component';
+import { SidePanelBadgeAnimation, SidePanelItemComponent } from './side-panel-item.component';
 
 /** Edge the side panel is anchored to. */
 export type SidePanelSide = 'left' | 'right';
@@ -70,6 +71,11 @@ const COLLAPSED_BAR_WIDTH_COZY_REM = 4.25;
 const COLLAPSED_BAR_WIDTH_COMPACT_REM = 4.0;
 /** Number of steps in the double-click width cycle (default → max → min → default). */
 const WIDTH_CYCLE_STEPS = 3;
+
+/** Default delay (ms) before an activated item's attention indicator is cleared. */
+const DEFAULT_ATTENTION_DOT_CLEAR_DELAY = 3000;
+/** Largest delay `setTimeout` supports (2^31 - 1 ms); larger values overflow and fire immediately. */
+const MAX_TIMEOUT_DELAY = 2_147_483_647;
 
 /** Display mode of the side panel action bar. */
 export type SidePanelMode = 'collapsed' | 'expanded';
@@ -121,8 +127,8 @@ export class SidePanelComponent {
     readonly side = input<SidePanelSide>('right');
 
     /**
-     * Accessible label for the action bar (toolbar and overflow menu).
-     * Defaults to the i18n translation of "Actions" when not provided.
+     * Accessible label for the action menubar and the overflow menu.
+     * Defaults to the i18n translation of "Side panel actions" when not provided.
      */
     readonly ariaLabel = input<string>();
 
@@ -174,6 +180,16 @@ export class SidePanelComponent {
     readonly resizeStep = input<number>(10);
     /** Shift/Page resize step in px. */
     readonly resizeLargeStep = input<number>(100);
+
+    /**
+     * Delay in milliseconds after an item is activated before its attention dot is cleared.
+     * A `badge` count stays visible. Defaults to 3000 (3 seconds).
+     * Negative values are treated as 0, values above the browser timer limit (about 24.8 days) are
+     * capped to it, and non-numeric values fall back to the default.
+     */
+    readonly attentionDotClearDelay = input(DEFAULT_ATTENTION_DOT_CLEAR_DELAY, {
+        transform: (value: unknown) => numberAttribute(value, DEFAULT_ATTENTION_DOT_CLEAR_DELAY)
+    });
 
     /**
      * Display mode of the action bar.
@@ -230,8 +246,10 @@ export class SidePanelComponent {
     protected readonly isSingleAction = computed(() => this.items().length === 1);
 
     /**
-     * @hidden ARIA role for the toolbar wrapper.
-     * `toolbar` requires at least 3 interactive controls per ARIA spec; fall back to `group`.
+     * @hidden ARIA role for the wrapper around the menubar.
+     * The APG recommends the toolbar pattern for grouping three or more controls (ARIA itself sets no
+     * minimum), so fewer items fall back to `group`. Disabled items still count: they remain part of
+     * the group.
      */
     protected readonly toolbarRole = computed(() => (this.items().length >= 3 ? 'toolbar' : 'group'));
 
@@ -313,6 +331,10 @@ export class SidePanelComponent {
     protected readonly resizeSplitterLabel = resolveTranslationSignal('coreSidePanel.resizeSplitterLabel');
     /** @hidden Fallback accessible name for the action bar when ariaLabel is not provided. */
     protected readonly actionsLabel = resolveTranslationSignal('coreSidePanel.actionsLabel');
+    /** @hidden Accessible name of the overflow toggle while an overflowed item has an attention dot. */
+    protected readonly overflowAttentionLabel = computed(
+        () => `${this.overflowShowMoreLabel()}, ${this._overflowAttentionText()}`
+    );
 
     /**
      * @hidden Number of items that fit in the visible action bar without overflowing.
@@ -339,6 +361,22 @@ export class SidePanelComponent {
 
     /** @hidden Items that overflow the visible action bar area. */
     protected readonly overflowItems = computed(() => this.items().slice(this.visibleItemCount()));
+
+    /** @hidden True when at least one overflow item has an active attention dot. */
+    protected readonly hasOverflowAttentionDot = computed(() =>
+        this.overflowItems().some((item) => item.showAttentionDot())
+    );
+
+    /**
+     * @hidden Animation of the overflow toggle's dot. The toggle stands for several items, so it animates
+     * when any overflowed item that renders a badge has `badgeAnimation` `'full'`. `'update'` only
+     * animates counts, which the toggle does not show, so it counts as `'none'`. Derived from the items'
+     * settings rather than from whether their dots are shown, so the class does not change while the
+     * toggle's dot is leaving.
+     */
+    protected readonly overflowBadgeAnimation = computed<SidePanelBadgeAnimation>(() =>
+        this.overflowItems().some((item) => item.hasBadge() && item.badgeAnimation() === 'full') ? 'full' : 'none'
+    );
 
     /** @hidden Reference to the content panel element for bounds measurement. */
     protected readonly contentPanelRef = viewChild<ElementRef<HTMLElement>>('contentPanel');
@@ -385,6 +423,9 @@ export class SidePanelComponent {
         // These cases are mutually exclusive, so we select the right default here.
         return this.open() && !this.isSingleAction() ? CONTENT_PANEL_OPEN_DEFAULT_WIDTH : this.defaultWidth();
     });
+
+    /** @hidden Appended to the overflow toggle's name while an overflowed item has an attention dot. */
+    private readonly _overflowAttentionText = resolveTranslationSignal('coreSidePanel.overflowAttentionAriaLabel');
 
     /** @hidden Action menu item (`<li role="menuitem">`) elements, in projection order. */
     private readonly _actionOptions = viewChildren<ElementRef<HTMLLIElement>>('actionOption');
@@ -445,6 +486,9 @@ export class SidePanelComponent {
      */
     private _overflowLabelWasOpenAtPointerDown = false;
 
+    /** @hidden The open item and its indicator state as last seen, to tell a change from an activation. */
+    private _openItemState: { item: SidePanelItemComponent; state: object | undefined } | null = null;
+
     constructor() {
         // Shift+Cmd/Ctrl+P is an opt-in, page-wide expand/collapse shortcut — it must work regardless
         // of where focus is, so it listens on the document. It is skipped for editable targets and
@@ -467,6 +511,20 @@ export class SidePanelComponent {
             };
             this._document.addEventListener('keydown', onDocumentKeydown);
             onCleanup(() => this._document.removeEventListener('keydown', onDocumentKeydown));
+        });
+
+        // Restart the clear countdown when the indicator inputs of the open item change (e.g. a new count
+        // arrives), so the dot that re-appears clears again. Activating or closing an item does not go
+        // through here: only a change of an item that stays open does.
+        effect(() => {
+            const item = this._activeItem();
+            const open = this.open();
+            const state = item?.indicatorState();
+            const previous = this._openItemState;
+            this._openItemState = item && open ? { item, state } : null;
+            if (item && previous && previous.item === item && previous.state !== state) {
+                untracked(() => this._scheduleAttentionDotClear(item));
+            }
         });
 
         // When the overflow menu closes without an item being selected (e.g. Escape or
@@ -591,6 +649,7 @@ export class SidePanelComponent {
         }
         this._focusItem(index);
         this._setActiveItem(item.id());
+        this._scheduleAttentionDotClear(item);
     }
 
     /** @hidden Close the content panel and return focus to the item's action button (or overflow toggle). */
@@ -732,6 +791,7 @@ export class SidePanelComponent {
         }
         this._setActiveItem(item.id());
         this._overflowMenuRef()?.close();
+        this._scheduleAttentionDotClear(item);
     }
 
     /** @hidden Records the overflow menu open state before CDK's capture-phase click handler fires. */
@@ -977,5 +1037,16 @@ export class SidePanelComponent {
         } else {
             this._focusItem(index);
         }
+    }
+
+    /**
+     * @hidden Schedule clearing the item's attention dot once `attentionDotClearDelay` elapses.
+     * Only when the item was opened: closing an already active item does not count as "seen".
+     */
+    private _scheduleAttentionDotClear(item: SidePanelItemComponent): void {
+        if (this.activeItem() !== item.id()) {
+            return;
+        }
+        item.scheduleAttentionClear(Math.min(Math.max(0, this.attentionDotClearDelay()), MAX_TIMEOUT_DELAY));
     }
 }

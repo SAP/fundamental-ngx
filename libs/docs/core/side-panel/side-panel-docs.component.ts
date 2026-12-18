@@ -7,6 +7,7 @@ import {
     ExampleFile,
     getAssetFromModuleAssets
 } from '@fundamental-ngx/docs/shared';
+import { SidePanelBadgesExampleComponent } from './examples/side-panel-badges-example.component';
 import { SidePanelBasicExampleComponent } from './examples/side-panel-basic-example.component';
 import { SidePanelOverflowExampleComponent } from './examples/side-panel-overflow-example.component';
 import { SidePanelResizableExampleComponent } from './examples/side-panel-resizable-example.component';
@@ -26,6 +27,9 @@ const overflowExampleTsCode = 'side-panel-overflow-example.component.ts';
 const resizableExampleHtmlCode = 'side-panel-resizable-example.component.html';
 const resizableExampleTsCode = 'side-panel-resizable-example.component.ts';
 
+const badgesExampleHtmlCode = 'side-panel-badges-example.component.html';
+const badgesExampleTsCode = 'side-panel-badges-example.component.ts';
+
 @Component({
     templateUrl: './side-panel-docs.component.html',
     imports: [
@@ -36,7 +40,8 @@ const resizableExampleTsCode = 'side-panel-resizable-example.component.ts';
         SidePanelBasicExampleComponent,
         SidePanelSingleActionExampleComponent,
         SidePanelOverflowExampleComponent,
-        SidePanelResizableExampleComponent
+        SidePanelResizableExampleComponent,
+        SidePanelBadgesExampleComponent
     ]
 })
 export class SidePanelDocsComponent {
@@ -87,6 +92,17 @@ export class SidePanelDocsComponent {
             fileName: 'side-panel-resizable-example',
             component: 'SidePanelResizableExampleComponent',
             typescriptFileCode: getAssetFromModuleAssets(resizableExampleTsCode),
+            scssFileCode: getAssetFromModuleAssets(exampleScssCode)
+        }
+    ];
+
+    badges: ExampleFile[] = [
+        {
+            language: 'html',
+            code: getAssetFromModuleAssets(badgesExampleHtmlCode),
+            fileName: 'side-panel-badges-example',
+            component: 'SidePanelBadgesExampleComponent',
+            typescriptFileCode: getAssetFromModuleAssets(badgesExampleTsCode),
             scssFileCode: getAssetFromModuleAssets(exampleScssCode)
         }
     ];
