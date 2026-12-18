@@ -110,6 +110,12 @@
                     }
                 </ul>
                 @if (overflowItems().length) {
+                    @let overflowToggleLabel =
+                        overflowMenu.isOpen()
+                            ? overflowShowLessLabel()
+                            : hasOverflowAttentionDot()
+                              ? overflowAttentionLabel()
+                              : overflowShowMoreLabel();
                     <div class="fd-side-panel__action-container" [class.is-focused]="overflowToggleFocused()">
                         <button
                             #overflowToggle
@@ -118,13 +124,8 @@
                             [class.is-open]="overflowMenu.isOpen()"
                             [fdMenuTrigger]="overflowMenu"
                             tabindex="-1"
-                            [attr.aria-label]="
-                                overflowMenu.isOpen()
-                                    ? overflowShowLessLabel()
-                                    : hasOverflowAttentionDot()
-                                      ? overflowAttentionLabel()
-                                      : overflowShowMoreLabel()
-                            "
+                            [attr.aria-label]="overflowToggleLabel"
+                            [attr.title]="overflowToggleLabel"
                             (focus)="overflowToggleFocused.set(true)"
                             (blur)="overflowToggleFocused.set(false)"
                         >
@@ -150,7 +151,7 @@
                                 <li fd-menu-item [disabled]="item.disabled()">
                                     <a
                                         fd-menu-interactive
-                                        [attr.aria-label]="item.hasBadge() ? item.accessibleLabel() : null"
+                                        [attr.aria-label]="item.hasBadge() ? item.overflowAccessibleLabel() : null"
                                         (click)="activateOverflowItem(item)"
                                     >
                                         <fd-menu-addon position="before" [glyph]="item.icon()" />

@@ -984,5 +984,9 @@ export interface FdLanguage {
         itemAttentionAriaLabel: FdLanguageKey;
         /** Appended to the accessible name of the side panel overflow toggle while an overflowed item has an attention dot */
         overflowAttentionAriaLabel: FdLanguageKey;
+        /** Appended to the accessible name of a side panel action button that shows a count of 1 */
+        itemCountSingularAriaLabel: FdLanguageKey;
+        /** Appended to the accessible name of a side panel action button that shows a count; {count} is the number shown, or 9+ for large counts */
+        itemCountPluralAriaLabel: FdLanguageKey<{ count: number | string }>;
     };
 }

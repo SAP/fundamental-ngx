@@ -73,9 +73,11 @@
     brackets, followed by the dot while it is shown, and the <code>•••</code> overflow toggle shows the dot while any
     overflow item still needs attention. <br /><br />
     Screen readers announce the indicator as part of the item's name, following the badges of
-    <strong>sap.m.IconTabBar</strong>: <em>"Filter, New items were added"</em> for a dot,
-    <em>"Sort, 5, New items were added"</em> for a count with a dot, and <em>"Sort, 5"</em> once the dot is cleared. The
-    overflow toggle reads <em>"More Actions, Contains actions with new items"</em>.
+    <strong>sap.m.IconTabBar</strong>: <em>"Filter, New items added"</em> for a dot,
+    <em>"Sort, 5 items, New items added"</em> for a count with a dot, and <em>"Sort, 5 items"</em> once the dot is
+    cleared. The count is announced as it is shown, so the action bar's <em>"9+"</em> is read as
+    <em>"Tasks, 9+ items"</em> while the overflow menu, which shows the full value, reads <em>"Tasks, 120 items"</em>.
+    The overflow toggle reads <em>"More Actions, Contains actions with new items"</em>.
 </description>
 <component-example>
     <fd-side-panel-badges-example></fd-side-panel-badges-example>

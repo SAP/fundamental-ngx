@@ -1366,7 +1366,7 @@ describe('SidePanelComponent — attention dot & badge', () => {
 
             expect(hasBarDot(1)).toBe(false);
             expect(getAction(1).querySelector('.fd-side-panel__action-badge-count')?.textContent?.trim()).toBe('5');
-            expect(getOptions(fixture)[1].getAttribute('aria-label')).toBe('Sort, 5');
+            expect(getOptions(fixture)[1].getAttribute('aria-label')).toBe('Sort, 5 items');
         });
 
         it('should show the dot without a badge when attentionDot is true', () => {
@@ -1407,18 +1407,34 @@ describe('SidePanelComponent — attention dot & badge', () => {
     describe('accessible names', () => {
         it('should include the attention state or the count in the action button name', () => {
             const options = getOptions(fixture);
-            expect(options[0].getAttribute('aria-label')).toBe('Filter, New items were added');
-            expect(options[1].getAttribute('aria-label')).toBe('Sort, 5, New items were added');
-            expect(options[2].getAttribute('aria-label')).toBe('Tasks, 120, New items were added');
+            expect(options[0].getAttribute('aria-label')).toBe('Filter, New items added');
+            expect(options[1].getAttribute('aria-label')).toBe('Sort, 5 items, New items added');
+            expect(options[2].getAttribute('aria-label')).toBe('Tasks, 9+ items, New items added');
             expect(options[3].getAttribute('aria-label')).toBe('Settings');
         });
 
-        it('should show the full count and the attention state in the tooltip', () => {
+        it('should announce a count of 1 in the singular', () => {
+            host.sortBadge.set(1);
+            fixture.detectChanges();
+            expect(getOptions(fixture)[1].getAttribute('aria-label')).toBe('Sort, 1 item, New items added');
+        });
+
+        it.each([
+            [99, 'Tasks, 99 items, New items added'],
+            [100, 'Tasks, 9+ items, New items added'],
+            [1000, 'Tasks, 9+ items, New items added']
+        ])('should announce a bar count of %s as the bar shows it', (value, expected) => {
+            host.tasksBadge.set(value);
+            fixture.detectChanges();
+            expect(getOptions(fixture)[2].getAttribute('aria-label')).toBe(expected);
+        });
+
+        it('should show the count as the bar shows it and the attention state in the tooltip', () => {
             const options = getOptions(fixture);
-            expect(options[0].getAttribute('title')).toBe('Filter, New items were added');
-            expect(options[1].getAttribute('title')).toBe('Sort, 5, New items were added');
-            // The bar shows "9+"; the tooltip has room for the real value.
-            expect(options[2].getAttribute('title')).toBe('Tasks, 120, New items were added');
+            expect(options[0].getAttribute('title')).toBe('Filter, New items added');
+            expect(options[1].getAttribute('title')).toBe('Sort, 5 items, New items added');
+            // The bar shows "9+", so the tooltip and the name say the same.
+            expect(options[2].getAttribute('title')).toBe('Tasks, 9+ items, New items added');
             expect(options[3].getAttribute('title')).toBe('Settings');
         });
 
@@ -1428,11 +1444,11 @@ describe('SidePanelComponent — attention dot & badge', () => {
             fixture.detectChanges();
             jest.advanceTimersByTime(3000);
             fixture.detectChanges();
-            expect(getOptions(fixture)[1].getAttribute('title')).toBe('Sort, 5');
+            expect(getOptions(fixture)[1].getAttribute('title')).toBe('Sort, 5 items');
 
             host.sortBadge.set(8);
             fixture.detectChanges();
-            expect(getOptions(fixture)[1].getAttribute('title')).toBe('Sort, 8, New items were added');
+            expect(getOptions(fixture)[1].getAttribute('title')).toBe('Sort, 8 items, New items added');
         });
 
         it('should restore the plain name once the indicator is cleared', () => {
@@ -1450,6 +1466,22 @@ describe('SidePanelComponent — attention dot & badge', () => {
             expect(getOverflowToggle()?.getAttribute('aria-label')).toBe(
                 'More Actions, Contains actions with new items'
             );
+        });
+
+        it('should show the same text as a tooltip on the overflow toggle', () => {
+            forceOverflow();
+            expect(getOverflowToggle()?.getAttribute('title')).toBe('More Actions, Contains actions with new items');
+            expect(getOverflowToggle()?.getAttribute('title')).toBe(getOverflowToggle()?.getAttribute('aria-label'));
+        });
+
+        it('should show the plain tooltip on the overflow toggle when no overflowed item has a dot', () => {
+            host.sortBadge.set(null);
+            host.tasksBadge.set(null);
+            fixture.detectChanges();
+            forceOverflow();
+
+            expect(getOverflowToggle()?.getAttribute('title')).toBe('More Actions');
+            expect(getOverflowToggle()?.getAttribute('title')).toBe(getOverflowToggle()?.getAttribute('aria-label'));
         });
 
         it('should animate the overflow toggle dot when an overflowed item uses the "full" animation', () => {
@@ -1597,13 +1629,13 @@ describe('SidePanelComponent — attention dot & badge', () => {
             expect(getAction(1).querySelector('.fd-side-panel__action-badge-count')?.textContent?.trim()).toBe('5');
         });
 
-        it('should keep the count and drop "New items were added" from the accessible name after the dot is cleared', () => {
+        it('should keep the count and drop "New items added" from the accessible name after the dot is cleared', () => {
             getOptions(fixture)[1].click();
             fixture.detectChanges();
             jest.advanceTimersByTime(3000);
             fixture.detectChanges();
 
-            expect(getOptions(fixture)[1].getAttribute('aria-label')).toBe('Sort, 5');
+            expect(getOptions(fixture)[1].getAttribute('aria-label')).toBe('Sort, 5 items');
         });
 
         it('should only clear the indicator of the activated item', () => {
@@ -1661,7 +1693,7 @@ describe('SidePanelComponent — attention dot & badge', () => {
             expect(count()?.textContent?.trim()).toBe('9+');
             expect(hasBarDot(1)).toBe(true);
             expect(count()?.classList.contains('is-updated-odd')).not.toBe(before);
-            expect(getOptions(fixture)[1].getAttribute('aria-label')).toBe('Sort, 120, New items were added');
+            expect(getOptions(fixture)[1].getAttribute('aria-label')).toBe('Sort, 9+ items, New items added');
         });
 
         it('should keep a new badge value visible when it arrives during the countdown', () => {
@@ -1934,8 +1966,9 @@ describe('SidePanelComponent — attention dot & badge', () => {
             const byLabel = (label: string): HTMLElement =>
                 links.find((link) => link.textContent?.includes(label)) as HTMLElement;
 
-            expect(byLabel('Sort').getAttribute('aria-label')).toBe('Sort, New items were added');
-            expect(byLabel('Tasks').getAttribute('aria-label')).toBe('Tasks, 120, New items were added');
+            expect(byLabel('Sort').getAttribute('aria-label')).toBe('Sort, New items added');
+            // The menu shows the full count, so it is announced in full.
+            expect(byLabel('Tasks').getAttribute('aria-label')).toBe('Tasks, 120 items, New items added');
             expect(byLabel('Settings').getAttribute('aria-label')).toBeNull();
         }));
 

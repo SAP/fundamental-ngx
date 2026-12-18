@@ -179,6 +179,8 @@ export type FdLanguageKeyIdentifier =
     | 'coreSidePanel.collapsedAnnouncement'
     | 'coreSidePanel.expandedAnnouncement'
     | 'coreSidePanel.itemAttentionAriaLabel'
+    | 'coreSidePanel.itemCountPluralAriaLabel'
+    | 'coreSidePanel.itemCountSingularAriaLabel'
     | 'coreSidePanel.navArrowCollapse'
     | 'coreSidePanel.navArrowExpand'
     | 'coreSidePanel.overflowAttentionAriaLabel'

@@ -130,22 +130,29 @@ export class SidePanelItemComponent implements OnChanges {
     });
 
     /**
-     * @hidden Accessible name of the action button, e.g. "Sort, 5, New items were added": the label, the count
-     * (while a badge is set) and "New items were added" (while the dot is shown), joined like the separately
-     * translated parts of UI5's IconTabBar badge name. Needed because the visual dot and count are `aria-hidden`.
+     * @hidden Accessible name of the action button, e.g. "Sort, 5 items, New items added": the label, the
+     * count as shown in the action bar ("9+ items" for 100 and above, so screen reader and sighted users get the
+     * same value) while a badge is set, and "New items added" while the dot is shown. Joined like the
+     * separately translated parts of UI5's IconTabBar badge name. Needed because the visual dot and count are
+     * `aria-hidden`. Also the item's tooltip.
      */
-    readonly accessibleLabel = computed(() => {
-        const count = this.badgeValue();
-        const attention = this._attentionAriaLabel();
-        const parts = [this.label()];
-        if (count !== null) {
-            parts.push(count);
-        }
-        if (this.showAttentionDot()) {
-            parts.push(attention);
-        }
-        return parts.join(', ');
-    });
+    readonly accessibleLabel = computed(() =>
+        this._joinLabel(
+            this.badgeDisplay() === '1' ? this._countSingularLabel() : this._barCountPluralLabel(),
+            this.badgeDisplay()
+        )
+    );
+
+    /**
+     * @hidden Accessible name of the item in the overflow menu. Like `accessibleLabel`, but with the count as
+     * the menu shows it: the full value, e.g. "Tasks, 120 items", since the menu does not abbreviate it.
+     */
+    readonly overflowAccessibleLabel = computed(() =>
+        this._joinLabel(
+            this.badgeValue() === '1' ? this._countSingularLabel() : this._fullCountPluralLabel(),
+            this.badgeValue()
+        )
+    );
 
     /** @hidden Captured content template, rendered by the parent while the item is active. */
     readonly content = contentChild(FD_SIDE_PANEL_CONTENT);
@@ -180,6 +187,21 @@ export class SidePanelItemComponent implements OnChanges {
 
     /** @hidden */
     private readonly _attentionAriaLabel = resolveTranslationSignal('coreSidePanel.itemAttentionAriaLabel');
+
+    /** @hidden "1 item". */
+    private readonly _countSingularLabel = resolveTranslationSignal('coreSidePanel.itemCountSingularAriaLabel');
+
+    /** @hidden "{count} items" with the count as shown in the action bar ("9+" for 100 and above). */
+    private readonly _barCountPluralLabel = resolveTranslationSignal(
+        'coreSidePanel.itemCountPluralAriaLabel',
+        computed(() => ({ count: this.badgeDisplay() ?? '' }))
+    );
+
+    /** @hidden "{count} items" with the full count, as shown in the overflow menu. */
+    private readonly _fullCountPluralLabel = resolveTranslationSignal(
+        'coreSidePanel.itemCountPluralAriaLabel',
+        computed(() => ({ count: this.badgeValue() ?? '' }))
+    );
 
     /** @hidden */
     private _clearTimer: ReturnType<typeof setTimeout> | null = null;
@@ -221,6 +243,18 @@ export class SidePanelItemComponent implements OnChanges {
                 this._showAttention.set(false);
             }
         }, delay);
+    }
+
+    /** @hidden Joins the label, the count text (when `count` is set) and the attention text (while the dot is shown). */
+    private _joinLabel(countLabel: string, count: string | null): string {
+        const parts = [this.label()];
+        if (count !== null) {
+            parts.push(countLabel);
+        }
+        if (this.showAttentionDot()) {
+            parts.push(this._attentionAriaLabel());
+        }
+        return parts.join(', ');
     }
 
     /** @hidden */
