@@ -1,0 +1,66 @@
+<fd-checkbox [(ngModel)]="showCustomHeader" label="Show a custom header with a back button"></fd-checkbox>
+<br />
+<fd-avatar-group type="group" size="m" overflowPopoverTitle="Team members" [showItemDetailsHeader]="false">
+    @for (person of people; track person.id) {
+        @let name = person.firstName + ' ' + person.lastName;
+        <fd-avatar
+            *fdAvatarGroupItem="details; title: name"
+            [circle]="true"
+            [border]="true"
+            size="m"
+            role="img"
+            [image]="person.imageUrl"
+            [glyph]="person.glyph"
+            [label]="person.imageUrl || person.glyph ? null : name"
+            [title]="name"
+            [ariaLabel]="name + ' avatar'"
+        ></fd-avatar>
+        <ng-template #details let-back="back">
+            <fd-quick-view [id]="'custom-details-header-' + person.id">
+                @if (showCustomHeader) {
+                    <fd-quick-view-title align="left">
+                        @if (back) {
+                            <fd-button-bar
+                                fdType="transparent"
+                                glyph="navigation-left-arrow"
+                                ariaLabel="Back to team members"
+                                title="Back to team members"
+                                (click)="back()"
+                            ></fd-button-bar>
+                        }
+                        <span class="fd-title fd-title--h5" role="heading" aria-level="5">Contact</span>
+                    </fd-quick-view-title>
+                }
+                <fd-quick-view-subheader>
+                    <fd-avatar
+                        [circle]="true"
+                        size="s"
+                        role="img"
+                        [image]="person.imageUrl"
+                        [glyph]="person.glyph"
+                        [label]="person.imageUrl || person.glyph ? null : name"
+                        [title]="name"
+                        [ariaLabel]="name + ' avatar'"
+                    ></fd-avatar>
+                    <fd-quick-view-subheader-title>{{ name }}</fd-quick-view-subheader-title>
+                    <fd-quick-view-subheader-subtitle>{{ person.position }}</fd-quick-view-subheader-subtitle>
+                </fd-quick-view-subheader>
+                <fd-quick-view-group>
+                    <fd-quick-view-group-title>Contact Details</fd-quick-view-group-title>
+                    <fd-quick-view-group-item>
+                        <fd-quick-view-group-item-label>Phone</fd-quick-view-group-item-label>
+                        <fd-quick-view-group-item-content>
+                            <a fd-link [href]="'tel:' + person.phone">{{ person.phone }}</a>
+                        </fd-quick-view-group-item-content>
+                    </fd-quick-view-group-item>
+                    <fd-quick-view-group-item>
+                        <fd-quick-view-group-item-label>Email</fd-quick-view-group-item-label>
+                        <fd-quick-view-group-item-content>
+                            <a fd-link [href]="'mailto:' + person.email">{{ person.email }}</a>
+                        </fd-quick-view-group-item-content>
+                    </fd-quick-view-group-item>
+                </fd-quick-view-group>
+            </fd-quick-view>
+        </ng-template>
+    }
+</fd-avatar-group>

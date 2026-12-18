@@ -1,3 +1,23 @@
+## 0.67.0-rc.4 (2026-12-16)
+
+This was a version bump only for i18n to align it with other projects, there were no code changes.
+
+## 0.67.0-rc.3 (2026-12-16)
+
+This was a version bump only for i18n to align it with other projects, there were no code changes.
+
+## 0.67.0-rc.2 (2026-12-15)
+
+This was a version bump only for i18n to align it with other projects, there were no code changes.
+
+## 0.67.0-rc.1 (2026-12-15)
+
+This was a version bump only for i18n to align it with other projects, there were no code changes.
+
+## 0.67.0-rc.0 (2026-12-15)
+
+This was a version bump only for i18n to align it with other projects, there were no code changes.
+
 ## 0.66.2-rc.20 (2026-12-15)
 
 ### 🚀 Features

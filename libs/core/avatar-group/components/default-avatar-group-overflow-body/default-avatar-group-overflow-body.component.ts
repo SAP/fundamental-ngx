@@ -12,6 +12,7 @@ import {
     Renderer2,
     ViewChildren,
     ViewEncapsulation,
+    booleanAttribute,
     computed,
     inject,
     input,
@@ -25,7 +26,7 @@ import { FdTranslatePipe } from '@fundamental-ngx/i18n';
 import { Subscription, map, merge, startWith } from 'rxjs';
 import { filter, switchMap } from 'rxjs/operators';
 import { AvatarGroupItemRendererDirective } from '../../directives/avatar-group-item-renderer.directive';
-import { AvatarGroupItemDirective } from '../../directives/avatar-group-item.directive';
+import { AvatarGroupItemDetailsContext, AvatarGroupItemDirective } from '../../directives/avatar-group-item.directive';
 import { AVATAR_GROUP_HOST_CONFIG } from '../../tokens';
 import { AvatarGroupHostConfig, AvatarGroupOrientation } from '../../types';
 
@@ -92,11 +93,23 @@ export class DefaultAvatarGroupOverflowBodyComponent implements AfterViewInit, O
      */
     readonly overflowHeadingLevel = input<1 | 2 | 3 | 4 | 5 | 6>(5);
 
+    /**
+     * Whether the header with the back button and the item title is shown in the item details view.
+     * When `false`, the details template is expected to provide its own header,
+     * using the `back` function from the template context to return to the list.
+     * Escape then returns to the list instead of closing the popover.
+     * @default true
+     */
+    readonly showItemDetailsHeader = input(true, { transform: booleanAttribute });
+
     /** @hidden */
     _overflowPopoverStage: 'main' | 'details' = 'main';
 
     /** @hidden */
     _selectedItem: AvatarGroupItemDirective;
+
+    /** @hidden Context passed to the details template of the selected item. */
+    _detailsContext: AvatarGroupItemDetailsContext | null = null;
 
     /** @hidden */
     get _isDetailStage(): boolean {
@@ -148,6 +161,10 @@ export class DefaultAvatarGroupOverflowBodyComponent implements AfterViewInit, O
                 ).subscribe((item: AvatarGroupItemRendererDirective) => {
                     this._overflowPopoverStage = 'details';
                     this._selectedItem = item.avatarGroupItem;
+                    this._detailsContext = {
+                        $implicit: item.avatarGroupItem,
+                        back: () => this.openOverflowMain()
+                    };
                     this._changeDetectorRef.detectChanges();
                     this._focusFirstTabbableElement();
                 });
@@ -186,9 +203,18 @@ export class DefaultAvatarGroupOverflowBodyComponent implements AfterViewInit, O
     private _registerEscapeListener(): void {
         const el = this._elementRef.nativeElement;
         const escapeHandler = (event: KeyboardEvent): void => {
-            if (event.key === 'Escape') {
-                this.escapePressed.emit();
+            if (event.key !== 'Escape') {
+                return;
             }
+            if (this._isDetailStage && !this.showItemDetailsHeader()) {
+                // Without the header there is no back button, so Escape navigates back to the list.
+                // Stopping the event here also keeps the popover from closing.
+                event.preventDefault();
+                event.stopPropagation();
+                this.openOverflowMain();
+                return;
+            }
+            this.escapePressed.emit();
         };
         // Capture phase is required: child elements (e.g. fdkFocusableList items) call
         // stopPropagation() on keydown, which would prevent the event from bubbling up.

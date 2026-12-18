@@ -13,7 +13,7 @@ import {
 } from '@fundamental-ngx/docs/shared';
 import { PlatformTableOuterScrollExampleComponent } from '../../examples/platform-table-outer-scroll-example.component';
 import { PlatformTablePageScrollingExampleComponent } from '../../examples/platform-table-page-scrolling-example.component';
-import { PlatformTableVirtualScrollWholeRowExampleComponent } from '../../examples/virtual-scroll-whole-row/platform-table-virtual-scroll-whole-row-example.component';
+import { PlatformTableVirtualScrollByPixelExampleComponent } from '../../examples/virtual-scroll-by-pixel/platform-table-virtual-scroll-by-pixel-example.component';
 import { PlatformTableVirtualScrollExampleComponent } from '../../examples/virtual-scroll/platform-table-virtual-scroll-example.component';
 
 const platformTablePageScrollingSrc = 'platform-table-page-scrolling-example.component.html';
@@ -24,10 +24,10 @@ const platformVirtualScrollTableDefaultTsSrc = 'virtual-scroll/platform-table-vi
 const platformTableOuterScrollSrc = 'platform-table-outer-scroll-example.component.html';
 const platformTableOuterScrollTsSrc = 'platform-table-outer-scroll-example.component.ts';
 
-const platformVirtualScrollWholeRowTableDefaultSrc =
-    'virtual-scroll-whole-row/platform-table-virtual-scroll-whole-row-example.component.html';
-const platformVirtualScrollWholeRowTableDefaultTsSrc =
-    'virtual-scroll-whole-row/platform-table-virtual-scroll-whole-row-example.component.ts';
+const platformVirtualScrollByPixelTableDefaultSrc =
+    'virtual-scroll-by-pixel/platform-table-virtual-scroll-by-pixel-example.component.html';
+const platformVirtualScrollByPixelTableDefaultTsSrc =
+    'virtual-scroll-by-pixel/platform-table-virtual-scroll-by-pixel-example.component.ts';
 
 @Component({
     selector: 'fd-table-scrolling-docs',
@@ -43,7 +43,7 @@ const platformVirtualScrollWholeRowTableDefaultTsSrc =
         SeparatorComponent,
         PlatformTableVirtualScrollExampleComponent,
         PlatformTableOuterScrollExampleComponent,
-        PlatformTableVirtualScrollWholeRowExampleComponent,
+        PlatformTableVirtualScrollByPixelExampleComponent,
         FdDatetimeModule
     ]
 })
@@ -98,19 +98,19 @@ export class TableScrollingDocsComponent {
         }
     ];
 
-    virtualScrollWholeRowTableFiles: ExampleFile[] = [
+    virtualScrollByPixelTableFiles: ExampleFile[] = [
         {
             language: 'html',
-            code: getAssetFromModuleAssets(platformVirtualScrollWholeRowTableDefaultSrc),
-            fileName: 'platform-table-virtual-scroll-whole-row-example',
-            name: 'platform-table-virtual-scroll-whole-row-example.component.html'
+            code: getAssetFromModuleAssets(platformVirtualScrollByPixelTableDefaultSrc),
+            fileName: 'platform-table-virtual-scroll-by-pixel-example',
+            name: 'platform-table-virtual-scroll-by-pixel-example.component.html'
         },
         {
             language: 'typescript',
-            code: getAssetFromModuleAssets(platformVirtualScrollWholeRowTableDefaultTsSrc),
-            fileName: 'platform-table-virtual-scroll-whole-row-example',
-            component: 'PlatformTableVirtualScrollWholeRowExampleComponent',
-            name: 'platform-table-virtual-scroll-whole-row-example.component.ts'
+            code: getAssetFromModuleAssets(platformVirtualScrollByPixelTableDefaultTsSrc),
+            fileName: 'platform-table-virtual-scroll-by-pixel-example',
+            component: 'PlatformTableVirtualScrollByPixelExampleComponent',
+            name: 'platform-table-virtual-scroll-by-pixel-example.component.ts'
         }
     ];
 

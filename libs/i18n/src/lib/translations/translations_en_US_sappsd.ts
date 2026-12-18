@@ -251,22 +251,22 @@ export default {
         shellbarLabel: '[[[Ŝĥēĺĺƃąŗ∙∙∙∙∙∙]]]'
     },
     coreSidePanel: {
-        actionsLabel: 'Side panel actions',
-        close: 'Close',
-        closePanel: 'Close panel',
-        collapsedAnnouncement: 'Side panel collapsed',
-        expandedAnnouncement: 'Side panel expanded',
+        actionsLabel: '[[[Āċţįŏŋş∙∙∙∙∙∙∙]]]',
+        close: '[[[Ĉĺŏşē∙∙∙∙∙∙∙∙∙]]]',
+        closePanel: '[[[Ĉĺŏşē ρąŋēĺ∙∙∙∙∙∙∙∙]]]',
+        collapsedAnnouncement: '[[[Ŝįƌē ρąŋēĺ ċŏĺĺąρşēƌ∙∙∙∙]]]',
+        expandedAnnouncement: '[[[Ŝįƌē ρąŋēĺ ēχρąŋƌēƌ∙∙∙∙∙]]]',
         itemAttentionAriaLabel: 'New items were added',
-        navArrowCollapse: 'Collapse side panel',
-        navArrowExpand: 'Expand side panel',
+        navArrowCollapse: '[[[Ĉŏĺĺąρşē şįƌē ρąŋēĺ∙∙∙∙∙]]]',
+        navArrowExpand: '[[[Ĕχρąŋƌ şįƌē ρąŋēĺ∙∙∙∙∙∙∙]]]',
         overflowAttentionAriaLabel: 'Contains actions with new items',
-        overflowShowLess: 'Show Less',
-        overflowShowMore: 'More Actions',
-        resizeCollapseToMin: 'Collapse to Minimum Width',
-        resizeExpandToMax: 'Expand to Maximum Width',
-        resizeResetToDefault: 'Reset to Default Width',
-        resizeSplitterLabel: 'Resize side panel',
-        sidePanelLabel: 'Side Panel'
+        overflowShowLess: '[[[Ŝĥŏŵ Ļēşş∙∙∙∙∙]]]',
+        overflowShowMore: '[[[Μŏŗē Āċţįŏŋş∙∙∙∙∙∙∙]]]',
+        resizeCollapseToMin: '[[[Ĉŏĺĺąρşē ţŏ Μįŋįɱűɱ Ŵįƌţĥ∙∙∙∙∙∙∙]]]',
+        resizeExpandToMax: '[[[Ĕχρąŋƌ ţŏ Μąχįɱűɱ Ŵįƌţĥ∙∙∙∙∙∙]]]',
+        resizeResetToDefault: '[[[Řēşēţ ţŏ Ďēƒąűĺţ Ŵįƌţĥ∙∙∙∙∙]]]',
+        resizeSplitterLabel: '[[[Řēşįžē şįƌē ρąŋēĺ∙∙∙∙∙∙∙]]]',
+        sidePanelLabel: '[[[Ŝįƌē Ƥąŋēĺ∙∙∙∙]]]'
     },
     coreSlider: {
         ariaLabel: '[[[Ŝĺįƌēŗ Ĥąŋƌĺē∙∙∙∙∙∙]]]'

@@ -1,3 +1,41 @@
+## 0.67.0-rc.4 (2026-12-16)
+
+This was a version bump only for platform to align it with other projects, there were no code changes.
+
+## 0.67.0-rc.3 (2026-12-16)
+
+This was a version bump only for platform to align it with other projects, there were no code changes.
+
+## 0.67.0-rc.2 (2026-12-15)
+
+This was a version bump only for platform to align it with other projects, there were no code changes.
+
+## 0.67.0-rc.1 (2026-12-15)
+
+This was a version bump only for platform to align it with other projects, there were no code changes.
+
+## 0.67.0-rc.0 (2026-12-15)
+
+### 🩹 Fixes
+
+- ⚠️  **platform:** make scrollWholeRows default to true for platform table with virtual scroll ([#14742](https://github.com/SAP/fundamental-ngx/pull/14742))
+
+### ⚠️  Breaking Changes
+
+- **platform:** make scrollWholeRows default to true for platform table with virtual scroll  ([#14742](https://github.com/SAP/fundamental-ngx/pull/14742))
+  sets scrollWholeRows to true by default on platform table, altering default virtual scrolling behavior:
+  * fix(platform): remove dated test"
+  M	libs/docs/platform/table/child-docs/scrolling/table-scrolling-docs.component.html
+  M	libs/docs/platform/table/child-docs/scrolling/table-scrolling-docs.component.ts
+  R095	libs/docs/platform/table/examples/virtual-scroll-whole-row/platform-table-virtual-scroll-whole-row-example.component.html	libs/docs/platform/table/examples/virtual-scroll-by-pixel/platform-table-virtual-scroll-by-pixel-example.component.html
+  R090	libs/docs/platform/table/examples/virtual-scroll-whole-row/platform-table-virtual-scroll-whole-row-example.component.ts	libs/docs/platform/table/examples/virtual-scroll-by-pixel/platform-table-virtual-scroll-by-pixel-example.component.ts
+  M	libs/platform/table-helpers/directives/table-virtual-scroll.directive.ts
+  M	libs/platform/table/tests/table.component-virtual-scrolling.spec.ts
+
+### ❤️ Thank You
+
+- Mike O'Donnell @mikerodonnell89
+
 ## 0.66.2-rc.20 (2026-12-15)
 
 This was a version bump only for platform to align it with other projects, there were no code changes.

@@ -58,6 +58,7 @@ export class TableVirtualScrollDirective extends TableVirtualScroll implements O
      * Whether to scroll whole rows rather than pixel by pixel when the user performs a scroll.
      * This gives greater performance improvements but also lends to some potentially undesirable UX changes.
      * A "rowHeight" must be provided when using this feature.
+     * Defaults to true.
      */
     @Input()
     set scrollWholeRows(value: boolean) {
@@ -116,7 +117,7 @@ export class TableVirtualScrollDirective extends TableVirtualScroll implements O
     private _previousStartNodeIndex: number | null = null;
 
     /** @hidden */
-    private _scrollWholeRows = false;
+    private _scrollWholeRows = true;
 
     /** @hidden */
     constructor(readonly _tableService: TableService) {

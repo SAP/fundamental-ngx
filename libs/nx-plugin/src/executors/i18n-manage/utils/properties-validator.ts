@@ -53,8 +53,8 @@ const MAX_VALUE_LENGTH = 10000;
 
 /**
  * Validate a .properties file for security issues and syntax correctness.
- * This validator is designed to prevent code injection attacks via fork PRs
- * that modify translation files processed by the i18n-auto-generate workflow.
+ * This validator checks translation properties files before maintainers generate
+ * TypeScript translation files.
  *
  * Security properties:
  * - Keys must only contain alphanumeric characters, dots, hyphens, underscores

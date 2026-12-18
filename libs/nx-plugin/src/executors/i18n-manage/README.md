@@ -204,7 +204,7 @@ nx run i18n:i18n-manage --command=sync
 
 **Build integration:** Runs automatically before `build` and `test` targets.
 
-**GitHub Action:** When `.properties` files are modified in a PR, the [i18n-auto-generate workflow](../../../../../.github/workflows/i18n-auto-generate.yml) automatically regenerates TypeScript files and commits them to the PR. This ensures changes are propagated without needing local Node.js setup.
+**Maintainer workflow:** There is no dedicated GitHub workflow for fork i18n validation or generation. A maintainer validates the submitted `.properties` files from a trusted checkout, then, after merging them, runs `i18n-manage --command=sync` and opens a separate PR for the generated TypeScript files. See [properties validation](../../../../../docs/security/properties-validation.md).
 
 ---
 
