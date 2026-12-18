@@ -1567,6 +1567,21 @@ describe('SidePanelComponent — mobile', () => {
             });
         });
 
+        it('moves focus to the close button when an item opens and back to the item when it is closed', () => {
+            const tabEl = getOptions(fixture)[0];
+            tabEl.click();
+            fixture.detectChanges();
+
+            const close: HTMLButtonElement = fixture.nativeElement.querySelector('.fd-side-panel__content-panel-close');
+            expect(document.activeElement).toBe(close);
+
+            close.click();
+            fixture.detectChanges();
+
+            expect(host.open()).toBe(false);
+            expect(document.activeElement).toBe(tabEl);
+        });
+
         it('moves focus to the close button when Tab is pressed on a tab in mobile', () => {
             const tabEl = getOptions(fixture)[0];
             tabEl.click();
@@ -1729,6 +1744,63 @@ describe('SidePanelComponent — mobile', () => {
             expect(header.querySelectorAll('.fd-side-panel__content-panel-close').length).toBe(1);
             expect(closeIndex).toBeGreaterThan(-1);
             expect(closeIndex).toBeLessThan(titleIndex);
+        });
+
+        describe('open header as one button', () => {
+            const header = (): HTMLElement =>
+                fixture.nativeElement.querySelector('.fd-side-panel__content-panel-header');
+            const openPanel = (): void => {
+                getNavArrow(fixture).click();
+                fixture.detectChanges();
+            };
+
+            it('makes the whole header one focusable button without an inner button', () => {
+                openPanel();
+
+                expect(header().getAttribute('role')).toBe('button');
+                expect(header().getAttribute('tabindex')).toBe('0');
+                expect(header().getAttribute('aria-expanded')).toBe('true');
+                expect(header().querySelector('button')).toBeNull();
+                expect(closeButton().getAttribute('aria-hidden') ?? 'true').toBe('true');
+                expect(closeButton().hasAttribute('tabindex')).toBe(false);
+            });
+
+            it('moves focus to the header when the item opens', () => {
+                openPanel();
+
+                expect(document.activeElement).toBe(header());
+            });
+
+            it.each(['Enter', ' '])('closes on %j and returns focus to the item', (key) => {
+                openPanel();
+
+                const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+                header().dispatchEvent(event);
+                fixture.detectChanges();
+
+                expect(event.defaultPrevented).toBe(true);
+                expect(host.open()).toBe(false);
+                expect(document.activeElement).toBe(getNavArrow(fixture));
+            });
+
+            it('closes when the header is clicked anywhere and returns focus to the item', () => {
+                openPanel();
+
+                header().querySelector<HTMLElement>('.fd-side-panel__content-panel-title')?.click();
+                fixture.detectChanges();
+
+                expect(host.open()).toBe(false);
+                expect(document.activeElement).toBe(getNavArrow(fixture));
+            });
+
+            it('is a plain header on desktop', () => {
+                host.mobile.set(false);
+                fixture.detectChanges();
+                openPanel();
+
+                expect(header().hasAttribute('role')).toBe(false);
+                expect(header().hasAttribute('tabindex')).toBe(false);
+            });
         });
 
         it('keeps the single-action close button after the title on desktop', () => {
@@ -1902,6 +1974,27 @@ describe('SidePanelComponent — mobile', () => {
                 // The shorter bar enlarges the scroll container, so the browser clamps back to the new end.
                 Object.defineProperty(main(), 'clientHeight', { configurable: true, value: 132 });
                 scrollAndDecide(868);
+                expect(hostEl().classList).toContain(LABELS_HIDDEN);
+            });
+
+            it('ignores the scroll position change caused by the panel opening and closing', () => {
+                scrollAndDecide(500);
+                expect(hostEl().classList).toContain(LABELS_HIDDEN);
+
+                // Open then close: the labels are shown again, and while the layout settles the browser moves
+                // the position down. That is layout, not the user scrolling down.
+                host.open.set(true);
+                fixture.detectChanges();
+                host.open.set(false);
+                fixture.detectChanges();
+                expect(hostEl().classList).not.toContain(LABELS_HIDDEN);
+
+                scrollAndDecide(900);
+                expect(hostEl().classList).not.toContain(LABELS_HIDDEN);
+
+                // Once settled, scrolling down is the user's again.
+                jest.advanceTimersByTime(300);
+                scrollAndDecide(950);
                 expect(hostEl().classList).toContain(LABELS_HIDDEN);
             });
 

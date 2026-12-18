@@ -75,6 +75,7 @@ const COLLAPSED_BAR_WIDTH_COMPACT_REM = 4.0;
 const WIDTH_CYCLE_STEPS = 3;
 /** Mobile: at most one hide/show-labels decision per this many ms of main-content scrolling (UI5 `_handleScroll`). */
 const MOBILE_SCROLL_THROTTLE_MS = 100;
+const MOBILE_PANEL_TOGGLE_SETTLE_MS = 300;
 
 /** Display mode of the side panel action bar. */
 export type SidePanelMode = 'collapsed' | 'expanded';
@@ -233,6 +234,12 @@ export class SidePanelComponent {
         }
         return classes.join(' ');
     });
+
+    /**
+     * @hidden Mobile single item: the whole open header is one button that closes the panel (UI5 phone),
+     * with the chevron as plain decoration rather than a second focus stop.
+     */
+    protected readonly headerIsToggle = computed(() => this.isMobile() && this.isSingleAction());
 
     /** @hidden Icon for the navigation arrow toggle button. */
     protected readonly navArrowIcon = computed(() => {
@@ -445,9 +452,13 @@ export class SidePanelComponent {
     /** @hidden Action menu item (`<li role="menuitem">`) elements, in projection order. */
     private readonly _actionOptions = viewChildren<ElementRef<HTMLLIElement>>('actionOption');
 
+    /** @hidden Time until which scroll position changes are layout shifts from the panel opening or closing. */
+    private _panelToggleSettlesAt = 0;
+
     private readonly _actionBar = viewChild<ElementRef<HTMLDivElement>>('actionBar');
     private readonly _mainContainer = viewChild<ElementRef<HTMLElement>>('mainContainer');
     private readonly _contentPanelClose = viewChild<ElementRef<HTMLButtonElement>>('contentPanelClose');
+    private readonly _contentPanelHeader = viewChild<ElementRef<HTMLElement>>('contentPanelHeader');
     private readonly _navArrowRef = viewChild<ElementRef<HTMLButtonElement>>('navArrow');
     private readonly _overflowToggleRef = viewChild<ElementRef<HTMLButtonElement>>('overflowToggle');
     private readonly _overflowMenuRef = viewChild<MenuComponent>('overflowMenu');
@@ -538,6 +549,17 @@ export class SidePanelComponent {
             onCleanup(() => this._document.removeEventListener('keydown', onDocumentKeydown));
         });
 
+        // Opening or closing the panel resizes the scroll container (the bar leaves and re-enters the flow)
+        // and the browser moves the scroll position; remember that so the scroll handler below ignores it.
+        let wasOpen = untracked(() => this.open());
+        effect(() => {
+            const open = this.open();
+            if (open !== wasOpen) {
+                wasOpen = open;
+                this._panelToggleSettlesAt = Date.now() + MOBILE_PANEL_TOGGLE_SETTLE_MS;
+            }
+        });
+
         // Mobile (multiple items): scrolling the main content down hides the tab labels, scrolling up
         // or reaching the top shows them again (UI5 `_handleScroll`). The first scroll event schedules
         // one decision MOBILE_SCROLL_THROTTLE_MS later from the position it captured; events in that
@@ -557,6 +579,7 @@ export class SidePanelComponent {
                     return;
                 }
                 const scrollTop = main.scrollTop;
+                const duringPanelToggle = Date.now() < this._panelToggleSettlesAt;
                 // Hiding the labels shortens the bar, so the scroll container grows and a position at
                 // the very end is clamped back up. That clamp is a layout effect, not the user scrolling
                 // up: reading it as "up" would show the labels, regrow the bar and start the cycle again.
@@ -564,6 +587,12 @@ export class SidePanelComponent {
                     scrollTop >= main.scrollHeight - main.clientHeight - 1 && main.scrollHeight > main.clientHeight;
                 pendingDecision = setTimeout(() => {
                     pendingDecision = undefined;
+                    if (duringPanelToggle) {
+                        // Opening or closing the panel takes the main content out of the flow and back, so the
+                        // browser moves its scroll position, not the user. Resync and keep the labels as they are.
+                        lastScrollTop = main.scrollTop;
+                        return;
+                    }
                     if (scrollTop <= 0) {
                         // Covers iOS overscroll bounce at the top.
                         this._mobileLabelsHidden.set(false);
@@ -685,10 +714,9 @@ export class SidePanelComponent {
             if (newOpen) {
                 // Opening hides the action bar (display:none), so the nav arrow would lose
                 // focus to <body> — moving it off the host and breaking Esc. Move focus into
-                // the content panel (its close button) so keyboard handling stays in the panel.
-                afterNextRender(() => this._contentPanelClose()?.nativeElement.focus(), {
-                    injector: this._injector
-                });
+                // the content panel (its close button, or the whole header in mobile) so keyboard
+                // handling stays in the panel.
+                afterNextRender(() => this._focusOpenPanelEntry(), { injector: this._injector });
             } else {
                 // Focus returns to the action bar nav arrow after the panel closes.
                 // Waiting for the next render lets the CSS display:none on the action bar clear.
@@ -715,6 +743,30 @@ export class SidePanelComponent {
         }
         this._focusItem(index);
         this._setActiveItem(item.id());
+        if (this.isMobile() && this.open()) {
+            // The content fills the screen: move focus to its close button; closing returns it to this tab.
+            afterNextRender(() => this._focusOpenPanelEntry(), { injector: this._injector });
+        }
+    }
+
+    /** @hidden Mobile single item: Enter/Space on the focused header closes the panel like a button. */
+    protected onHeaderKeydown(event: KeyboardEvent): void {
+        if (
+            !this.headerIsToggle() ||
+            event.target !== event.currentTarget ||
+            (event.key !== 'Enter' && event.key !== ' ')
+        ) {
+            return;
+        }
+        event.preventDefault();
+        this.toggleNavArrow();
+    }
+
+    /** @hidden Header click in mobile single-item mode closes the panel. */
+    protected onHeaderClick(): void {
+        if (this.headerIsToggle()) {
+            this.toggleNavArrow();
+        }
     }
 
     /** @hidden Close the content panel and return focus to the item's action button (or overflow toggle). */
@@ -1116,6 +1168,14 @@ export class SidePanelComponent {
         const hasOverflow = this.overflowItems().length > 0;
         const navCount = visible + (hasOverflow ? 1 : 0);
         return (current + step + navCount) % navCount;
+    }
+
+    /** @hidden Focus the first stop of the open content panel: its header in mobile single-item mode, else the close button. */
+    private _focusOpenPanelEntry(): void {
+        const target = this.headerIsToggle()
+            ? this._contentPanelHeader()?.nativeElement
+            : this._contentPanelClose()?.nativeElement;
+        target?.focus();
     }
 
     /** @hidden Focus the bar control for the item at `index` — its tab, or the overflow toggle when it is hidden. */

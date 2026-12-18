@@ -109,6 +109,28 @@ test.describe('core/side-panel — mobile', () => {
         await expect.poll(() => tabBarHeight(page)).toBe(shownHeight);
     });
 
+    test('opening and closing an item while scrolled to the end keeps the labels visible', async ({ page }) => {
+        const shownHeight = await tabBarHeight(page);
+        await scrollMain(page, 1_000_000);
+        await expect.poll(() => tabBarHeight(page)).toBeLessThan(shownHeight);
+
+        // Opening shows the labels; the panel taking the main content out of the flow and back moves its
+        // scroll position, which must not read as the user scrolling down and hide them again.
+        await tab(page, 'Label Two').click();
+        await expect(page.locator('.fd-side-panel__content-panel-close')).toBeVisible();
+        await page.locator('.fd-side-panel__content-panel-close').click();
+        await expect(tab(page, 'Label Two')).toBeFocused();
+
+        for (let i = 0; i < 10; i++) {
+            await page.waitForTimeout(100);
+            expect(await tabBarHeight(page)).toBe(shownHeight);
+        }
+        await expect(tab(page, 'Group Name').locator('.fd-side-panel__action-label')).toHaveCSS(
+            'visibility',
+            'visible'
+        );
+    });
+
     test('a two-line label fits the tab bar, so the selection bar on the top edge is not clipped', async ({ page }) => {
         const longTab = tab(page, 'Long Group Name Here');
         await longTab.click();
@@ -132,7 +154,13 @@ test.describe('core/side-panel — mobile', () => {
             'rgba(0, 0, 0, 0)'
         );
 
+        // Opening moves focus into the content (its close button); closing hands it back to the tab.
         await tab(page, 'Label Two').click();
+        const close = page.locator('.fd-side-panel__content-panel-close');
+        await expect(close).toBeFocused();
+        expect(await close.evaluate((element) => getComputedStyle(element).outlineStyle)).toBe('none');
+
+        await close.click();
         await expect(tab(page, 'Label Two')).toBeFocused();
         expect(await ringShown('Label Two')).toBe(false);
 
@@ -142,33 +170,58 @@ test.describe('core/side-panel — mobile', () => {
         expect(await ringWidth('Label')).toBe('2px');
     });
 
-    test('the single-item bar button and the header close button show a ring for keyboard focus only', async ({
-        page
-    }) => {
+    test('the single-item bar button and the open header show a ring for keyboard focus only', async ({ page }) => {
         const outline = (selector: string): Promise<string> =>
             page.locator(selector).evaluate((element) => getComputedStyle(element).outlineStyle);
         const navArrow = page.locator('.fd-side-panel__nav-arrow');
-        const close = page.locator('.fd-side-panel__content-panel-close');
+        const header = page.locator('.fd-side-panel__content-panel-header');
 
         await page.getByText('Single action').click();
 
-        // Tap: opening moves focus to the close button without a ring.
+        // Tap: opening moves focus to the header (one button, no inner focus stop) without a ring.
         await navArrow.click();
-        await expect(close).toBeFocused();
-        expect(await outline('.fd-side-panel__content-panel-close')).toBe('none');
+        await expect(header).toBeFocused();
+        await expect(header).toHaveAttribute('role', 'button');
+        await expect(header.locator('button')).toHaveCount(0);
+        expect(await outline('.fd-side-panel__content-panel-header')).toBe('none');
 
-        // Tap: closing returns focus to the bar button without a ring.
-        await close.click();
+        // Tap anywhere on the header: closing returns focus to the bar button without a ring.
+        await header.click();
         await expect(navArrow).toBeFocused();
         expect(await outline('.fd-side-panel__nav-arrow')).toBe('none');
 
-        // Keyboard: both show the ring.
+        // Keyboard: both show the ring; Tab from the header does not land on a hidden chevron stop.
         await page.keyboard.press('Enter');
-        await expect(close).toBeFocused();
-        expect(await outline('.fd-side-panel__content-panel-close')).toBe('solid');
-        await page.keyboard.press('Enter');
+        await expect(header).toBeFocused();
+        expect(await outline('.fd-side-panel__content-panel-header')).toBe('solid');
+        await page.keyboard.press('Space');
         await expect(navArrow).toBeFocused();
         expect(await outline('.fd-side-panel__nav-arrow')).toBe('solid');
+    });
+
+    test('the chevron in the single-item header has no hover colour', async ({ page }) => {
+        await page.getByText('Single action').click();
+        await page.locator('.fd-side-panel__nav-arrow').click();
+        const chevron = page.locator('.fd-side-panel__content-panel-close--decorative');
+        const background = (): Promise<string> => chevron.evaluate((el) => getComputedStyle(el).backgroundColor);
+
+        await page.mouse.move(0, 400);
+        const resting = await background();
+        await chevron.hover();
+        expect(await background()).toBe(resting);
+        await page.locator('.fd-side-panel__content-panel-title').hover();
+        expect(await background()).toBe(resting);
+    });
+
+    test('the close button keeps clear of the header edges so its focus ring is not cramped', async ({ page }) => {
+        await tab(page, 'Label Two').click();
+        const header = await page.locator('.fd-side-panel__content-panel-header').boundingBox();
+        const close = await page.locator('.fd-side-panel__content-panel-close').boundingBox();
+        expect(header).not.toBeNull();
+        expect(close).not.toBeNull();
+        // The ring is 2px wide with a 1px offset, so it needs more than 3px on each side.
+        expect((close?.y ?? 0) - (header?.y ?? 0)).toBeGreaterThan(3);
+        expect((header?.y ?? 0) + (header?.height ?? 0) - ((close?.y ?? 0) + (close?.height ?? 0))).toBeGreaterThan(3);
     });
 
     test('more than four tabs scroll horizontally and End brings the last tab into view', async ({ page }) => {

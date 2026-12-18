@@ -174,7 +174,16 @@
             role="region"
             [attr.aria-label]="activeGroupLabel()"
         >
-            <div class="fd-side-panel__content-panel-header">
+            <div
+                #contentPanelHeader
+                class="fd-side-panel__content-panel-header"
+                [class.fd-side-panel__content-panel-header--toggle]="headerIsToggle()"
+                [attr.role]="headerIsToggle() ? 'button' : null"
+                [attr.tabindex]="headerIsToggle() ? 0 : null"
+                [attr.aria-expanded]="headerIsToggle() ? true : null"
+                (click)="onHeaderClick()"
+                (keydown)="onHeaderKeydown($event)"
+            >
                 @if (!isMobile()) {
                     <fd-icon
                         class="fd-side-panel__content-panel-icon"
@@ -183,8 +192,10 @@
                     />
                 }
                 <!-- Mobile single action (UI5 phone): down arrow before the title, the pair centred. -->
-                @if (isMobile() && isSingleAction()) {
-                    <ng-container [ngTemplateOutlet]="singleActionCloseTpl" />
+                @if (headerIsToggle()) {
+                    <span class="fd-side-panel__content-panel-close fd-side-panel__content-panel-close--decorative">
+                        <fd-icon [glyph]="navArrowIcon()" [ariaHidden]="true" />
+                    </span>
                 }
                 <span class="fd-side-panel__content-panel-title">{{ activeGroupLabel() }}</span>
                 @if (isSingleAction()) {
