@@ -20,6 +20,9 @@ For more information about the versioning, see [Versioning](README.md#versioning
 
 For detailed information about the usage of the pipeline, see [Create Release](README.md#creation-of-the-release).
 
+Release runs are queued per branch (`concurrency` group `create-release-<ref>`, no cancellation of the running release),
+so overlapping merges cannot race on the version commit and tag push.
+
 Create release workflow consists of multiple jobs:
 
 - Nx Cloud Agents fire up - Runs always
@@ -35,7 +38,8 @@ other jobs, you can read in the [Nx Cloud documentation](https://nx.dev/nx-cloud
 
 So, `Release Creation` job consists of multiple tasks:
 
-- Checkout - Checks out the code from the repository.
+- Checkout - Checks out the code from the repository without persisting any credentials, so no push credential is
+  available during install, build or publish.
 - Setup - Sets up the environment for the pipeline, such as installing dependencies, and setting up the cache.
 - Version bump - Determines the version of the release, based on the release type and the commit message.
   It is triggered conditionally, only if the commit message is not `chore(release): publish`, in which case,
@@ -68,8 +72,13 @@ So, `Release Creation` job consists of multiple tasks:
   and replaces placeholders in the output packages, as well as the `README.md` files. This step also compiles the
   schematics from ts to js and copies them to the output packages.
 - Publish - Publishes the packages to npm. It uses the `npm` output from the `Get Release Tags` step for the tags.
+- Create GitHub App token - Right before the first push, creates a 1-hour installation token for the
+  `sap-fundamental-release` GitHub App (`contents: write`, this repository only) from the `RELEASE_APP_CLIENT_ID` and
+  `RELEASE_APP_KEY` secrets of the `release` environment. The app is a bypass actor on the `main` ruleset. Commits are
+  authored as `sap-fundamental-release[bot]`.
 - Push changes - Pushes the changes to the repository, if the update happened on the CI and not on the user's machine,
-  before the pipeline was triggered.
+  before the pipeline was triggered. The hotfix version sync to `main` and the deletion of `tmp_hotfix_branch` use the
+  same token.
 - Generate Release Body - Generates the release body, which will be used for the github release. It uses the
   [Conventional-changelog](https://www.npmjs.com/package/conventional-changelog) to generate the release body.
   What this action does is that from the last release tag(`vX.Y.Z`), it gets the first previous release, which is
