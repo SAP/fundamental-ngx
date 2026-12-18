@@ -67,7 +67,6 @@
                 class="fd-side-panel__toolbar"
                 [attr.role]="toolbarRole()"
                 [attr.aria-orientation]="toolbarRole() === 'toolbar' ? barOrientation() : null"
-                [attr.aria-label]="ariaLabel() || actionsLabel()"
                 (keydown)="onKeydown($event)"
             >
                 <ul
@@ -76,6 +75,7 @@
                     tabindex="-1"
                     [class.fd-side-panel__list--centered]="isListCentered()"
                     [attr.aria-orientation]="barOrientation()"
+                    [attr.aria-label]="ariaLabel() || actionsLabel()"
                 >
                     @for (item of items(); track item.id(); let i = $index) {
                         <li
@@ -87,9 +87,9 @@
                             [class.is-disabled]="item.disabled()"
                             [class.is-focused]="focusedContainerIndex() === i"
                             [attr.aria-expanded]="item.id() === activeItem() ? 'true' : 'false'"
-                            [attr.aria-label]="item.label()"
+                            [attr.aria-label]="item.accessibleLabel()"
                             [attr.aria-disabled]="item.disabled() || null"
-                            [attr.title]="item.label()"
+                            [attr.title]="item.accessibleLabel()"
                             [tabindex]="i === focusedIndex() ? 0 : -1"
                             (click)="activate(item, i)"
                             (focus)="onActionFocus(i)"
@@ -97,6 +97,30 @@
                         >
                             <span class="fd-side-panel__action" [class.is-active]="item.id() === activeItem()">
                                 <fd-icon class="fd-side-panel__action-icon" [glyph]="item.icon()" [ariaHidden]="true" />
+                                @if (item.hasBadge()) {
+                                    <span
+                                        class="fd-side-panel__action-badge"
+                                        [class]="'fd-side-panel__badge--animation-' + item.badgeAnimation()"
+                                        aria-hidden="true"
+                                        animate.leave="fd-side-panel__badge--leaving"
+                                    >
+                                        <span
+                                            class="fd-side-panel__action-badge-dot"
+                                            [class.is-hidden]="!item.showAttentionDot()"
+                                        ></span>
+                                        @if (item.badgeDisplay() !== null) {
+                                            <span
+                                                class="fd-side-panel__action-badge-count"
+                                                [class.is-updated-odd]="item.badgeCountUpdate() === 'odd'"
+                                                [class.is-updated-even]="item.badgeCountUpdate() === 'even'"
+                                                animate.leave="fd-side-panel__badge--leaving"
+                                                ><span class="fd-side-panel__action-badge-count-text">{{
+                                                    item.badgeDisplay()
+                                                }}</span></span
+                                            >
+                                        }
+                                    </span>
+                                }
                             </span>
                             @if (isMobile() || effectiveMode() === 'expanded') {
                                 <span class="fd-side-panel__action-label" aria-hidden="true">{{ item.label() }}</span>
@@ -105,6 +129,12 @@
                     }
                 </ul>
                 @if (!isMobile() && overflowItems().length) {
+                    @let overflowToggleLabel =
+                        overflowMenu.isOpen()
+                            ? overflowShowLessLabel()
+                            : hasOverflowAttentionDot()
+                              ? overflowAttentionLabel()
+                              : overflowShowMoreLabel();
                     <div class="fd-side-panel__action-container" [class.is-focused]="overflowToggleFocused()">
                         <button
                             #overflowToggle
@@ -113,13 +143,22 @@
                             [class.is-open]="overflowMenu.isOpen()"
                             [fdMenuTrigger]="overflowMenu"
                             tabindex="-1"
-                            [attr.aria-label]="
-                                overflowMenu.isOpen() ? overflowShowLessLabel() : overflowShowMoreLabel()
-                            "
+                            [attr.aria-label]="overflowToggleLabel"
+                            [attr.title]="overflowToggleLabel"
                             (focus)="overflowToggleFocused.set(true)"
                             (blur)="overflowToggleFocused.set(false)"
                         >
                             <fd-icon glyph="overflow" [ariaHidden]="true" />
+                            @if (hasOverflowAttentionDot()) {
+                                <span
+                                    class="fd-side-panel__action-badge"
+                                    [class]="'fd-side-panel__badge--animation-' + overflowBadgeAnimation()"
+                                    aria-hidden="true"
+                                    animate.leave="fd-side-panel__badge--leaving"
+                                >
+                                    <span class="fd-side-panel__action-badge-dot"></span>
+                                </span>
+                            }
                         </button>
                         <fd-menu
                             #overflowMenu
@@ -129,9 +168,30 @@
                         >
                             @for (item of overflowItems(); track item.id()) {
                                 <li fd-menu-item [disabled]="item.disabled()">
-                                    <a fd-menu-interactive (click)="activateOverflowItem(item)">
+                                    <a
+                                        fd-menu-interactive
+                                        [attr.aria-label]="item.hasBadge() ? item.overflowAccessibleLabel() : null"
+                                        (click)="activateOverflowItem(item)"
+                                    >
                                         <fd-menu-addon position="before" [glyph]="item.icon()" />
                                         <span fd-menu-title>{{ item.label() }}</span>
+                                        @if (item.hasBadge()) {
+                                            <span
+                                                class="fd-side-panel__overflow-menu-indicator"
+                                                [class]="'fd-side-panel__badge--animation-' + item.badgeAnimation()"
+                                            >
+                                                @if (item.badgeValue() !== null) {
+                                                    <span class="fd-side-panel__overflow-menu-count"
+                                                        >({{ item.badgeValue() }})</span
+                                                    >
+                                                }
+                                                <span
+                                                    class="fd-side-panel__overflow-menu-dot"
+                                                    [class.is-hidden]="!item.showAttentionDot()"
+                                                    aria-hidden="true"
+                                                ></span>
+                                            </span>
+                                        }
                                     </a>
                                 </li>
                             }

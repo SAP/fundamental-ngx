@@ -65,6 +65,128 @@ $fd-side-panel-item-gap: 2rem;
     }
 }
 
+// Badge animations — same keyframes as sap.f.SidePanel / sap.m.Badge (Horizon):
+// sapMBadgeAppearMotion, sapFSPBadgeCounterAppear, sapMBadgeUpdate and sapMBadgeDisappear.
+@keyframes fd-side-panel-badge-dot-appear {
+    0% {
+        transform: scale(0.25);
+        box-shadow: 0 0 0 0 transparent;
+    }
+
+    20% {
+        transform: scale(1.25);
+    }
+
+    40% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0.0625rem color-mix(in srgb, var(--sapContent_BadgeBackground) 20%, transparent);
+    }
+
+    100% {
+        box-shadow: 0 0 0 0.375rem color-mix(in srgb, var(--sapContent_BadgeBackground) 0%, transparent);
+    }
+}
+
+@keyframes fd-side-panel-badge-count-appear {
+    0% {
+        transform: scale(0.25);
+    }
+
+    20% {
+        transform: scale(1.25);
+    }
+
+    40%,
+    100% {
+        transform: scale(1);
+    }
+}
+
+// Two identical update animations: switching between them restarts the animation on every count change.
+@keyframes fd-side-panel-badge-count-update-odd {
+    0% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.2);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+@keyframes fd-side-panel-badge-count-update-even {
+    0% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.2);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+@keyframes fd-side-panel-badge-disappear {
+    0% {
+        transform: scale(1);
+    }
+
+    100% {
+        transform: scale(0);
+    }
+}
+
+// Badge animation modes (`badgeAnimation` on fd-side-panel-item). Top-level so they also reach the
+// overflow menu, which renders in a CDK overlay outside `.fd-side-panel`.
+@media (prefers-reduced-motion: no-preference) {
+    .fd-side-panel__badge--animation-full {
+        // Dot appears: entry animation. Dot is cleared: scales out (a transition, so a dot that is
+        // already hidden when it first renders does not animate).
+        .fd-side-panel__action-badge-dot {
+            animation: fd-side-panel-badge-dot-appear 0.5s;
+            transition: transform 0.1s;
+
+            &.is-hidden {
+                animation: none;
+            }
+        }
+
+        // The overflow menu only animates the dot hiding (as in sap.f.SidePanel).
+        .fd-side-panel__overflow-menu-dot {
+            transition: transform 0.1s;
+        }
+
+        .fd-side-panel__action-badge-count {
+            animation: fd-side-panel-badge-count-appear 0.5s;
+        }
+    }
+
+    .fd-side-panel__badge--animation-full,
+    .fd-side-panel__badge--animation-update {
+        .fd-side-panel__action-badge-count:not(.fd-side-panel__badge--leaving) {
+            &.is-updated-odd {
+                animation: fd-side-panel-badge-count-update-odd 0.1s;
+            }
+
+            &.is-updated-even {
+                animation: fd-side-panel-badge-count-update-even 0.1s;
+            }
+        }
+    }
+
+    // Badge or count removed (`animate.leave`). Only animated in 'full' mode; elsewhere the leaving
+    // class has no animation, so the element is removed immediately.
+    .fd-side-panel__badge--animation-full.fd-side-panel__badge--leaving,
+    .fd-side-panel__badge--animation-full .fd-side-panel__badge--leaving {
+        animation: fd-side-panel-badge-disappear 0.1s forwards;
+    }
+}
+
 .fd-side-panel {
     @include fd-reset();
     display: flex;
@@ -171,10 +293,10 @@ $fd-side-panel-item-gap: 2rem;
         // border-radius applied per-side in --right / --left modifiers above
     }
 
-    // ── Toolbar wrapper (role="toolbar") and listbox ─────────────────────────
-    // The toolbar groups the action-item listbox and the overflow toggle; the
-    // nav arrow sits outside it (a direct action-bar child). Both the toolbar
-    // and the listbox are flex columns carrying the same 2rem item gap.
+    // ── Toolbar wrapper (role="toolbar" or "group") and menubar ──────────────
+    // The wrapper groups the action-item menubar and the overflow toggle; the
+    // nav arrow sits outside it (a direct action-bar child). Both the wrapper
+    // and the menubar are flex columns carrying the same 2rem item gap.
 
     &__toolbar {
         @include fd-reset();
@@ -333,6 +455,64 @@ $fd-side-panel-item-gap: 2rem;
         color: inherit;
     }
 
+    // ── Badge: red dot + optional count (attention indicator) ──────────────
+    // Follows the sap.f.SidePanel Horizon badge:
+    // – Position: 0.125rem below the action-container top (clear of the focus ring, 0.125rem
+    //   above the circle), on the circle's top inline-end shoulder in cozy and compact.
+    // – Dot: 0.5rem + 0.125rem border in both densities, --sapContent_BadgeBackground,
+    //   --sapContent_BadgeBorderColor. A cleared dot scales to 0 and keeps its place.
+    // – Count: --sapFontSmallSize, weight 500, --sapContent_LabelColor, after the dot. It is
+    //   positioned independently of the dot, so it doesn't move when the dot is cleared.
+
+    &__action-badge {
+        position: absolute;
+        // Insets are measured from the circle's padding box (inside its 0.125rem border):
+        // -0.25rem = 0.125rem below the container top, i.e. just inside the 0.125rem focus
+        // ring so the dot never overlaps it. 60% of the 2.5rem padding box + border = 1.625rem
+        // keeps a two-character count ("99", "9+") clear of the ring's inline-end edge too.
+        inset-block-start: -0.25rem;
+        inset-inline-start: 60%;
+        inline-size: 0.75rem;
+        block-size: 0.75rem;
+        pointer-events: none;
+        z-index: 1;
+    }
+
+    &__action-badge-dot {
+        display: block;
+        box-sizing: content-box;
+        inline-size: 0.5rem;
+        block-size: 0.5rem;
+        border-radius: 50%;
+        background: var(--sapContent_BadgeBackground);
+        border: 0.125rem solid var(--sapContent_BadgeBorderColor);
+        transform: scale(1);
+
+        &.is-hidden {
+            transform: scale(0);
+        }
+    }
+
+    &__action-badge-count {
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline-start: 0.75rem;
+        font-family: var(--sapFontFamily);
+        font-size: var(--sapFontSmallSize);
+        font-weight: 500;
+        line-height: 0.75rem;
+        color: var(--sapContent_LabelColor);
+        white-space: nowrap;
+        forced-color-adjust: none;
+    }
+
+    // Keep "9+" from being bidi-reordered to "+9" in RTL. On an inner element, so the count's own
+    // logical insets still follow the page direction.
+    &__action-badge-count-text {
+        direction: ltr;
+        unicode-bidi: isolate;
+    }
+
     // ── Action label (icons+label mode) ────────────────────────────────────────
 
     &__action-label {
@@ -347,6 +527,7 @@ $fd-side-panel-item-gap: 2rem;
 
     &__overflow-toggle {
         @include fd-reset();
+        position: relative;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -364,8 +545,10 @@ $fd-side-panel-item-gap: 2rem;
         -webkit-appearance: none;
         vertical-align: middle; // align baseline with adjacent label text
 
+        // The circular outline only shows on hover (and when open); an overflow item's attention
+        // dot does not add one.
         &:hover {
-            border-color: var(--sapContent_Selected_ForegroundColor, #0064d9);
+            border-color: var(--sapContent_Selected_ForegroundColor);
         }
 
         &:focus {
@@ -982,6 +1165,48 @@ $fd-side-panel-item-gap: 2rem;
     // Icons in overflow list match the action bar icon color (spec B2).
     .fd-menu__addon-before {
         color: var(--sapContent_Selected_ForegroundColor, #0064d9);
+    }
+
+    // Overflow item indicator: "(count)" followed by the red badge dot, at the
+    // inline-end of the menu item. The dot sits top-aligned like a superscript.
+    .fd-side-panel__overflow-menu-indicator {
+        display: inline-flex;
+        align-items: flex-start;
+        flex-shrink: 0;
+        gap: 0.125rem;
+        // The menu link has no inline-end padding (rows normally end in an after-addon),
+        // so reserve space on both sides to keep the dot clear of the menu edge.
+        margin-inline: 0.5rem;
+        align-self: center;
+    }
+
+    .fd-side-panel__overflow-menu-count {
+        font-family: var(--sapFontFamily);
+        font-size: var(--sapFontSize);
+        font-weight: 400;
+        line-height: 1rem;
+        color: var(--sapContent_LabelColor);
+        white-space: nowrap;
+        // Keep "(9+)" from being bidi-reordered in RTL.
+        direction: ltr;
+        unicode-bidi: isolate;
+    }
+
+    // 0.5rem including a 0.0625rem border, as in the sap.f.SidePanel overflow menu.
+    // A cleared dot scales to 0 and keeps its place.
+    .fd-side-panel__overflow-menu-dot {
+        flex-shrink: 0;
+        box-sizing: border-box;
+        inline-size: 0.5rem;
+        block-size: 0.5rem;
+        border-radius: 50%;
+        background: var(--sapContent_BadgeBackground);
+        border: 0.0625rem solid var(--sapContent_BadgeBorderColor);
+        transform: scale(1);
+
+        &.is-hidden {
+            transform: scale(0);
+        }
     }
 
     &--right {

@@ -978,7 +978,15 @@ export interface FdLanguage {
         resizeResetToDefault: FdLanguageKey;
         /** ARIA label for the side panel resize splitter */
         resizeSplitterLabel: FdLanguageKey;
-        /** Fallback accessible label for the side panel action bar listbox */
+        /** Fallback accessible label for the side panel action bar menubar */
         actionsLabel: FdLanguageKey;
+        /** Appended to the accessible name of a side panel action button while its attention dot is shown */
+        itemAttentionAriaLabel: FdLanguageKey;
+        /** Appended to the accessible name of the side panel overflow toggle while an overflowed item has an attention dot */
+        overflowAttentionAriaLabel: FdLanguageKey;
+        /** Appended to the accessible name of a side panel action button that shows a count of 1 */
+        itemCountSingularAriaLabel: FdLanguageKey;
+        /** Appended to the accessible name of a side panel action button that shows a count; {count} is the number shown, or 9+ for large counts */
+        itemCountPluralAriaLabel: FdLanguageKey<{ count: number | string }>;
     };
 }
