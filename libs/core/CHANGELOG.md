@@ -1,3 +1,16 @@
+## 0.67.0-rc.8 (2026-12-18)
+
+### 🚀 Features
+
+- **core:** add attention dot and numeric badge to side panel items ([#14751](https://github.com/SAP/fundamental-ngx/pull/14751))
+- **core:** allow hiding the avatar group item details header ([#14754](https://github.com/SAP/fundamental-ngx/pull/14754), [#14545](https://github.com/SAP/fundamental-ngx/issues/14545))
+- **core, platform:** add readonly state to Switch component ([#14743](https://github.com/SAP/fundamental-ngx/pull/14743))
+
+### ❤️ Thank You
+
+- Inna Atanasova @InnaAtanasova
+- Maria Dineva @MariaIDineva
+
 ## 0.67.0-rc.4 (2026-12-16)
 
 This was a version bump only for core to align it with other projects, there were no code changes.

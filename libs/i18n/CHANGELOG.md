@@ -1,3 +1,13 @@
+## 0.67.0-rc.8 (2026-12-18)
+
+### 🚀 Features
+
+- **core:** add attention dot and numeric badge to side panel items ([#14751](https://github.com/SAP/fundamental-ngx/pull/14751))
+
+### ❤️ Thank You
+
+- Maria Dineva @MariaIDineva
+
 ## 0.67.0-rc.4 (2026-12-16)
 
 This was a version bump only for i18n to align it with other projects, there were no code changes.

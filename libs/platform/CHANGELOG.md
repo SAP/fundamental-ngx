@@ -1,3 +1,13 @@
+## 0.67.0-rc.8 (2026-12-18)
+
+### 🚀 Features
+
+- **core, platform:** add readonly state to Switch component ([#14743](https://github.com/SAP/fundamental-ngx/pull/14743))
+
+### ❤️ Thank You
+
+- Inna Atanasova @InnaAtanasova
+
 ## 0.67.0-rc.4 (2026-12-16)
 
 This was a version bump only for platform to align it with other projects, there were no code changes.
