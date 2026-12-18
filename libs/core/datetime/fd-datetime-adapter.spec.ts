@@ -704,6 +704,16 @@ describe('FdDatetimeAdapter', () => {
             expect(adapter.getNumDaysInMonth(new FdDate(2017, 4, 1))).toBe(30);
         });
 
+        it('should not depend on the day of the given date', () => {
+            expect(adapter.getNumDaysInMonth(new FdDate(2017, 1, 29))).toBe(31);
+            expect(adapter.getNumDaysInMonth(new FdDate(2017, 1, 31))).toBe(31);
+            expect(adapter.getNumDaysInMonth(new FdDate(2016, 1, 30))).toBe(31);
+            expect(adapter.getNumDaysInMonth(new FdDate(2017, 3, 31))).toBe(31);
+            expect(adapter.getNumDaysInMonth(new FdDate(2017, 10, 31))).toBe(31);
+            expect(adapter.getNumDaysInMonth(new FdDate(2016, 2, 29))).toBe(29);
+            expect(adapter.getNumDaysInMonth(new FdDate(2017, 12, 31))).toBe(31);
+        });
+
         it('should return correct week number for a known date', () => {
             // FdDatetimeAdapter uses ISO week calculation.
             // Jan 1 2017 is a Sunday — ISO week 52 of 2016

@@ -275,6 +275,9 @@ export class FdDatetimeAdapter extends DatetimeAdapter<FdDate> {
     /** Get number of days in a month */
     getNumDaysInMonth(fdDate: FdDate): number {
         const date = this._createDateInstanceByFdDate(fdDate);
+        // Move to the first day before changing the month, otherwise days 29-31 overflow
+        // into the month after the next one (e.g. January 31 + 1 month = March 3).
+        date.setDate(1);
         date.setMonth(date.getMonth() + 1);
         date.setDate(0);
         return date.getDate();
