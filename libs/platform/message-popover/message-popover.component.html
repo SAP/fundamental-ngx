@@ -18,7 +18,7 @@
         </fd-popover-control>
         <div>
             <div fd-popover-body-header>
-                <div fd-bar barDesign="header" class="fd-bar--growing">
+                <div fd-bar barDesign="header" class="fd-bar--growing" role="group">
                     <div fd-bar-left>
                         @if (currentScreen === 'list') {
                             <fd-segmented-button
@@ -55,7 +55,14 @@
                         }
                     </div>
                     <div fd-bar-right>
-                        <button fd-button fdType="transparent" (click)="popover.close()" glyph="decline"></button>
+                        <button
+                            fd-button
+                            fdType="transparent"
+                            (click)="popover.close()"
+                            glyph="decline"
+                            [attr.aria-label]="('platformMessagePopover.closeButton' | fdTranslate)()"
+                            [title]="('platformMessagePopover.closeButton' | fdTranslate)()"
+                        ></button>
                     </div>
                 </div>
             </div>
