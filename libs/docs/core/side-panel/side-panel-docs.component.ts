@@ -9,6 +9,7 @@ import {
 } from '@fundamental-ngx/docs/shared';
 import { SidePanelBadgesExampleComponent } from './examples/side-panel-badges-example.component';
 import { SidePanelBasicExampleComponent } from './examples/side-panel-basic-example.component';
+import { SidePanelMobileExampleComponent } from './examples/side-panel-mobile-example.component';
 import { SidePanelOverflowExampleComponent } from './examples/side-panel-overflow-example.component';
 import { SidePanelResizableExampleComponent } from './examples/side-panel-resizable-example.component';
 import { SidePanelSingleActionExampleComponent } from './examples/side-panel-single-action-example.component';
@@ -23,6 +24,9 @@ const singleActionExampleTsCode = 'side-panel-single-action-example.component.ts
 
 const overflowExampleHtmlCode = 'side-panel-overflow-example.component.html';
 const overflowExampleTsCode = 'side-panel-overflow-example.component.ts';
+
+const mobileExampleHtmlCode = 'side-panel-mobile-example.component.html';
+const mobileExampleTsCode = 'side-panel-mobile-example.component.ts';
 
 const resizableExampleHtmlCode = 'side-panel-resizable-example.component.html';
 const resizableExampleTsCode = 'side-panel-resizable-example.component.ts';
@@ -41,7 +45,8 @@ const badgesExampleTsCode = 'side-panel-badges-example.component.ts';
         SidePanelSingleActionExampleComponent,
         SidePanelOverflowExampleComponent,
         SidePanelResizableExampleComponent,
-        SidePanelBadgesExampleComponent
+        SidePanelBadgesExampleComponent,
+        SidePanelMobileExampleComponent
     ]
 })
 export class SidePanelDocsComponent {
@@ -103,6 +108,17 @@ export class SidePanelDocsComponent {
             fileName: 'side-panel-badges-example',
             component: 'SidePanelBadgesExampleComponent',
             typescriptFileCode: getAssetFromModuleAssets(badgesExampleTsCode),
+            scssFileCode: getAssetFromModuleAssets(exampleScssCode)
+        }
+    ];
+
+    mobile: ExampleFile[] = [
+        {
+            language: 'html',
+            code: getAssetFromModuleAssets(mobileExampleHtmlCode),
+            fileName: 'side-panel-mobile-example',
+            component: 'SidePanelMobileExampleComponent',
+            typescriptFileCode: getAssetFromModuleAssets(mobileExampleTsCode),
             scssFileCode: getAssetFromModuleAssets(exampleScssCode)
         }
     ];

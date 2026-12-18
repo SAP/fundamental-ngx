@@ -83,3 +83,26 @@
     <fd-side-panel-badges-example></fd-side-panel-badges-example>
 </component-example>
 <code-example [exampleFiles]="badges"></code-example>
+
+<fd-docs-section-title id="mobile" componentName="side-panel"> Mobile </fd-docs-section-title>
+<description>
+    The side panel switches to the phone layout on its own while the window is narrower than
+    <code>[mobileBreakpoint]</code> (default <code>600</code> px, the phone range of
+    <code>ResponsiveBreakpoints</code>), and back when the window widens. Set <code>[mobileBreakpoint]="0"</code> to
+    turn the automatic switch off, or set <code>[mobile]="true"</code> (or the bare <code>mobile</code> attribute) to
+    force the phone layout at any width, as this example does inside its phone-sized frame. The action bar becomes a
+    horizontal tab bar at the bottom of the container: each tab shows the item's icon in a pill with its
+    <code>[label]</code> below it (clamped to two lines), four tabs fill the bar, fewer are centred and more scroll
+    horizontally. Use <code>ArrowLeft</code> / <code>ArrowRight</code> to move between tabs. Activating a tab opens its
+    content full screen above the bar, with a header showing the group label and a close button;
+    <code>Escape</code> closes it and returns focus to the tab. Scrolling the main content down hides the tab labels and
+    scrolling up shows them again. With a single item the bar is one full-row button with an up arrow and the item's
+    label, and the open panel's header shows a down arrow before the title to close it. In the phone layout
+    <code>[side]</code>, <code>[mode]</code> (always collapsed) and <code>[resizable]</code> are ignored, and there is
+    no overflow menu or nav arrow. Use the controls to switch between cozy and compact density and the single-action
+    variant.
+</description>
+<component-example>
+    <fd-side-panel-mobile-example></fd-side-panel-mobile-example>
+</component-example>
+<code-example [exampleFiles]="mobile"></code-example>

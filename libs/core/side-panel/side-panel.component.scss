@@ -638,6 +638,224 @@ $fd-side-panel-item-gap: 2rem;
         }
     }
 
+    // ── Mobile (fd-side-panel--mobile) ───────────────────────────────────────
+    // Closed state: a horizontal tab bar pinned below the main content (UI5 `sap.f.SidePanel`
+    // on phone). `side` has no effect: the region always follows main, whatever its DOM order,
+    // and the desktop --right/--left corner, border and indicator rules are neutralised.
+
+    &--mobile {
+        flex-direction: column;
+
+        .fd-side-panel__region {
+            order: 1;
+            inline-size: 100%;
+            block-size: auto;
+        }
+
+        .fd-side-panel__action-bar {
+            flex-direction: row;
+            // Top-aligned so a bar shorter than the tabs (labels hidden) clips the labels at the
+            // bottom, never the selection bar on the top edge.
+            align-items: flex-start;
+            inline-size: 100%;
+            block-size: auto;
+            padding: 0;
+            margin: 0;
+            gap: 0;
+            border: none;
+            border-radius: 0;
+            clip-path: none;
+            background: var(--sapGroup_ContentBackground, #fff);
+            box-shadow: var(--sapContent_FooterBorderShadow, 0 -0.125rem 0 0 var(--sapPageFooter_BorderColor, #d9d9d9));
+        }
+
+        .fd-side-panel__toolbar {
+            flex-direction: row;
+            min-inline-size: 0;
+            gap: 0;
+        }
+
+        .fd-side-panel__list {
+            flex-direction: row;
+            align-items: stretch;
+            gap: 0;
+            overflow: auto hidden;
+        }
+
+        .fd-side-panel__list--centered {
+            justify-content: center;
+        }
+
+        .fd-side-panel__action-container {
+            flex: 0 0 25%;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 0.875rem 0.125rem 0.4375rem;
+            gap: 0.4375rem;
+
+            // Selection bar (spec D) rotated to the top edge of the tab.
+            &::before {
+                inset-block: 0 auto;
+                inset-inline: 0;
+                inline-size: 100%;
+                block-size: 0.1875rem;
+                border-radius: 0 0 0.1875rem 0.1875rem;
+            }
+
+            &:has(.fd-side-panel__action):hover {
+                background: transparent;
+            }
+
+            // No focus ring after a tap or click (the tab keeps focus for the roving tabindex, but it is
+            // not `:focus-visible`). Keyboard focus keeps the ring, so the indicator stays visible (WCAG 2.4.7).
+            &.is-focused:not(:focus-visible)::after {
+                content: none;
+            }
+        }
+
+        .fd-side-panel__action {
+            inline-size: 2.875rem;
+            block-size: 2.375rem;
+            border-radius: 4rem;
+        }
+
+        .fd-side-panel__action-icon {
+            font-size: var(--sapFontHeader4Size, 1.25rem);
+        }
+
+        .fd-side-panel__action-label {
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            max-inline-size: 100%;
+            overflow: hidden;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            text-align: center;
+            font-size: var(--sapFontSmallSize, 0.75rem);
+            // Two lines fit the 6.125rem bar: 0.875 + 2.375 + 0.4375 + 2 × 1 + 0.4375 = 6.125rem.
+            line-height: 1rem;
+            font-weight: bold;
+            color: var(--sapTextColor, #32363a);
+        }
+    }
+
+    // Outranks the desktop `--right/--left.--open` bar rules (separator border, flush corners, clip)
+    // at (0,3,0). The `[dir='rtl']` clip-path rule (0,4,0) still wins its `clip-path`; it is harmless
+    // here because the bar's corners are already flush.
+    &--mobile.fd-side-panel--open .fd-side-panel__action-bar {
+        border: none;
+        border-radius: 0;
+        clip-path: none;
+    }
+
+    // Multi-action tab bar height (UI5 `html.sap-phone`). The single-action row keeps its own height.
+    &--mobile:not(.fd-side-panel--single-action) .fd-side-panel__action-bar {
+        block-size: 6.125rem;
+    }
+
+    &--mobile.is-compact:not(.fd-side-panel--single-action) .fd-side-panel__action-bar {
+        block-size: 5.5rem;
+    }
+
+    // Labels hidden after scrolling the main content down: the shorter bar clips the labels, which
+    // stay in the DOM (still `aria-hidden`; each tab keeps its `aria-label`). Placed after the shown
+    // heights (same specificity) so it wins, in compact too.
+    &--mobile.fd-side-panel--labels-hidden:not(.fd-side-panel--single-action) .fd-side-panel__action-bar {
+        block-size: 4.125rem;
+        overflow: hidden;
+    }
+
+    // The shorter bar still leaves the gap + bottom padding (0.875rem) below the pill, where the
+    // first label line would peek out: hide the labels outright, as UI5 does.
+    &--mobile.fd-side-panel--labels-hidden:not(.fd-side-panel--single-action) .fd-side-panel__action-label {
+        visibility: hidden;
+    }
+
+    &--mobile.fd-side-panel--labels-hidden.is-compact:not(.fd-side-panel--single-action) .fd-side-panel__action-bar {
+        block-size: 3.75rem;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        &--mobile .fd-side-panel__action-bar {
+            transition: block-size 0.15s;
+        }
+    }
+
+    &--mobile.is-compact {
+        // Outranks the desktop `.is-compact` 4rem bar width (same specificity, later in source).
+        .fd-side-panel__action-bar {
+            inline-size: 100%;
+        }
+
+        .fd-side-panel__action-container {
+            padding-inline: 0.125rem;
+        }
+
+        .fd-side-panel__action {
+            inline-size: 2.75rem;
+            block-size: 2rem;
+        }
+
+        .fd-side-panel__action-icon {
+            font-size: var(--sapFontHeader5Size, 1rem);
+        }
+
+        // Two lines fit the 5.5rem bar: 0.875 + 2 + 0.4375 + 2 × 0.875 + 0.4375 = 5.5rem.
+        .fd-side-panel__action-label {
+            line-height: 0.875rem;
+        }
+    }
+
+    // Single-action closed bar on phone (UI5 `sapFSPSingleItem`): the whole row is one button holding
+    // the arrow and the item label side by side (tap target + accessible name = the visible label).
+    // Placed after the `--mobile` / `--mobile.is-compact` rules (same 0,3,0 specificity) so it wins
+    // on source order over the 25 % tab `flex-basis`, the compact `padding-inline` and the compact
+    // 2rem `.is-compact .fd-side-panel__nav-arrow` size.
+    &--mobile .fd-side-panel__action-bar .fd-side-panel__nav-container {
+        flex: 1 1 100%;
+        min-inline-size: 0;
+        padding: 0;
+    }
+
+    &--mobile .fd-side-panel__action-bar .fd-side-panel__nav-arrow {
+        flex: 1 1 100%;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        inline-size: 100%;
+        block-size: auto;
+        min-inline-size: 0;
+        padding: 0.875rem 1rem;
+        gap: 0.75rem;
+        border-radius: 0;
+
+        // The bar clips its overflow, so keep the focus ring inside the row.
+        &:focus {
+            outline-offset: -0.125rem;
+        }
+
+        // No ring after a tap or click; keyboard focus keeps it (WCAG 2.4.7).
+        &:focus:not(:focus-visible) {
+            outline: none;
+        }
+
+        .fd-side-panel__action-label {
+            display: block;
+            min-inline-size: 0;
+            -webkit-line-clamp: unset;
+            text-align: start;
+            font-size: var(--sapFontSize, 0.875rem);
+            // One line: keep the button's line height, not the two-line tab label's.
+            line-height: inherit;
+            font-weight: normal;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+    }
+
     // ── Content panel ────────────────────────────────────────────────────────
     // The content panel is always an in-flow flex sibling that pushes the main content.
     // Width = expanded bar width − collapsed bar width so the total footprint
@@ -771,6 +989,125 @@ $fd-side-panel-item-gap: 2rem;
         padding: 1rem;
     }
 
+    // ── Mobile open state (fd-side-panel--mobile.fd-side-panel--open) ────────
+    // The region covers the host: content panel full screen on top, tab bar at the bottom.
+    // Placed after the desktop content-panel rules so it wins on source order; nested under
+    // the region to outrank `[dir='rtl'] .--right/--left:not(--single-action) .content-panel`
+    // (0,4,0) clip-path and `.--single-action.--right/--left .content-panel` (0,3,0) width.
+
+    &--mobile.fd-side-panel--open .fd-side-panel__region {
+        position: absolute;
+        inset: 0;
+        // Above main (an isolated stacking context) whatever the DOM order: side='left' puts the
+        // region before main, where main's positioned content would otherwise paint over it.
+        z-index: 1;
+        flex-direction: column;
+        block-size: auto;
+        background: var(--sapBackgroundColor, #f5f6f7);
+
+        .fd-side-panel__content-panel {
+            order: 0;
+            flex: 1 1 auto;
+            inline-size: 100%;
+            block-size: auto;
+            min-block-size: 0;
+            border: none;
+            border-radius: 0;
+            clip-path: none;
+            box-shadow: none;
+        }
+
+        // DOM order is bar → content for side='left'; force the bar to the bottom.
+        .fd-side-panel__action-bar {
+            order: 1;
+            flex-shrink: 0;
+        }
+
+        // Focus moves to the close button when the panel opens; show its ring for keyboard focus only.
+        .fd-side-panel__content-panel-close:focus:not(:focus-visible) {
+            outline: none;
+        }
+
+        .fd-side-panel__content-panel-header {
+            padding-block: 0.1875rem;
+            padding-inline: 1rem;
+            // Keeps the header 3.125rem high with the smaller close button below.
+            min-block-size: 3.125rem;
+            box-sizing: border-box;
+            background: var(--sapGroup_ContentBackground, #fff);
+            box-shadow: var(--sapContent_HeaderBorderShadow, var(--sapContent_HeaderShadow, 0 0.0625rem 0 0 #d9d9d9));
+        }
+
+        // Smaller than the bar's 2.75rem button so its focus ring (2px + 1px offset) keeps clear of
+        // the header's top and bottom edges instead of touching them.
+        .fd-side-panel__content-panel-close {
+            inline-size: 2.25rem;
+            block-size: 2.25rem;
+        }
+
+        // Single item: the whole header is the button and the chevron is decoration, so it has no
+        // hover colour of its own (the base close-button hover would otherwise paint it) and the
+        // focus ring belongs to the header.
+        .fd-side-panel__content-panel-close--decorative,
+        .fd-side-panel__content-panel-close--decorative:hover {
+            background: transparent;
+        }
+
+        .fd-side-panel__content-panel-header--toggle {
+            cursor: pointer;
+
+            &:focus {
+                outline: 0.125rem solid var(--sapContent_Selected_ForegroundColor, #0064d9);
+                outline-offset: -0.125rem;
+            }
+
+            &:focus:not(:focus-visible) {
+                outline: none;
+            }
+        }
+
+        // Offset by the close button + gap so the title is centred on the header, not the free space.
+        .fd-side-panel__content-panel-title {
+            margin-inline-start: calc(#{$fd-side-panel-action-size-cozy} + 0.5rem);
+            text-align: center;
+            font-size: var(--sapFontHeader6Size, 0.875rem);
+            color: var(--sapTextColor, #32363a);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+    }
+
+    &--mobile.fd-side-panel--open.is-compact .fd-side-panel__region {
+        .fd-side-panel__content-panel-header {
+            padding-block: 0.5rem;
+            min-block-size: 0;
+        }
+
+        .fd-side-panel__content-panel-close {
+            inline-size: $fd-side-panel-action-size-compact;
+            block-size: $fd-side-panel-action-size-compact;
+        }
+
+        .fd-side-panel__content-panel-title {
+            margin-inline-start: calc(#{$fd-side-panel-action-size-compact} + 0.5rem);
+        }
+    }
+
+    // Single action (UI5 phone `sapFSPSingleItem`): the down-arrow button sits before the title
+    // and the pair is centred, mirroring the closed bar (up arrow + label). No title offset.
+    // (0,5,0)+ to outrank the cozy and compact title offsets above.
+    &--mobile.fd-side-panel--open.fd-side-panel--single-action .fd-side-panel__region {
+        .fd-side-panel__content-panel-header {
+            justify-content: center;
+        }
+
+        .fd-side-panel__content-panel-title {
+            flex: 0 1 auto;
+            margin-inline-start: 0;
+        }
+    }
+
     // ── Main (page) content slot ──────────────────────────────────────────────
     // Projected `fd-side-panel-main`. The content panel is always in-flow
     // and pushes the main slot aside.
@@ -785,6 +1122,18 @@ $fd-side-panel-item-gap: 2rem;
         min-inline-size: 0;
         block-size: 100%;
         overflow: auto;
+    }
+
+    // Mobile: the main content is the scroll container, sized by the column flex (after the base
+    // rule above, same specificity, so it wins) — its `scroll` events drive hiding the tab labels.
+    &--mobile .fd-side-panel__main-container {
+        order: 0;
+        flex: 1 1 0;
+        block-size: auto;
+        min-block-size: 0;
+        overflow: hidden auto;
+        // Own stacking context: z-indexed content in main stays below the full-screen panel.
+        isolation: isolate;
     }
 }
 
