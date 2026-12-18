@@ -1,7 +1,7 @@
 import { InteractivityChecker } from '@angular/cdk/a11y';
 import { END, HOME, LEFT_ARROW, RIGHT_ARROW } from '@angular/cdk/keycodes';
 import { CdkPortalOutlet, DomPortal, PortalModule } from '@angular/cdk/portal';
-import { NgTemplateOutlet } from '@angular/common';
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import {
     AfterContentInit,
     AfterViewInit,
@@ -46,6 +46,12 @@ import {
 import { ShellbarBrandingComponent } from './shellbar-branding/shellbar-branding.component';
 import { ShellbarContextAreaComponent } from './shellbar-context-area/shellbar-context-area.component';
 import { FD_SHELLBAR_COMPONENT, FD_SHELLBAR_SEARCH_COMPONENT } from './tokens';
+
+/**
+ * Minimum free inline space, in px, for Search to expand inline in an automatically sized `l` / `xl` Shellbar.
+ * Strictly less than this value switches to the full-width replacement with Cancel; exactly this value stays inline.
+ */
+const SEARCH_INLINE_MIN_SPACE = 348;
 
 /**
  * The shellbar offers consistent, responsive navigation across all products and applications.
@@ -299,9 +305,7 @@ export class ShellbarComponent implements AfterContentInit, AfterViewInit, OnDes
             .pipe(takeUntilDestroyed(this._destroyRef))
             .subscribe((state) => {
                 if (!state.text) {
-                    this._showMobileSearch = false;
-                    this._actions?._setSearchVisibility(false);
-                    this._cd.detectChanges();
+                    this._closeMobileSearch();
                 }
             });
 
@@ -324,7 +328,7 @@ export class ShellbarComponent implements AfterContentInit, AfterViewInit, OnDes
 
     /** @hidden */
     get _hideAllComponents(): boolean {
-        return this._currentSize === 's' && this._showMobileSearch;
+        return this._usesSearchReplacement && this._showMobileSearch;
     }
 
     /** @hidden */
@@ -350,11 +354,17 @@ export class ShellbarComponent implements AfterContentInit, AfterViewInit, OnDes
     /** @hidden */
     private _breakpointSize: ShellbarSizes = 'm';
 
+    /** @hidden Free inline space for Search in the collapsed layout (px); Infinity = unknown. */
+    private _searchInlineSpace = Infinity;
+
     /** @hidden */
     private readonly _cd = inject(ChangeDetectorRef);
 
     /** @hidden */
     private readonly _ngZone = inject(NgZone);
+
+    /** @hidden */
+    private readonly _document = inject(DOCUMENT);
 
     /** @hidden */
     private readonly _destroyRef = inject(DestroyRef);
@@ -437,13 +447,6 @@ export class ShellbarComponent implements AfterContentInit, AfterViewInit, OnDes
         this.buttons?.forEach((button) => {
             button.nativeElement.classList.add('fd-shellbar__button');
         });
-    }
-
-    /** @hidden */
-    _closeMobileSearch(): void {
-        this._showMobileSearch = false;
-        this._actions?._setSearchVisibility(false);
-        this._cd.detectChanges();
     }
 
     /** @hidden */
@@ -578,6 +581,52 @@ export class ShellbarComponent implements AfterContentInit, AfterViewInit, OnDes
         }
     }
 
+    /**
+     * @hidden
+     * Size class rendered on `.fd-shellbar`. Renders `s` while the small-screen Search replacement is active,
+     * because fundamental-styles only shows the centre group and Cancel at `--s` (ShellbarSearchVisualSpec.pdf
+     * p.18, Responsiveness/Adaptive). Presentation only: never read this in logic; use `_currentSize`.
+     */
+    protected get renderedSize(): ShellbarSizes {
+        return this._hideAllComponents ? 's' : this._currentSize;
+    }
+
+    /** @hidden */
+    _closeMobileSearch(fromCancel = false): void {
+        if (!this._showMobileSearch && !this._actions?.showSearch) {
+            return;
+        }
+        // Focus is read before anything is destroyed. While the replacement is active the only focusable
+        // Shellbar elements are the Search field and Cancel, and both go away on close. Focus on `body` counts as
+        // "lost" only for the Cancel click: Safari and macOS Firefox do not focus a clicked button, so the
+        // click leaves focus on `body`. Overflow-driven and empty-submit closes never move focus from `body`.
+        const restoreFocus =
+            this._hideAllComponents && (this._focusIsInShellbar() || (fromCancel && this._focusIsLost()));
+        this._showMobileSearch = false;
+        this._actions?._setSearchVisibility(false);
+        this._cd.detectChanges();
+        if (restoreFocus) {
+            this._actions?.focusSearchEntryPoint();
+        }
+    }
+
+    /**
+     * @hidden
+     * Opens Search when it is collapsed, makes it visible and focuses its field.
+     * Opening goes through the actions' open path, which places Search inline or in the replacement.
+     */
+    private _openSearch(): void {
+        const search = this._searchComponent;
+        if (!search) {
+            return;
+        }
+        const actions = this._actions;
+        if (actions?._searchPortal && !actions.showSearch && !this._searchPortalOutlet?.hasAttached()) {
+            actions._setSearchVisibility(true);
+        }
+        search.focus();
+    }
+
     /** @hidden */
     private _resolveBrandingActivationTarget(): HTMLElement | null {
         const brandingElement = this._brandingElement?.nativeElement;
@@ -619,14 +668,17 @@ export class ShellbarComponent implements AfterContentInit, AfterViewInit, OnDes
 
             // Listen for global keyboard shortcuts
             const handleGlobalShortcut = (event: KeyboardEvent): void => {
-                // Shift+Ctrl/Cmd+F: Focus search
+                if (event.defaultPrevented) {
+                    return;
+                }
+                // Shift+Ctrl/Cmd+F: Open and focus search
                 if (event.shiftKey && (event.ctrlKey || event.metaKey) && (event.key === 'f' || event.key === 'F')) {
                     if (this.searchComponent) {
                         // Re-enter zone for focus changes
                         this._ngZone.run(() => {
                             event.preventDefault();
                             event.stopPropagation();
-                            this.searchComponent?.focus();
+                            this._openSearch();
                         });
                     }
                 }
@@ -672,9 +724,14 @@ export class ShellbarComponent implements AfterContentInit, AfterViewInit, OnDes
     /** @hidden */
     private _setSearchComponentListeners(): void {
         this._actions?.searchOpen.pipe(takeUntilDestroyed(this._destroyRef)).subscribe((showSearch) => {
+            if (showSearch) {
+                // The actions update their DOM after this emission, so the layout is still the collapsed one.
+                this._searchInlineSpace = this._measureSearchInlineSpace();
+            }
             this._showMobileSearch = showSearch;
+            this._syncSearchReplacement();
             this._cd.detectChanges();
-            if (this._currentSize !== 's') {
+            if (!this._usesSearchReplacement) {
                 return;
             }
 
@@ -685,6 +742,7 @@ export class ShellbarComponent implements AfterContentInit, AfterViewInit, OnDes
             }
         });
         this._currentSize$.pipe(distinctUntilChanged(), takeUntilDestroyed(this._destroyRef)).subscribe(() => {
+            this._syncSearchReplacement();
             if (!this._searchPortal) {
                 return;
             }
@@ -700,7 +758,10 @@ export class ShellbarComponent implements AfterContentInit, AfterViewInit, OnDes
         const size = this._currentSize$.value;
 
         // Search stays in shellbar at XL only if NO context areas exist
-        if ((size === 'xl' && this.contextAreas().length === 0) || (size === 's' && this._showMobileSearch)) {
+        if (
+            (size === 'xl' && this.contextAreas().length === 0) ||
+            (this._usesSearchReplacement && this._showMobileSearch)
+        ) {
             this._attachSearch();
         } else {
             this._detachSearch();
@@ -710,17 +771,121 @@ export class ShellbarComponent implements AfterContentInit, AfterViewInit, OnDes
     /** @hidden */
     private _setCurrentBreakpoint(): void {
         if (this._shellbar) {
-            this._handleOverflow();
-
+            // Moving Search between the inline and replacement outlets drops DOM focus.
+            const searchHadFocus = this._showMobileSearch && this._searchHasFocus();
+            // The overflow pass re-creates the overflow trigger, which drops focus from it.
+            const entryPointHadFocus = !!this._actions?.searchEntryPointHasFocus();
             const width = this._shellbar.nativeElement.getBoundingClientRect().width;
             const breakpoint = this._breakpoints.find((item) => width >= item.min && width < item.max + 1);
+            const sizeChanges = !!breakpoint && breakpoint.size !== this._currentSize;
+            if (sizeChanges && this._showMobileSearch) {
+                // The value was taken in another size's layout.
+                this._searchInlineSpace = Infinity;
+            }
+            const replacedBefore = this._usesSearchReplacement;
+            this._handleOverflow();
+            if (!this._showMobileSearch) {
+                this._searchInlineSpace = this._measureSearchInlineSpace();
+            }
 
-            if (breakpoint && breakpoint.size !== this._currentSize) {
+            if (breakpoint && sizeChanges) {
                 this._breakpointSize = breakpoint.size;
                 this._currentSize$.next(this._currentSize);
+            } else if (replacedBefore !== this._usesSearchReplacement && this._searchPortal) {
+                this._syncSearchReplacement();
+                this._placeSearch();
             }
             this._cd.detectChanges();
+
+            if (searchHadFocus && this._showMobileSearch && this._focusIsLost()) {
+                this._searchComponent?.focus();
+            }
+            if (entryPointHadFocus && this._focusIsLost()) {
+                this._actions?.focusSearchEntryPoint();
+            }
         }
+    }
+
+    /**
+     * @hidden
+     * Whether expanded Search is presented as the full-width replacement with Cancel.
+     * ShellbarSearchVisualSpec.pdf p.18 (Responsiveness/Adaptive) and the Shell Search Responsiveness interaction
+     * image: 348px available inline space required; < 348px triggers full-width replacement with Cancel.
+     * - `s` always uses the replacement.
+     * - A pinned `size` keeps its meaning: only `s` uses the replacement.
+     * - Auto `m` is "full screen (M, S)" and always uses the replacement.
+     * - Auto `l` / `xl` use it only when the free inline space is below SEARCH_INLINE_MIN_SPACE.
+     */
+    private get _usesSearchReplacement(): boolean {
+        if (this._currentSize === 's') {
+            return true;
+        }
+        if (this._size) {
+            return false;
+        }
+        if (this._currentSize === 'm') {
+            return true;
+        }
+        return this._searchSpaceRuleApplies && this._searchInlineSpace < SEARCH_INLINE_MIN_SPACE;
+    }
+
+    /** @hidden At `xl` without context areas Search is permanently in the centre outlet, so the rule does not apply. */
+    private get _searchSpaceRuleApplies(): boolean {
+        return (
+            !this._size && (this._currentSize === 'l' || (this._currentSize === 'xl' && this.contextAreas().length > 0))
+        );
+    }
+
+    /**
+     * @hidden
+     * Free space of the Shellbar row, in px, that inline Search could use: the row's content width minus the rendered
+     * product, context-area and actions groups and their gaps, plus the one gap that precedes the Search icon.
+     * Width-only arithmetic, so it does not depend on text direction. Read-only DOM access.
+     * Returns Infinity (unknown, keep inline) when the Shellbar is not laid out.
+     */
+    private _measureSearchInlineSpace(): number {
+        const host = this._shellbar?.nativeElement;
+        if (!host || !host.clientWidth) {
+            return Infinity;
+        }
+        const style = getComputedStyle(host);
+        const pixels = (value: string): number => parseFloat(value) || 0;
+        const gap = pixels(style.columnGap);
+        const items: Nullable<Element>[] = [
+            this._productGroup?.nativeElement,
+            ...this.contextAreas().flatMap((area) => area.contextAreaGroups?.map((group) => group.nativeElement) ?? []),
+            this._actions?._elRef.nativeElement
+        ];
+        const widths = items
+            .map((item) => item?.getBoundingClientRect().width ?? 0)
+            .filter((itemWidth) => itemWidth > 0);
+        const used = widths.reduce((sum, itemWidth) => sum + itemWidth, 0) + Math.max(widths.length - 1, 0) * gap;
+        return host.clientWidth - pixels(style.paddingInlineStart) - pixels(style.paddingInlineEnd) - used + gap;
+    }
+
+    /** @hidden */
+    private _syncSearchReplacement(): void {
+        if (this._actions) {
+            this._actions.setSearchReplacement(this._usesSearchReplacement);
+        }
+    }
+
+    /** @hidden */
+    private _searchHasFocus(): boolean {
+        const active = this._document.activeElement;
+        return !!active && !!this._searchComponent?.elementRef.nativeElement.contains(active);
+    }
+
+    /** @hidden True when nothing holds focus: `body`, no element, or an element that left the document. */
+    private _focusIsLost(): boolean {
+        const active = this._document.activeElement;
+        return !active || active === this._document.body || !active.isConnected;
+    }
+
+    /** @hidden */
+    private _focusIsInShellbar(): boolean {
+        const active = this._document.activeElement;
+        return !!active && this._shellbar.nativeElement.contains(active);
     }
 
     /** @hidden */
@@ -741,7 +906,12 @@ export class ShellbarComponent implements AfterContentInit, AfterViewInit, OnDes
                     this.branding.hideTitleIfNeeded();
                 }
                 if (this._showMobileSearch && this._actionsExceedShellbarWidth()) {
-                    this._closeMobileSearch();
+                    if (this._searchSpaceRuleApplies) {
+                        // No room for inline Search: present it as the replacement instead of closing it.
+                        this._searchInlineSpace = 0;
+                    } else {
+                        this._closeMobileSearch();
+                    }
                 }
             }
         }
