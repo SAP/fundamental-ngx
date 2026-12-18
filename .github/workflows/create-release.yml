@@ -17,6 +17,11 @@ env:
     NX_CLOUD_DISTRIBUTED_EXECUTION_AGENT_COUNT: 5
     NX_BRANCH: ${{ github.event.number || github.ref_name }}
 
+# Queue whole release runs (Nx agents included) so overlapping merges cannot race on the version commit and tag push.
+concurrency:
+    group: create-release-${{ github.ref }}
+    cancel-in-progress: false
+
 jobs:
     nx_agents:
         name: Nx Cloud Agent ${{ matrix.agent }}
@@ -31,7 +36,7 @@ jobs:
             matrix:
                 agent: [1, 2, 3, 4, 5]
         steps:
-            - uses: actions/checkout@v4.2.2
+            - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
               with:
                   fetch-depth: 1 # Shallow clone for agents (they don't need git history)
             - uses: ./.github/actions/nodejs
@@ -56,11 +61,12 @@ jobs:
             ghTag: ${{ steps.releaseTags.outputs.gh }}
         steps:
             - name: Fetch from origin repo
-              uses: actions/checkout@v4.2.2
+              uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
               with:
                   ref: ${{ env.IS_HOTFIX == 'true' && 'tmp_hotfix_branch' || 'main' }}
                   fetch-depth: 0
-                  token: ${{ secrets.GHACTIONS }}
+                  # Push credentials are added right before the push steps (GitHub App token).
+                  persist-credentials: false
 
             - name: Setup Node.js, dependencies, and caching
               uses: ./.github/actions/nodejs
@@ -70,8 +76,8 @@ jobs:
             - name: Setup git user
               uses: ./.github/actions/set-up-git
               with:
-                  name: ${{ secrets.GH_NAME }}
-                  email: ${{ secrets.GH_EMAIL }}
+                  name: sap-fundamental-release[bot]
+                  email: 370717761+sap-fundamental-release[bot]@users.noreply.github.com
 
             # npm 11.5.0+ auto-detects OIDC in GitHub Actions and handles trusted publishing.
             # The bundled npm 10.x doesn't support this, so we upgrade.
@@ -210,6 +216,20 @@ jobs:
               run: |
                   git tag -a "v${{ steps.bumpVersion.outputs.newVersion }}" -m "v${{ steps.bumpVersion.outputs.newVersion }}"
 
+            # Installation tokens expire after 1 hour, so create it right before the first push.
+            - name: Create GitHub App token
+              id: appToken
+              uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+              with:
+                  client-id: ${{ secrets.RELEASE_APP_CLIENT_ID }}
+                  private-key: ${{ secrets.RELEASE_APP_KEY }}
+                  repositories: fundamental-ngx
+
+            - name: Configure push credentials
+              env:
+                  APP_TOKEN: ${{ steps.appToken.outputs.token }}
+              run: git remote set-url origin "https://x-access-token:${APP_TOKEN}@github.com/${{ github.repository }}.git"
+
             # Push both the commit and tags to the repository
             # This will NOT trigger the workflow again due to [ci skip] in commit message
             - name: Push changes and tags
@@ -226,7 +246,7 @@ jobs:
               uses: ./.github/actions/generate-conventional-release-notes
 
             - name: Create Release
-              uses: ncipollo/release-action@v1.16.0
+              uses: ncipollo/release-action@440c8c1cb0ed28b9f43e4d1d670870f059653174 # v1.16.0
               with:
                   prerelease: ${{ steps.bumpVersion.outputs.isPrerelease }}
                   tag: v${{ steps.bumpVersion.outputs.newVersion }}
@@ -269,7 +289,7 @@ jobs:
         if: ${{ needs.create_release.outputs.npmTag == 'latest' }}
         steps:
             - name: Checkout
-              uses: actions/checkout@v4.2.2
+              uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
               with:
                   ref: main # always fetch from main branch
                   token: ${{ secrets.GHACTIONS }}
@@ -298,7 +318,7 @@ jobs:
         permissions:
             contents: read
         steps:
-            - uses: actions/checkout@v4.2.2
+            - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
               with:
                   fetch-depth: 1
             - name: Stop all running agents for this CI run
