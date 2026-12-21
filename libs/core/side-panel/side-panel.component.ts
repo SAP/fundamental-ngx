@@ -23,8 +23,7 @@ import {
     viewChildren,
     ViewEncapsulation
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { ResponsiveBreakpoints, RtlService, ViewportSizeObservable } from '@fundamental-ngx/cdk/utils';
+import { ResponsiveBreakpoints, RtlService } from '@fundamental-ngx/cdk/utils';
 import { ContentDensityObserver, contentDensityObserverProviders } from '@fundamental-ngx/core/content-density';
 import { IconComponent } from '@fundamental-ngx/core/icon';
 import {
@@ -38,6 +37,7 @@ import {
 import { ResizeSplitterComponent } from '@fundamental-ngx/core/resize-splitter';
 import { resolveTranslationSignal } from '@fundamental-ngx/i18n';
 import { SidePanelBadgeAnimation, SidePanelItemComponent } from './side-panel-item.component';
+import { labelsHiddenAfterScroll } from './side-panel-scroll';
 
 /** Edge the side panel is anchored to. */
 export type SidePanelSide = 'left' | 'right';
@@ -75,6 +75,7 @@ const COLLAPSED_BAR_WIDTH_COMPACT_REM = 4.0;
 const WIDTH_CYCLE_STEPS = 3;
 /** Mobile: at most one hide/show-labels decision per this many ms of main-content scrolling. */
 const MOBILE_SCROLL_THROTTLE_MS = 100;
+/** Mobile: scroll events this many ms after opening or closing the panel are layout shifts, not the user scrolling. */
 const MOBILE_PANEL_TOGGLE_SETTLE_MS = 300;
 
 /** Default delay (ms) before an activated item's attention indicator is cleared. */
@@ -207,14 +208,14 @@ export class SidePanelComponent {
     /**
      * Forces the mobile layout: a horizontal tab bar at the bottom and the content full screen above it.
      * Ignores `side`, `mode` and `resizable`. The panel also switches to the mobile layout on its own
-     * while the window is narrower than `mobileBreakpoint`; set this to keep it mobile at any width.
+     * while its container is narrower than `mobileBreakpoint`; set this to keep it mobile at any width.
      */
     readonly mobile = input(false, { transform: booleanAttribute });
 
     /**
-     * Window width in px below which the panel uses the mobile layout automatically. Defaults to
-     * `600` (`ResponsiveBreakpoints.S` from `@fundamental-ngx/cdk/utils`, the phone range).
-     * Set to `0` to disable the automatic switch.
+     * Container width in px below which the panel uses the mobile layout automatically. The container is
+     * the side panel's parent element. Defaults to `600` (`ResponsiveBreakpoints.S` from
+     * `@fundamental-ngx/cdk/utils`, the phone range). Set to `0` to disable the automatic switch.
      */
     readonly mobileBreakpoint = input<number, number | string>(ResponsiveBreakpoints.S, {
         transform: numberAttribute
@@ -223,8 +224,15 @@ export class SidePanelComponent {
     /** @hidden Projected side panel items (content groups). */
     protected readonly items = contentChildren(SidePanelItemComponent);
 
-    /** @hidden Whether the mobile layout is rendered: forced by `mobile`, or the window is below `mobileBreakpoint`. */
-    protected readonly isMobile = computed(() => this.mobile() || this._viewportWidth() < this.mobileBreakpoint());
+    /**
+     * @hidden Whether the mobile layout is rendered: forced by `mobile`, or the container is below
+     * `mobileBreakpoint`. A width of 0 means "not measured yet" (before the first render, on the server
+     * or with the container hidden) and keeps the desktop layout.
+     */
+    protected readonly isMobile = computed(() => {
+        const width = this._containerWidth();
+        return this.mobile() || (width > 0 && width < this.mobileBreakpoint());
+    });
 
     /** @hidden Display mode actually rendered: `mode` is ignored (never written) in mobile, which is always collapsed. */
     protected readonly effectiveMode = computed<SidePanelMode>(() => (this.isMobile() ? 'collapsed' : this.mode()));
@@ -515,9 +523,6 @@ export class SidePanelComponent {
     /** @hidden Width of the panel's container; changes re-measure the percentage-based resize bounds. */
     private readonly _containerWidth = signal(0);
 
-    /** @hidden Current window width (throttled), drives the automatic mobile layout. */
-    private readonly _viewportWidth = toSignal(inject(ViewportSizeObservable), { initialValue: Infinity });
-
     private readonly _rtlService = inject(RtlService, { optional: true });
     private readonly _isRtl = computed(() => this._rtlService?.rtl() ?? false);
 
@@ -603,6 +608,23 @@ export class SidePanelComponent {
             }
         });
 
+        // The active item was removed (e.g. the items changed): close the panel instead of leaving it open
+        // with an empty header and body. Only an item that was there and is gone counts, so an `activeItem`
+        // set before its item renders (e.g. items loaded later) is kept.
+        let previousActive = untracked(() => ({ id: this.activeItem(), found: !!this._activeItem() }));
+        effect(() => {
+            const id = this.activeItem();
+            const found = !!this._activeItem();
+            const removed = id !== null && id === previousActive.id && previousActive.found && !found;
+            previousActive = { id, found };
+            if (removed) {
+                untracked(() => {
+                    this.open.set(false);
+                    this.activeItem.set(null);
+                });
+            }
+        });
+
         // Mobile (multiple items): scrolling the main content down hides the tab labels, scrolling up
         // or reaching the top shows them again. The first scroll event schedules
         // one decision MOBILE_SCROLL_THROTTLE_MS later from the position it captured; events in that
@@ -623,9 +645,6 @@ export class SidePanelComponent {
                 }
                 const scrollTop = main.scrollTop;
                 const duringPanelToggle = Date.now() < this._panelToggleSettlesAt;
-                // Hiding the labels shortens the bar, so the scroll container grows and a position at
-                // the very end is clamped back up. That clamp is a layout effect, not the user scrolling
-                // up: reading it as "up" would show the labels, regrow the bar and start the cycle again.
                 const pinnedAtEnd =
                     scrollTop >= main.scrollHeight - main.clientHeight - 1 && main.scrollHeight > main.clientHeight;
                 pendingDecision = setTimeout(() => {
@@ -636,17 +655,11 @@ export class SidePanelComponent {
                         lastScrollTop = main.scrollTop;
                         return;
                     }
-                    if (scrollTop <= 0) {
-                        // Covers iOS overscroll bounce at the top.
-                        this._mobileLabelsHidden.set(false);
-                    } else if (scrollTop < lastScrollTop && pinnedAtEnd) {
-                        // Still at the end after the layout shift: keep the current state.
-                    } else if (scrollTop > lastScrollTop) {
-                        this._mobileLabelsHidden.set(true);
-                    } else if (scrollTop < lastScrollTop) {
-                        this._mobileLabelsHidden.set(false);
-                    }
+                    const hidden = labelsHiddenAfterScroll(lastScrollTop, scrollTop, pinnedAtEnd);
                     lastScrollTop = scrollTop;
+                    if (hidden !== null) {
+                        this._mobileLabelsHidden.set(hidden);
+                    }
                 }, MOBILE_SCROLL_THROTTLE_MS);
             };
             this._ngZone.runOutsideAngular(() => main.addEventListener('scroll', onScroll, { passive: true }));
@@ -736,10 +749,16 @@ export class SidePanelComponent {
             }
         });
 
-        // Track the container width so percentage-based bounds stay fresh when it resizes.
+        // Track the container width: it drives the automatic mobile layout and keeps the percentage-based
+        // resize bounds fresh. Read once up front so a narrow container is mobile before the observer's
+        // first (asynchronous) callback. Browser only: afterNextRender does not run on the server.
         afterNextRender(() => {
             const container = this._elementRef.nativeElement.parentElement;
-            if (!container || typeof ResizeObserver === 'undefined') {
+            if (!container) {
+                return;
+            }
+            this._containerWidth.set(container.clientWidth);
+            if (typeof ResizeObserver === 'undefined') {
                 return;
             }
             const observer = new ResizeObserver(() => this._containerWidth.set(container.clientWidth));

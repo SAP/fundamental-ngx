@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CheckboxComponent } from '@fundamental-ngx/core/checkbox';
 import { ContentDensityDirective } from '@fundamental-ngx/core/content-density';
@@ -19,7 +19,6 @@ interface MobileExampleItem {
     selector: 'fd-side-panel-mobile-example',
     templateUrl: './side-panel-mobile-example.component.html',
     styleUrl: './side-panel.component.scss',
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [SidePanelModule, ContentDensityDirective, RadioButtonComponent, CheckboxComponent, FormsModule]
 })
 export class SidePanelMobileExampleComponent {

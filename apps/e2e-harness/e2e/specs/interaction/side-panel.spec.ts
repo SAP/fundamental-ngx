@@ -323,3 +323,27 @@ cspTest.describe('core/side-panel — mobile under strict CSP', () => {
             .toBeGreaterThan(0);
     });
 });
+
+test.describe('core/side-panel — automatic mobile layout', () => {
+    test('follows the container width, not the window', async ({ page, goto }) => {
+        await page.setViewportSize({ width: 1280, height: 900 });
+        await goto('core/side-panel/basic');
+
+        const panel = page.locator('fd-side-panel').first();
+        const setContainerWidth = (width: string): Promise<void> =>
+            panel.evaluate((element, value) => {
+                (element.parentElement as HTMLElement).style.width = value;
+            }, width);
+
+        // Wide window, wide container: desktop.
+        await expect(panel).not.toHaveClass(/fd-side-panel--mobile/);
+
+        // Wide window, narrow container: mobile.
+        await setContainerWidth('400px');
+        await expect(panel).toHaveClass(/fd-side-panel--mobile/);
+
+        // The container widens again: back to desktop.
+        await setContainerWidth('900px');
+        await expect(panel).not.toHaveClass(/fd-side-panel--mobile/);
+    });
+});

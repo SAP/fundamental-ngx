@@ -664,7 +664,7 @@ $fd-side-panel-item-gap: 2rem;
             border-radius: 0;
             clip-path: none;
             background: var(--sapGroup_ContentBackground, #fff);
-            box-shadow: var(--sapContent_FooterBorderShadow, 0 -0.125rem 0 0 var(--sapPageFooter_BorderColor, #d9d9d9));
+            box-shadow: 0 -0.0625rem 0 0 var(--sapGroup_ContentBorderColor, #d9d9d9);
         }
 
         .fd-side-panel__toolbar {
@@ -1044,7 +1044,8 @@ $fd-side-panel-item-gap: 2rem;
             min-block-size: 3.125rem;
             box-sizing: border-box;
             background: var(--sapGroup_ContentBackground, #fff);
-            box-shadow: var(--sapContent_HeaderBorderShadow, var(--sapContent_HeaderShadow, 0 0.0625rem 0 0 #d9d9d9));
+            // Inset so the line stays inside the header, clear of the body's focus ring.
+            box-shadow: inset 0 -0.0625rem 0 0 var(--sapGroup_ContentBorderColor, #d9d9d9);
         }
 
         // Smaller than the bar's 2.75rem button so its focus ring (2px + 1px offset) keeps clear of
@@ -1087,12 +1088,12 @@ $fd-side-panel-item-gap: 2rem;
         }
     }
 
-    // Leaves room for the tab bar's 0.125rem upward separator shadow, which would hide the body's
+    // Leaves room for the tab bar's 0.0625rem upward separator shadow, which would hide the body's
     // focus ring. Not needed for single-action (bar hidden while open).
     &--mobile.fd-side-panel--open:not(.fd-side-panel--single-action)
         .fd-side-panel__region
         .fd-side-panel__content-panel {
-        margin-block-end: 0.125rem;
+        margin-block-end: 0.0625rem;
     }
 
     &--mobile.fd-side-panel--open.is-compact .fd-side-panel__region {

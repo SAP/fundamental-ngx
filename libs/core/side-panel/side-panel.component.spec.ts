@@ -2,9 +2,8 @@ import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { RtlService, ViewportSizeObservable } from '@fundamental-ngx/cdk/utils';
+import { RtlService } from '@fundamental-ngx/cdk/utils';
 import { MenuComponent } from '@fundamental-ngx/core/menu';
-import { BehaviorSubject } from 'rxjs';
 import { SidePanelContentDirective } from './side-panel-content.directive';
 import { SidePanelBadgeAnimation, SidePanelItemComponent } from './side-panel-item.component';
 import { SidePanelMainComponent } from './side-panel-main.component';
@@ -1318,6 +1317,7 @@ function mobileItems(count: number): { id: string; icon: string; label: string; 
     template: `
         <fd-side-panel
             ariaLabel="Groups"
+            toggleShortcut
             [mobile]="mobile()"
             [resizable]="resizable()"
             [(mode)]="mode"
@@ -1399,11 +1399,13 @@ describe('SidePanelComponent — mobile', () => {
     it('keeps all items visible in mobile even when the measured bar height is too small', () => {
         host.mobile.set(true);
         fixture.detectChanges();
+        // jsdom has no layout: feed the measurements a too-short desktop bar would produce.
         const panel = fixture.debugElement.query(By.directive(SidePanelComponent)).componentInstance as any;
         (panel._availBarHeight as any).set(100);
         (panel._itemContainerH as any).set(60);
         fixture.detectChanges();
-        expect(panel.visibleItemCount()).toBe(4);
+        expect(getOptions(fixture)).toHaveLength(4);
+        expect(fixture.nativeElement.querySelector('.fd-side-panel__overflow-toggle')).toBeNull();
     });
 
     it('ignores the nav arrow toggle in multi-action mobile', () => {
@@ -1411,9 +1413,10 @@ describe('SidePanelComponent — mobile', () => {
         host.open.set(true);
         host.activeItem.set('item-1');
         fixture.detectChanges();
-        const panel = fixture.debugElement.query(By.directive(SidePanelComponent)).componentInstance as any;
-
-        panel.toggleNavArrow();
+        // There is no nav arrow in multi-action mobile; the expand/collapse shortcut is the only way to toggle.
+        document.dispatchEvent(
+            new KeyboardEvent('keydown', { key: 'P', code: 'KeyP', shiftKey: true, ctrlKey: true, bubbles: true })
+        );
         fixture.detectChanges();
 
         expect(host.mode()).toBe('collapsed');
@@ -1425,11 +1428,60 @@ describe('SidePanelComponent — mobile', () => {
         host.mode.set('expanded');
         host.mobile.set(true);
         fixture.detectChanges();
-        const panel = fixture.debugElement.query(By.directive(SidePanelComponent)).componentInstance as any;
 
-        panel.onEscape(new Event('keydown', { cancelable: true }));
+        fixture.nativeElement
+            .querySelector('fd-side-panel')
+            .dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+        fixture.detectChanges();
 
         expect(host.mode()).toBe('expanded');
+    });
+
+    it('closes the panel when the open item is removed, e.g. when only one item is left', () => {
+        host.mobile.set(true);
+        fixture.detectChanges();
+        getOptions(fixture)[2].click();
+        fixture.detectChanges();
+        expect(host.activeItem()).toBe('item-3');
+
+        host.items.set(mobileItems(1));
+        fixture.detectChanges();
+        fixture.detectChanges();
+
+        expect(host.open()).toBe(false);
+        expect(host.activeItem()).toBeNull();
+        expect(fixture.nativeElement.querySelector('.fd-side-panel__content-panel')).toBeNull();
+    });
+
+    it('closes the panel when the open item is removed on desktop', () => {
+        getOptions(fixture)[1].click();
+        fixture.detectChanges();
+        expect(host.open()).toBe(true);
+
+        host.items.set(mobileItems(4).filter((item) => item.id !== 'item-2'));
+        fixture.detectChanges();
+        fixture.detectChanges();
+
+        expect(host.open()).toBe(false);
+        expect(host.activeItem()).toBeNull();
+        expect(fixture.nativeElement.querySelector('.fd-side-panel__content-panel')).toBeNull();
+    });
+
+    it('keeps an active item that is set before its item renders', () => {
+        host.items.set([]);
+        host.activeItem.set('item-2');
+        host.open.set(true);
+        fixture.detectChanges();
+
+        host.items.set(mobileItems(4));
+        fixture.detectChanges();
+        fixture.detectChanges();
+
+        expect(host.activeItem()).toBe('item-2');
+        expect(host.open()).toBe(true);
+        expect(fixture.nativeElement.querySelector('.fd-side-panel__content-panel-title')?.textContent?.trim()).toBe(
+            'Two'
+        );
     });
 
     it('keeps the open item and restores mode when mobile toggles', () => {
@@ -1438,9 +1490,8 @@ describe('SidePanelComponent — mobile', () => {
 
         host.mobile.set(true);
         fixture.detectChanges();
-        const panel = fixture.debugElement.query(By.directive(SidePanelComponent)).componentInstance as any;
         // Activating an item on desktop collapses an expanded bar; in mobile `mode` must not be written.
-        panel.activate(panel.items()[1], 1);
+        getOptions(fixture)[1].click();
         fixture.detectChanges();
         expect(host.activeItem()).toBe('item-2');
         expect(host.open()).toBe(true);
@@ -2056,22 +2107,13 @@ describe('SidePanelComponent — mobile', () => {
         });
 
         it('clears the pending decision when leaving mobile before it fires', () => {
-            // Leaving mobile itself schedules unrelated framework timers, so measure that cost without a
-            // pending scroll decision first and require the same cost with one (i.e. the pending timer is cleared).
-            const beforeControl = jest.getTimerCount();
+            // Scrolling down schedules a "hide" decision. Leave mobile before it fires, then come back:
+            // a decision that was not cleared would fire now and hide the labels.
+            scrollTo(200);
             host.mobile.set(false);
             fixture.detectChanges();
-            const leaveCost = jest.getTimerCount() - beforeControl;
             host.mobile.set(true);
             fixture.detectChanges();
-
-            const baseline = jest.getTimerCount();
-            scrollTo(200);
-            expect(jest.getTimerCount()).toBe(baseline + 1);
-
-            host.mobile.set(false);
-            fixture.detectChanges();
-            expect(jest.getTimerCount()).toBe(baseline + leaveCost);
 
             jest.advanceTimersByTime(100);
             fixture.detectChanges();
@@ -2114,10 +2156,11 @@ describe('SidePanelComponent — mobile', () => {
             host.mobile.set(false);
             fixture.detectChanges();
 
-            // Other (framework) timers may be pending; the scroll itself must not schedule a decision.
-            const pendingTimers = jest.getTimerCount();
-            scrollTo(200);
-            expect(jest.getTimerCount()).toBe(pendingTimers);
+            // A scroll on desktop must not reach the old listener: come back to mobile before its
+            // decision would fire, so a leaked listener would hide the labels.
+            scrollTo(400);
+            host.mobile.set(true);
+            fixture.detectChanges();
             jest.advanceTimersByTime(100);
             fixture.detectChanges();
             expect(hostEl().classList).not.toContain(LABELS_HIDDEN);
@@ -2154,15 +2197,17 @@ describe('SidePanelComponent — mobile RTL', () => {
 
 @Component({
     template: `
-        <fd-side-panel [mobile]="mobile()" [mobileBreakpoint]="breakpoint()">
-            <fd-side-panel-main>Main</fd-side-panel-main>
-            <fd-side-panel-item id="item-1" icon="filter" label="One">
-                <ng-template fdSidePanelContent>One content</ng-template>
-            </fd-side-panel-item>
-            <fd-side-panel-item id="item-2" icon="sort" label="Two">
-                <ng-template fdSidePanelContent>Two content</ng-template>
-            </fd-side-panel-item>
-        </fd-side-panel>
+        <div class="test-container">
+            <fd-side-panel [mobile]="mobile()" [mobileBreakpoint]="breakpoint()">
+                <fd-side-panel-main>Main</fd-side-panel-main>
+                <fd-side-panel-item id="item-1" icon="filter" label="One">
+                    <ng-template fdSidePanelContent>One content</ng-template>
+                </fd-side-panel-item>
+                <fd-side-panel-item id="item-2" icon="sort" label="Two">
+                    <ng-template fdSidePanelContent>Two content</ng-template>
+                </fd-side-panel-item>
+            </fd-side-panel>
+        </div>
     `,
     imports: [SidePanelComponent, SidePanelMainComponent, SidePanelItemComponent, SidePanelContentDirective]
 })
@@ -2171,77 +2216,147 @@ class BreakpointTestHostComponent {
     readonly breakpoint = signal<number | string>(600);
 }
 
+/**
+ * jsdom has no layout and no ResizeObserver: stub the container's `clientWidth` and install a
+ * ResizeObserver whose callbacks run when the test "resizes" the container.
+ */
+function mockContainerWidth(initialWidth: number): { resize: (width: number) => void; restore: () => void } {
+    let width = initialWidth;
+    const callbacks: ResizeObserverCallback[] = [];
+    const original = (globalThis as { ResizeObserver?: typeof ResizeObserver }).ResizeObserver;
+    (globalThis as { ResizeObserver?: unknown }).ResizeObserver = class {
+        constructor(callback: ResizeObserverCallback) {
+            callbacks.push(callback);
+        }
+        observe(): void {}
+        unobserve(): void {}
+        disconnect(): void {}
+    };
+    const widthSpy = jest.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(function (
+        this: HTMLElement
+    ) {
+        return this.classList.contains('test-container') ? width : 0;
+    });
+    return {
+        resize: (next: number) => {
+            width = next;
+            callbacks.forEach((callback) => callback([], {} as ResizeObserver));
+        },
+        restore: () => {
+            widthSpy.mockRestore();
+            (globalThis as { ResizeObserver?: unknown }).ResizeObserver = original;
+        }
+    };
+}
+
 describe('SidePanelComponent — automatic mobile breakpoint', () => {
     let fixture: ComponentFixture<BreakpointTestHostComponent>;
     let host: BreakpointTestHostComponent;
-    let viewportWidth: BehaviorSubject<number>;
+    let container: ReturnType<typeof mockContainerWidth>;
 
     const panelEl = (): HTMLElement => fixture.nativeElement.querySelector('fd-side-panel');
     const isMobile = (): boolean => panelEl().classList.contains('fd-side-panel--mobile');
+    const resize = (width: number): void => {
+        container.resize(width);
+        fixture.detectChanges();
+    };
 
-    beforeEach(() => {
-        viewportWidth = new BehaviorSubject(1024);
-        TestBed.configureTestingModule({
-            imports: [BreakpointTestHostComponent],
-            providers: [{ provide: ViewportSizeObservable, useValue: viewportWidth }]
-        });
+    const create = (initialWidth: number): void => {
+        container = mockContainerWidth(initialWidth);
+        TestBed.configureTestingModule({ imports: [BreakpointTestHostComponent] });
         fixture = TestBed.createComponent(BreakpointTestHostComponent);
         host = fixture.componentInstance;
         fixture.detectChanges();
-    });
+        // The container is measured after the first render; the app renders that change in the same tick,
+        // the test fixture needs a second pass.
+        fixture.detectChanges();
+    };
+
+    afterEach(() => container.restore());
 
     it('uses the desktop layout at and above the default 600px breakpoint', () => {
+        create(1024);
         expect(isMobile()).toBe(false);
-        viewportWidth.next(600);
-        fixture.detectChanges();
+        resize(600);
         expect(isMobile()).toBe(false);
     });
 
-    it('switches to the mobile layout below 600px and back when the window widens', () => {
-        viewportWidth.next(599);
-        fixture.detectChanges();
+    it('switches to the mobile layout below 600px and back when the container widens', () => {
+        create(1024);
+        resize(599);
         expect(isMobile()).toBe(true);
         expect(fixture.nativeElement.querySelector('ul[role=menubar]')?.getAttribute('aria-orientation')).toBe(
             'horizontal'
         );
 
-        viewportWidth.next(800);
-        fixture.detectChanges();
+        resize(800);
+        expect(isMobile()).toBe(false);
+    });
+
+    it('starts in the mobile layout when the container is already narrow', () => {
+        create(400);
+        expect(isMobile()).toBe(true);
+    });
+
+    it('keeps the desktop layout while the container has no width (hidden or not measured)', () => {
+        create(0);
         expect(isMobile()).toBe(false);
     });
 
     it('honours a custom breakpoint, also given as a string', () => {
+        create(1024);
         host.breakpoint.set('1000');
-        viewportWidth.next(900);
-        fixture.detectChanges();
+        resize(900);
         expect(isMobile()).toBe(true);
     });
 
     it('never switches automatically when the breakpoint is 0', () => {
+        create(1024);
         host.breakpoint.set(0);
-        viewportWidth.next(320);
-        fixture.detectChanges();
+        resize(320);
         expect(isMobile()).toBe(false);
     });
 
     it('stays mobile at any width when mobile is forced', () => {
+        create(1024);
         host.mobile.set(true);
-        viewportWidth.next(1920);
-        fixture.detectChanges();
+        resize(1920);
         expect(isMobile()).toBe(true);
     });
 
-    it('keeps the open item open when the window crosses the breakpoint', () => {
+    it('keeps the open item open when the container crosses the breakpoint', () => {
+        create(1024);
         fixture.nativeElement.querySelectorAll('li[role=menuitem]')[1].click();
         fixture.detectChanges();
         expect(fixture.nativeElement.querySelector('.fd-side-panel__content-panel')).not.toBeNull();
 
-        viewportWidth.next(400);
-        fixture.detectChanges();
+        resize(400);
         expect(isMobile()).toBe(true);
         expect(fixture.nativeElement.querySelector('.fd-side-panel__content-panel-title')?.textContent?.trim()).toBe(
             'Two'
         );
+    });
+});
+
+describe('SidePanelComponent — server rendering', () => {
+    const serverMode = globalThis as { ngServerMode?: boolean };
+    let container: ReturnType<typeof mockContainerWidth>;
+
+    afterEach(() => {
+        delete serverMode.ngServerMode;
+        container.restore();
+    });
+
+    it('renders the desktop layout without measuring the container', () => {
+        // A container narrow enough to switch a browser to mobile; on the server it is never measured.
+        container = mockContainerWidth(300);
+        serverMode.ngServerMode = true;
+        TestBed.configureTestingModule({ imports: [BreakpointTestHostComponent] });
+        const fixture = TestBed.createComponent(BreakpointTestHostComponent);
+        fixture.detectChanges();
+        fixture.detectChanges();
+
+        expect(fixture.nativeElement.querySelector('fd-side-panel').classList).not.toContain('fd-side-panel--mobile');
     });
 });
 
