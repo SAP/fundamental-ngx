@@ -33,7 +33,17 @@
                 [badge]="item.badge ?? null"
             >
                 <ng-template fdSidePanelContent>
-                    <div class="side-panel-example__panel-body">{{ item.label }} content</div>
+                    <div class="side-panel-example__panel-body">
+                        {{ item.label }} content
+                        <!-- Long enough to scroll, so the body can take keyboard focus. -->
+                        @for (paragraph of panelParagraphs; track paragraph) {
+                            <p>
+                                {{ paragraph }}. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod
+                                tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis
+                                nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+                            </p>
+                        }
+                    </div>
                 </ng-template>
             </fd-side-panel-item>
         }

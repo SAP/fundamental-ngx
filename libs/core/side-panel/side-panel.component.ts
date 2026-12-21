@@ -73,7 +73,7 @@ const COLLAPSED_BAR_WIDTH_COZY_REM = 4.25;
 const COLLAPSED_BAR_WIDTH_COMPACT_REM = 4.0;
 /** Number of steps in the double-click width cycle (default → max → min → default). */
 const WIDTH_CYCLE_STEPS = 3;
-/** Mobile: at most one hide/show-labels decision per this many ms of main-content scrolling (UI5 `_handleScroll`). */
+/** Mobile: at most one hide/show-labels decision per this many ms of main-content scrolling. */
 const MOBILE_SCROLL_THROTTLE_MS = 100;
 const MOBILE_PANEL_TOGGLE_SETTLE_MS = 300;
 
@@ -213,7 +213,7 @@ export class SidePanelComponent {
 
     /**
      * Window width in px below which the panel uses the mobile layout automatically. Defaults to
-     * `600` (`ResponsiveBreakpoints.S`, the phone range of UI5 and `@fundamental-ngx/cdk/utils`).
+     * `600` (`ResponsiveBreakpoints.S` from `@fundamental-ngx/cdk/utils`, the phone range).
      * Set to `0` to disable the automatic switch.
      */
     readonly mobileBreakpoint = input<number, number | string>(ResponsiveBreakpoints.S, {
@@ -251,7 +251,7 @@ export class SidePanelComponent {
     });
 
     /**
-     * @hidden Mobile single item: the whole open header is one button that closes the panel (UI5 phone),
+     * @hidden Mobile single item: the whole open header is one button that closes the panel,
      * with the chevron as plain decoration rather than a second focus stop.
      */
     protected readonly headerIsToggle = computed(() => this.isMobile() && this.isSingleAction());
@@ -301,7 +301,7 @@ export class SidePanelComponent {
         this.isMobile() ? 'horizontal' : 'vertical'
     );
 
-    /** @hidden Mobile tab bar centres its tabs when they do not fill the bar (UI5 `sapFSPCenteredItems`). */
+    /** @hidden Mobile tab bar centres its tabs when they do not fill the bar. */
     protected readonly isListCentered = computed(() => this.isMobile() && this.items().length < 4);
 
     /**
@@ -604,7 +604,7 @@ export class SidePanelComponent {
         });
 
         // Mobile (multiple items): scrolling the main content down hides the tab labels, scrolling up
-        // or reaching the top shows them again (UI5 `_handleScroll`). The first scroll event schedules
+        // or reaching the top shows them again. The first scroll event schedules
         // one decision MOBILE_SCROLL_THROTTLE_MS later from the position it captured; events in that
         // window are ignored. Runs outside Angular so scroll events don't trigger change detection;
         // the signal write schedules it when the decision changes something.
@@ -1042,8 +1042,7 @@ export class SidePanelComponent {
      * @hidden Measure the resize bounds against the panel's container and seed the live width.
      * The resized element is the content panel when open, or the expanded action bar otherwise.
      * `minWidth`/`maxWidth`/`defaultWidth` are resolved here (percentages against the container)
-     * so the panel can grow to nearly the full container width (e.g. `maxWidth="90%"`),
-     * matching the UI5 Side Panel splitter.
+     * so the panel can grow to nearly the full container width (e.g. `maxWidth="90%"`).
      */
     protected measureBounds(): void {
         const target = this.contentPanelRef()?.nativeElement ?? this._actionBar()?.nativeElement;

@@ -65,8 +65,7 @@ $fd-side-panel-item-gap: 2rem;
     }
 }
 
-// Badge animations — same keyframes as sap.f.SidePanel / sap.m.Badge (Horizon):
-// sapMBadgeAppearMotion, sapFSPBadgeCounterAppear, sapMBadgeUpdate and sapMBadgeDisappear.
+// Badge animation keyframes: dot appear, count appear, count update and disappear.
 @keyframes fd-side-panel-badge-dot-appear {
     0% {
         transform: scale(0.25);
@@ -156,7 +155,7 @@ $fd-side-panel-item-gap: 2rem;
             }
         }
 
-        // The overflow menu only animates the dot hiding (as in sap.f.SidePanel).
+        // The overflow menu only animates the dot hiding.
         .fd-side-panel__overflow-menu-dot {
             transition: transform 0.1s;
         }
@@ -456,7 +455,6 @@ $fd-side-panel-item-gap: 2rem;
     }
 
     // ── Badge: red dot + optional count (attention indicator) ──────────────
-    // Follows the sap.f.SidePanel Horizon badge:
     // – Position: 0.125rem below the action-container top (clear of the focus ring, 0.125rem
     //   above the circle), on the circle's top inline-end shoulder in cozy and compact.
     // – Dot: 0.5rem + 0.125rem border in both densities, --sapContent_BadgeBackground,
@@ -639,8 +637,8 @@ $fd-side-panel-item-gap: 2rem;
     }
 
     // ── Mobile (fd-side-panel--mobile) ───────────────────────────────────────
-    // Closed state: a horizontal tab bar pinned below the main content (UI5 `sap.f.SidePanel`
-    // on phone). `side` has no effect: the region always follows main, whatever its DOM order,
+    // Closed state: a horizontal tab bar pinned below the main content (phone layout).
+    // `side` has no effect: the region always follows main, whatever its DOM order,
     // and the desktop --right/--left corner, border and indicator rules are neutralised.
 
     &--mobile {
@@ -720,6 +718,11 @@ $fd-side-panel-item-gap: 2rem;
             border-radius: 4rem;
         }
 
+        // Anchored to the pill's inline-end so the count clears its border.
+        .fd-side-panel__action-badge {
+            inset-inline: auto -0.125rem;
+        }
+
         .fd-side-panel__action-icon {
             font-size: var(--sapFontHeader4Size, 1.25rem);
         }
@@ -750,7 +753,7 @@ $fd-side-panel-item-gap: 2rem;
         clip-path: none;
     }
 
-    // Multi-action tab bar height (UI5 `html.sap-phone`). The single-action row keeps its own height.
+    // Multi-action tab bar height. The single-action row keeps its own height.
     &--mobile:not(.fd-side-panel--single-action) .fd-side-panel__action-bar {
         block-size: 6.125rem;
     }
@@ -768,7 +771,7 @@ $fd-side-panel-item-gap: 2rem;
     }
 
     // The shorter bar still leaves the gap + bottom padding (0.875rem) below the pill, where the
-    // first label line would peek out: hide the labels outright, as UI5 does.
+    // first label line would peek out: hide the labels outright.
     &--mobile.fd-side-panel--labels-hidden:not(.fd-side-panel--single-action) .fd-side-panel__action-label {
         visibility: hidden;
     }
@@ -808,7 +811,7 @@ $fd-side-panel-item-gap: 2rem;
         }
     }
 
-    // Single-action closed bar on phone (UI5 `sapFSPSingleItem`): the whole row is one button holding
+    // Single-action closed bar on phone: the whole row is one button holding
     // the arrow and the item label side by side (tap target + accessible name = the visible label).
     // Placed after the `--mobile` / `--mobile.is-compact` rules (same 0,3,0 specificity) so it wins
     // on source order over the 25 % tab `flex-basis`, the compact `padding-inline` and the compact
@@ -987,6 +990,12 @@ $fd-side-panel-item-gap: 2rem;
         flex: 1 1 auto;
         overflow-y: auto;
         padding: 1rem;
+
+        // Inset ring: the default one is clipped by the panel's overflow.
+        &:focus-visible {
+            outline: 0.125rem solid var(--sapContent_Selected_ForegroundColor, #0064d9);
+            outline-offset: -0.125rem;
+        }
     }
 
     // ── Mobile open state (fd-side-panel--mobile.fd-side-panel--open) ────────
@@ -1078,6 +1087,14 @@ $fd-side-panel-item-gap: 2rem;
         }
     }
 
+    // Leaves room for the tab bar's 0.125rem upward separator shadow, which would hide the body's
+    // focus ring. Not needed for single-action (bar hidden while open).
+    &--mobile.fd-side-panel--open:not(.fd-side-panel--single-action)
+        .fd-side-panel__region
+        .fd-side-panel__content-panel {
+        margin-block-end: 0.125rem;
+    }
+
     &--mobile.fd-side-panel--open.is-compact .fd-side-panel__region {
         .fd-side-panel__content-panel-header {
             padding-block: 0.5rem;
@@ -1094,7 +1111,7 @@ $fd-side-panel-item-gap: 2rem;
         }
     }
 
-    // Single action (UI5 phone `sapFSPSingleItem`): the down-arrow button sits before the title
+    // Single action on phone: the down-arrow button sits before the title
     // and the pair is centred, mirroring the closed bar (up arrow + label). No title offset.
     // (0,5,0)+ to outrank the cozy and compact title offsets above.
     &--mobile.fd-side-panel--open.fd-side-panel--single-action .fd-side-panel__region {
@@ -1122,6 +1139,12 @@ $fd-side-panel-item-gap: 2rem;
         min-inline-size: 0;
         block-size: 100%;
         overflow: auto;
+
+        // Inset ring: the default one is clipped by the host and covered by the action bar.
+        &:focus-visible {
+            outline: 0.125rem solid var(--sapContent_Selected_ForegroundColor, #0064d9);
+            outline-offset: -0.125rem;
+        }
     }
 
     // Mobile: the main content is the scroll container, sized by the column flex (after the base
@@ -1192,7 +1215,7 @@ $fd-side-panel-item-gap: 2rem;
         unicode-bidi: isolate;
     }
 
-    // 0.5rem including a 0.0625rem border, as in the sap.f.SidePanel overflow menu.
+    // 0.5rem including a 0.0625rem border.
     // A cleared dot scales to 0 and keeps its place.
     .fd-side-panel__overflow-menu-dot {
         flex-shrink: 0;

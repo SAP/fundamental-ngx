@@ -45,4 +45,7 @@ export class SidePanelMobileExampleComponent {
 
     /** Placeholder paragraphs so the main area scrolls (scrolling down hides the tab labels). */
     readonly paragraphs = Array.from({ length: 12 }, (_, i) => i + 1);
+
+    /** Placeholder paragraphs so the open panel's body scrolls (and can take keyboard focus). */
+    readonly panelParagraphs = Array.from({ length: 8 }, (_, i) => i + 1);
 }

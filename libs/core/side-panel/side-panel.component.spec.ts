@@ -2046,7 +2046,7 @@ describe('SidePanelComponent — mobile', () => {
 
             jest.advanceTimersByTime(1);
             fixture.detectChanges();
-            // Decided once, from the first event's position (100 < 200 → show), as in UI5.
+            // Decided once, from the first event's position (100 < 200 → show).
             expect(hostEl().classList).not.toContain(LABELS_HIDDEN);
 
             // The ignored second event (300 > 100 → hide) must not have queued its own timer.
