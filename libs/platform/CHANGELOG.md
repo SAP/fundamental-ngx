@@ -1,3 +1,13 @@
+## 0.67.0-rc.9 (2026-12-21)
+
+### 🩹 Fixes
+
+- **platform:** demonstrate message popover use outside wrapper ([#14752](https://github.com/SAP/fundamental-ngx/pull/14752))
+
+### ❤️ Thank You
+
+- Mike O'Donnell @mikerodonnell89
+
 ## 0.67.0-rc.8 (2026-12-18)
 
 ### 🚀 Features
