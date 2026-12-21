@@ -846,6 +846,8 @@ export interface FdLanguage {
             maxLength: FdLanguageKey;
             pattern: FdLanguageKey;
         };
+        /** Close button for message popover dialog */
+        closeButton: FdLanguageKey;
     };
     platformVariantManagement: {
         manage: FdLanguageKey;
