@@ -15,10 +15,13 @@ import { PlatformTableFilterableExampleComponent } from '../../examples/platform
 import { PlatformTableGroupableExampleComponent } from '../../examples/platform-table-groupable-example.component';
 import { PlatformTableIncludeExcludeFilterExampleComponent } from '../../examples/platform-table-include-exclude-filter-example.component';
 import { PlatformTableSettingsDialogExampleComponent } from '../../examples/platform-table-settings-dialog-example.component';
+import { PlatformTableSimpleSortExampleComponent } from '../../examples/platform-table-simple-sort-example.component';
 import { PlatformTableSortableExampleComponent } from '../../examples/platform-table-sortable-example.component';
 
 const platformTableSortableSrc = 'platform-table-sortable-example.component.html';
 const platformTableSortableTsSrc = 'platform-table-sortable-example.component.ts';
+const platformTableSimpleSortSrc = 'platform-table-simple-sort-example.component.html';
+const platformTableSimpleSortTsSrc = 'platform-table-simple-sort-example.component.ts';
 const platformTableGroupableSrc = 'platform-table-groupable-example.component.html';
 const platformTableGroupableTsSrc = 'platform-table-groupable-example.component.ts';
 const platformTableFilterableSrc = 'platform-table-filterable-example.component.html';
@@ -38,6 +41,7 @@ const platformTableFiSettingsSrc = 'platform-table-settings-dialog-example.compo
         RouterLink,
         ComponentExampleComponent,
         PlatformTableSortableExampleComponent,
+        PlatformTableSimpleSortExampleComponent,
         CodeExampleComponent,
         SeparatorComponent,
         PlatformTableFilterableExampleComponent,
@@ -63,6 +67,22 @@ export class SettingsDialogDocsComponent {
             fileName: 'platform-table-sortable-example',
             component: 'PlatformTableSortableExampleComponent',
             name: 'platform-table-example.component.ts'
+        }
+    ];
+
+    simpleSortTableFiles: ExampleFile[] = [
+        {
+            language: 'html',
+            code: getAssetFromModuleAssets(platformTableSimpleSortSrc),
+            fileName: 'platform-table-simple-sort-example',
+            name: 'platform-table-simple-sort-example.component.html'
+        },
+        {
+            language: 'typescript',
+            code: getAssetFromModuleAssets(platformTableSimpleSortTsSrc),
+            fileName: 'platform-table-simple-sort-example',
+            component: 'PlatformTableSimpleSortExampleComponent',
+            name: 'platform-table-simple-sort-example.component.ts'
         }
     ];
 

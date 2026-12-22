@@ -784,4 +784,185 @@ describe('SortingComponent', () => {
             expect(descButton.getAttribute('title')).toBeTruthy();
         });
     });
+
+    describe('simple sort mode', () => {
+        const simpleSortData: SettingsSortDialogData = {
+            ...defaultDialogData,
+            simpleSort: true
+        };
+
+        beforeEach(() => {
+            fixture.componentRef.setInput('sortingData', simpleSortData);
+            fixture.detectChanges();
+        });
+
+        it('should render radio buttons for sort order', () => {
+            const radioButtons = fixture.nativeElement.querySelectorAll('fd-radio-button[name="sort-order-simple"]');
+            expect(radioButtons.length).toBe(2); // Ascending and Descending
+        });
+
+        it('should render radio buttons for sort columns', () => {
+            const radioButtons = fixture.nativeElement.querySelectorAll('fd-radio-button[name="sort-column-simple"]');
+            // Should have columns + "(Not Sorted)" option when allowDisablingSorting is true
+            expect(radioButtons.length).toBe(mockColumns.length + 1);
+        });
+
+        it('should render list group headers', () => {
+            const headers = fixture.nativeElement.querySelectorAll('[fd-list-group-header]');
+            expect(headers.length).toBe(2); // "Sort Order" and "Sort By"
+        });
+
+        it('should have "Sort Order" header with title', () => {
+            const headers = fixture.nativeElement.querySelectorAll('[fd-list-group-header]');
+            const sortOrderHeader = headers[0];
+            const titleSpan = sortOrderHeader.querySelector('[fd-list-title]');
+            expect(titleSpan).toBeTruthy();
+            expect(titleSpan.textContent).toContain('Sort Order');
+        });
+
+        it('should have "Sort By" header with title', () => {
+            const headers = fixture.nativeElement.querySelectorAll('[fd-list-group-header]');
+            const sortByHeader = headers[1];
+            const titleSpan = sortByHeader.querySelector('[fd-list-title]');
+            expect(titleSpan).toBeTruthy();
+            expect(titleSpan.textContent).toContain('Sort By');
+        });
+
+        it('should not render comboboxes in simple mode', () => {
+            const comboboxes = fixture.nativeElement.querySelectorAll('fd-combobox');
+            expect(comboboxes.length).toBe(0);
+        });
+
+        it('should not render action buttons (move up/down/delete) in simple mode', () => {
+            const moveUpButtons = fixture.nativeElement.querySelectorAll('button[glyph="slim-arrow-up"]');
+            const moveDownButtons = fixture.nativeElement.querySelectorAll('button[glyph="slim-arrow-down"]');
+            const deleteButtons = fixture.nativeElement.querySelectorAll('button[glyph="decline"]');
+
+            expect(moveUpButtons.length).toBe(0);
+            expect(moveDownButtons.length).toBe(0);
+            expect(deleteButtons.length).toBe(0);
+        });
+
+        it('should emit sortChange when sort direction changes', () => {
+            const sortChangeSpy = jest.fn();
+            component.sortChange.subscribe(sortChangeSpy);
+
+            component._simpleSortDirectionChange(SortDirection.DESC);
+
+            expect(sortChangeSpy).toHaveBeenCalled();
+            const emittedData: SettingsSortDialogResultData = sortChangeSpy.mock.calls[0][0];
+            expect(emittedData.sortBy).toEqual([]);
+        });
+
+        it('should emit sortChange when sort field changes', () => {
+            const sortChangeSpy = jest.fn();
+            component.sortChange.subscribe(sortChangeSpy);
+
+            component._simpleSortFieldChange('name');
+
+            expect(sortChangeSpy).toHaveBeenCalled();
+            const emittedData: SettingsSortDialogResultData = sortChangeSpy.mock.calls[0][0];
+            expect(emittedData.sortBy).toEqual([{ field: 'name', direction: SortDirection.ASC }]);
+        });
+
+        it('should emit sortChange with field and direction when both are set', () => {
+            const sortChangeSpy = jest.fn();
+            component.sortChange.subscribe(sortChangeSpy);
+
+            component._simpleSortFieldChange('name');
+            sortChangeSpy.mockClear();
+            component._simpleSortDirectionChange(SortDirection.DESC);
+
+            expect(sortChangeSpy).toHaveBeenCalled();
+            const emittedData: SettingsSortDialogResultData = sortChangeSpy.mock.calls[0][0];
+            expect(emittedData.sortBy).toEqual([{ field: 'name', direction: SortDirection.DESC }]);
+        });
+
+        it('should emit empty sortBy when field is NOT_SORTED_OPTION_VALUE', () => {
+            const sortChangeSpy = jest.fn();
+            component.sortChange.subscribe(sortChangeSpy);
+
+            component._simpleSortFieldChange('name');
+            sortChangeSpy.mockClear();
+            component._simpleSortFieldChange(null);
+
+            expect(sortChangeSpy).toHaveBeenCalled();
+            const emittedData: SettingsSortDialogResultData = sortChangeSpy.mock.calls[0][0];
+            expect(emittedData.sortBy).toEqual([]);
+        });
+
+        it('should initialize with first sortBy entry when provided', () => {
+            const dataWithInitialSort: SettingsSortDialogData = {
+                ...simpleSortData,
+                sortBy: [{ field: 'description', direction: SortDirection.DESC }]
+            };
+            fixture.componentRef.setInput('sortingData', dataWithInitialSort);
+            fixture.detectChanges();
+
+            expect(component.firstSortingField()).toBe('description');
+            expect(component.direction()).toBe(SortDirection.DESC);
+        });
+
+        it('should show "(Not Sorted)" option when allowDisablingSorting is true', () => {
+            const radioButtons = fixture.nativeElement.querySelectorAll('fd-radio-button[name="sort-column-simple"]');
+            const firstRadioText = radioButtons[0].textContent.trim();
+            expect(firstRadioText).toContain('Not Sorted');
+        });
+
+        it('should not show "(Not Sorted)" option when allowDisablingSorting is false', () => {
+            const dataWithoutDisabling: SettingsSortDialogData = {
+                ...simpleSortData,
+                allowDisablingSorting: false
+            };
+            fixture.componentRef.setInput('sortingData', dataWithoutDisabling);
+            fixture.detectChanges();
+
+            const radioButtons = fixture.nativeElement.querySelectorAll('fd-radio-button[name="sort-column-simple"]');
+            expect(radioButtons.length).toBe(mockColumns.length); // No "(Not Sorted)" option
+        });
+
+        it('should detect reset availability in simple mode', fakeAsync(() => {
+            const resetAvailabilitySpy = jest.fn();
+            const initialSort: SettingsSortDialogData = {
+                ...simpleSortData,
+                sortBy: [{ field: 'name', direction: SortDirection.ASC }]
+            };
+            fixture.componentRef.setInput('sortingData', initialSort);
+            fixture.componentRef.setInput('initialSorting', { field: 'name', direction: SortDirection.ASC });
+            fixture.detectChanges();
+            tick();
+
+            component.resetAvailabilityChange.subscribe(resetAvailabilitySpy);
+            resetAvailabilitySpy.mockClear();
+
+            // Change direction
+            component._simpleSortDirectionChange(SortDirection.DESC);
+            fixture.detectChanges();
+            tick();
+
+            expect(resetAvailabilitySpy).toHaveBeenCalledWith(true);
+        }));
+
+        it('should detect reset availability when field changes in simple mode', fakeAsync(() => {
+            const resetAvailabilitySpy = jest.fn();
+            const initialSort: SettingsSortDialogData = {
+                ...simpleSortData,
+                sortBy: [{ field: 'name', direction: SortDirection.ASC }]
+            };
+            fixture.componentRef.setInput('sortingData', initialSort);
+            fixture.componentRef.setInput('initialSorting', { field: 'name', direction: SortDirection.ASC });
+            fixture.detectChanges();
+            tick();
+
+            component.resetAvailabilityChange.subscribe(resetAvailabilitySpy);
+            resetAvailabilitySpy.mockClear();
+
+            // Change field
+            component._simpleSortFieldChange('description');
+            fixture.detectChanges();
+            tick();
+
+            expect(resetAvailabilitySpy).toHaveBeenCalledWith(true);
+        }));
+    });
 });

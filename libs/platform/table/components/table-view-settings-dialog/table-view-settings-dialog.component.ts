@@ -99,6 +99,10 @@ export class TableViewSettingsDialogComponent implements AfterViewInit {
     @Input()
     allowColumnConfiguration = false;
 
+    /** Whether to use simple single-column sorting (true) or multi-column sorting (false). */
+    @Input()
+    simpleSort = false;
+
     /** @hidden */
     @ContentChildren(forwardRef(() => TableViewSettingsFilterComponent))
     filters: QueryList<TableViewSettingsFilterComponent>;
@@ -136,6 +140,7 @@ export class TableViewSettingsDialogComponent implements AfterViewInit {
         const sortData: SettingsSortDialogData = {
             columns: columns.filter(({ sortable }) => sortable),
             allowDisablingSorting: this.allowDisablingSorting,
+            simpleSort: this.simpleSort,
             // Filter out any criteria with null fields
             sortBy: (state.sortBy ?? []).filter(
                 (s): s is { field: string; direction: SortDirection } => s.field !== null

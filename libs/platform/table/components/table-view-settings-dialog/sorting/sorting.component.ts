@@ -17,10 +17,12 @@ import { ButtonComponent } from '@fundamental-ngx/core/button';
 import { ComboboxComponent } from '@fundamental-ngx/core/combobox';
 import {
     ListComponent,
+    ListGroupHeaderDirective,
     ListItemComponent,
     ListSecondaryDirective,
     ListTitleDirective
 } from '@fundamental-ngx/core/list';
+import { RadioButtonComponent } from '@fundamental-ngx/core/radio';
 import { SegmentedButtonComponent } from '@fundamental-ngx/core/segmented-button';
 import { FdTranslatePipe } from '@fundamental-ngx/i18n';
 import { CollectionSort, SortDirection } from '@fundamental-ngx/platform/table-helpers';
@@ -53,11 +55,13 @@ let sortDialogSortByHeaderUniqueId = 0;
         ListTitleDirective,
         ListItemComponent,
         ListSecondaryDirective,
+        ListGroupHeaderDirective,
         FormsModule,
         FdTranslatePipe,
         SegmentedButtonComponent,
         ButtonComponent,
-        ComboboxComponent
+        ComboboxComponent,
+        RadioButtonComponent
     ]
 })
 export class SortingComponent {
@@ -79,6 +83,19 @@ export class SortingComponent {
                     return false;
                 }
 
+                // In simple sort mode, check only the first field and direction
+                if (this.simpleSort()) {
+                    const currentField = this.firstSortingField();
+                    const currentDirection = this.direction();
+                    return (
+                        currentField !== initial.field ||
+                        (currentField !== null &&
+                            currentField !== NOT_SORTED_OPTION_VALUE &&
+                            currentDirection !== initial.direction)
+                    );
+                }
+
+                // In multi-sort mode, check all criteria
                 // Get current sort criteria (only those with fields selected)
                 const currentCriteria = this.sortCriteriaList().filter((c) => c.field !== null);
 
@@ -138,6 +155,9 @@ export class SortingComponent {
 
     /** Whether disabling sorting is allowed */
     allowDisablingSorting = computed(() => this.sortingData()?.allowDisablingSorting ?? false);
+
+    /** Whether to use simple single-column sorting (true) or multi-column sorting (false) */
+    simpleSort = computed(() => this.sortingData()?.simpleSort ?? false);
 
     /** Available table columns for sorting */
     columns = computed(() => this.sortingData()?.columns ?? []);
@@ -588,6 +608,30 @@ export class SortingComponent {
     }
 
     /**
+     * Handle sort field changes in simple mode (radio button selection).
+     * @param fieldKey The selected field key or null for 'Not sorted'.
+     * @hidden
+     */
+    protected _simpleSortFieldChange(fieldKey: string | null): void {
+        this.firstSortingField.set(fieldKey);
+        this._onModelChange();
+    }
+
+    /**
+     * Handle sort direction changes in simple mode.
+     * @param direction The selected sort direction.
+     * @hidden
+     */
+    protected _simpleSortDirectionChange(direction: SortDirection): void {
+        this.direction.set(direction);
+        // Only emit change if a field is selected
+        const field = this.firstSortingField();
+        if (field !== null && field !== NOT_SORTED_OPTION_VALUE) {
+            this._onModelChange();
+        }
+    }
+
+    /**
      * Sync the main field and direction signals with the first row's values.
      * Used after move/delete operations to keep backward compatibility.
      * @hidden
@@ -605,13 +649,22 @@ export class SortingComponent {
      * @hidden
      */
     private _onModelChange(): void {
-        // Build array of all sort criteria that have a field selected
-        const sortBy = this.sortCriteriaList()
-            .filter((criteria) => criteria.field !== null)
-            .map((criteria) => ({
-                field: criteria.field as string,
-                direction: criteria.direction
-            }));
+        let sortBy: Array<{ field: string; direction: SortDirection }>;
+
+        // In simple sort mode, use the main field and direction signals
+        if (this.simpleSort()) {
+            const field = this.firstSortingField();
+            sortBy =
+                field !== null && field !== NOT_SORTED_OPTION_VALUE ? [{ field, direction: this.direction() }] : [];
+        } else {
+            // In multi-sort mode, build array of all sort criteria that have a field selected
+            sortBy = this.sortCriteriaList()
+                .filter((criteria) => criteria.field !== null)
+                .map((criteria) => ({
+                    field: criteria.field as string,
+                    direction: criteria.direction
+                }));
+        }
 
         this.sortChange.emit({ sortBy });
     }
