@@ -95,9 +95,9 @@ export default {
         displayTypeTimeLabel: 'Час'
     },
     coreDialog: {
-        bodyAriaLabel: 'Content',
-        footerAriaLabel: 'Footer',
-        headerAriaLabel: 'Header',
+        bodyAriaLabel: 'Вміст',
+        footerAriaLabel: 'Нижній колонтитул',
+        headerAriaLabel: 'Верхній колонтитул',
         resizable: 'З можливістю зміни розміру'
     },
     coreDynamicPage: {
@@ -239,35 +239,35 @@ export default {
         closeButton: 'Закрити'
     },
     coreShellbar: {
-        actionsLabel: 'Shellbar actions',
+        actionsLabel: 'Операції панелі оболонки',
         assistiveTools: 'Допоміжні інструменти',
         backButtonLabel: 'Назад',
         cancel: 'Скасувати',
-        collapsedItemMenuLabel: 'Згорнуте меню елементів',
-        navigationButtonLabel: 'Навігація',
-        openSearch: 'Open Search',
+        collapsedItemMenuLabel: 'Додаткові параметри',
+        navigationButtonLabel: 'Головна навігація',
+        openSearch: 'Відкрити пошук',
         search: 'Пошук',
-        shellbarLabel: 'Shellbar'
+        shellbarLabel: 'Панель оболонки'
     },
     coreSidePanel: {
-        actionsLabel: 'Side panel actions',
-        close: 'Close',
-        closePanel: 'Close panel',
-        collapsedAnnouncement: 'Side panel collapsed',
-        expandedAnnouncement: 'Side panel expanded',
+        actionsLabel: 'Операції',
+        close: 'Закрити',
+        closePanel: 'Закрити панель',
+        collapsedAnnouncement: 'Бічну панель згорнуто',
+        expandedAnnouncement: 'Бічну панель розгорнуто',
         itemAttentionAriaLabel: 'New items added',
         itemCountPluralAriaLabel: '{count} items',
         itemCountSingularAriaLabel: '1 item',
-        navArrowCollapse: 'Collapse side panel',
-        navArrowExpand: 'Expand side panel',
+        navArrowCollapse: 'Згорнути бічну панель',
+        navArrowExpand: 'Розгорнути бічну панель',
         overflowAttentionAriaLabel: 'Contains actions with new items',
-        overflowShowLess: 'Show Less',
-        overflowShowMore: 'More Actions',
-        resizeCollapseToMin: 'Collapse to Minimum Width',
-        resizeExpandToMax: 'Expand to Maximum Width',
-        resizeResetToDefault: 'Reset to Default Width',
-        resizeSplitterLabel: 'Resize side panel',
-        sidePanelLabel: 'Side Panel'
+        overflowShowLess: 'Показати менше',
+        overflowShowMore: 'Більше операцій',
+        resizeCollapseToMin: 'Згорнути до мінімальної ширини',
+        resizeExpandToMax: 'Розгорнути до максимальної ширини',
+        resizeResetToDefault: 'Скинути до усталеної ширини',
+        resizeSplitterLabel: 'Змінити розмір бічної панелі',
+        sidePanelLabel: 'Бічна панель'
     },
     coreSlider: {
         ariaLabel: 'Повзунок'
@@ -330,10 +330,10 @@ export default {
     },
     coreToken: {
         ariaRoleDescription: 'токен',
-        deleteButtonLabel: 'Може бути видалено'
+        deleteButtonLabel: 'Доступно для видалення'
     },
     coreTokenizer: {
-        overflowingItemLabel: '{count} item',
+        overflowingItemLabel: '{count} позиція',
         moreLabel: 'Ще {count}',
         tokenizerLabel: 'Генератор токенів'
     },
@@ -355,7 +355,7 @@ export default {
         menuOkText: 'ОК'
     },
     coreUserMenu: {
-        ariaLabel: 'User Menu',
+        ariaLabel: 'Меню користувача',
         closeButton: 'Закрити',
         previousButton: 'Назад'
     },
@@ -492,7 +492,7 @@ export default {
         detailsActionAriaLabel: 'відомості'
     },
     platformSearchField: {
-        advancedFilterButtonTitle: 'Advanced filter',
+        advancedFilterButtonTitle: 'Розширений фільтр',
         allButtonLabel: 'Усі',
         cancelLabel: 'Скасувати',
         clearButtonTitle: 'Очистити пошук',
@@ -500,7 +500,7 @@ export default {
         deleteButtonAriaLabel: 'Видалити',
         deleteButtonTitle: 'Видалити пропозицію',
         groupHeader: 'Заголовок групи',
-        searchInputLabel: 'Пошук',
+        searchInputLabel: 'Поле пошуку',
         searchSuggestionMessage: 'Знайдено пропозиції : {count}.',
         searchSuggestionNavigateMessage: 'використовуйте стрілки вгору і вниз для навігації',
         selectScopeLabel: 'Вибрати область',

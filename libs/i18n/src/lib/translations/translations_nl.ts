@@ -97,8 +97,8 @@ export default {
     },
     coreDialog: {
         bodyAriaLabel: 'Content',
-        footerAriaLabel: 'Footer',
-        headerAriaLabel: 'Header',
+        footerAriaLabel: 'Voettekst',
+        headerAriaLabel: 'Kop',
         resizable: 'Grootte aanpasbaar'
     },
     coreDynamicPage: {
@@ -240,35 +240,35 @@ export default {
         closeButton: 'Sluiten'
     },
     coreShellbar: {
-        actionsLabel: 'Shellbar actions',
+        actionsLabel: 'Shellbar-acties',
         assistiveTools: 'Ondersteunende tools',
         backButtonLabel: 'Terug',
         cancel: 'Annuleren',
-        collapsedItemMenuLabel: 'Menu-item samengevouwen',
-        navigationButtonLabel: 'Navigatie',
-        openSearch: 'Open Search',
+        collapsedItemMenuLabel: 'Extra opties',
+        navigationButtonLabel: 'Hoofdnavigatie',
+        openSearch: 'Zoekopdracht openen',
         search: 'Zoeken',
         shellbarLabel: 'Shellbar'
     },
     coreSidePanel: {
-        actionsLabel: 'Side panel actions',
-        close: 'Close',
-        closePanel: 'Close panel',
-        collapsedAnnouncement: 'Side panel collapsed',
-        expandedAnnouncement: 'Side panel expanded',
+        actionsLabel: 'Acties',
+        close: 'Sluiten',
+        closePanel: 'Paneel sluiten',
+        collapsedAnnouncement: 'Zijpaneel ingeklapt',
+        expandedAnnouncement: 'Zijpaneel uitgeklapt',
         itemAttentionAriaLabel: 'New items added',
         itemCountPluralAriaLabel: '{count} items',
         itemCountSingularAriaLabel: '1 item',
-        navArrowCollapse: 'Collapse side panel',
-        navArrowExpand: 'Expand side panel',
+        navArrowCollapse: 'Zijpaneel inklappen',
+        navArrowExpand: 'Zijpaneel uitklappen',
         overflowAttentionAriaLabel: 'Contains actions with new items',
-        overflowShowLess: 'Show Less',
-        overflowShowMore: 'More Actions',
-        resizeCollapseToMin: 'Collapse to Minimum Width',
-        resizeExpandToMax: 'Expand to Maximum Width',
-        resizeResetToDefault: 'Reset to Default Width',
-        resizeSplitterLabel: 'Resize side panel',
-        sidePanelLabel: 'Side Panel'
+        overflowShowLess: 'Minder weergeven',
+        overflowShowMore: 'Meer acties',
+        resizeCollapseToMin: 'Samenvouwen tot minimumbreedte',
+        resizeExpandToMax: 'Uitvouwen tot maximumbreedte',
+        resizeResetToDefault: 'Terugzetten op standaardbreedte',
+        resizeSplitterLabel: 'Formaat zijpaneel wijzigen',
+        sidePanelLabel: 'Zijpaneel'
     },
     coreSlider: {
         ariaLabel: 'Greep van schuifbalk'
@@ -334,7 +334,7 @@ export default {
         deleteButtonLabel: 'Verwijderbaar'
     },
     coreTokenizer: {
-        overflowingItemLabel: '{count} item',
+        overflowingItemLabel: '{count} positie',
         moreLabel: 'nog {count}',
         tokenizerLabel: 'Tokenizer'
     },
@@ -356,7 +356,7 @@ export default {
         menuOkText: 'OK'
     },
     coreUserMenu: {
-        ariaLabel: 'User Menu',
+        ariaLabel: 'Gebruikersmenu',
         closeButton: 'Sluiten',
         previousButton: 'Vorige'
     },
@@ -494,7 +494,7 @@ export default {
         detailsActionAriaLabel: 'detail'
     },
     platformSearchField: {
-        advancedFilterButtonTitle: 'Advanced filter',
+        advancedFilterButtonTitle: 'Geavanceerd filter',
         allButtonLabel: 'Alles',
         cancelLabel: 'Annuleren',
         clearButtonTitle: 'Zoekopdracht wissen',
@@ -502,7 +502,7 @@ export default {
         deleteButtonAriaLabel: 'Verwijderen',
         deleteButtonTitle: 'Suggestie verwijderen',
         groupHeader: 'Groepskop',
-        searchInputLabel: 'Zoeken',
+        searchInputLabel: 'Zoekveld',
         searchSuggestionMessage: '{count} suggesties gevonden.',
         searchSuggestionNavigateMessage: 'gebruik pijl-omhoog en pijl-omlaag om te bladeren',
         selectScopeLabel: 'Scope selecteren',

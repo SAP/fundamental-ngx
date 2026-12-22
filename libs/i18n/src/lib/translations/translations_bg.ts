@@ -96,9 +96,9 @@ export default {
         displayTypeTimeLabel: 'Час'
     },
     coreDialog: {
-        bodyAriaLabel: 'Content',
-        footerAriaLabel: 'Footer',
-        headerAriaLabel: 'Header',
+        bodyAriaLabel: 'Съдържание',
+        footerAriaLabel: 'Долен колонтитул',
+        headerAriaLabel: 'Заглавие',
         resizable: 'С възможност за промяна на размера'
     },
     coreDynamicPage: {
@@ -240,35 +240,35 @@ export default {
         closeButton: 'Затваряне'
     },
     coreShellbar: {
-        actionsLabel: 'Shellbar actions',
+        actionsLabel: 'Действия в лентата на обвивката',
         assistiveTools: 'Помощни инструменти',
         backButtonLabel: 'Назад',
         cancel: 'Отказ',
-        collapsedItemMenuLabel: 'Свито меню на позиции',
-        navigationButtonLabel: 'Навигация',
-        openSearch: 'Open Search',
+        collapsedItemMenuLabel: 'Допълнителни опции',
+        navigationButtonLabel: 'Основна навигация',
+        openSearch: 'Отваряне на търсенето',
         search: 'Търсене',
-        shellbarLabel: 'Shellbar'
+        shellbarLabel: 'Лента на обвивката (Shellbar)'
     },
     coreSidePanel: {
-        actionsLabel: 'Side panel actions',
-        close: 'Close',
-        closePanel: 'Close panel',
-        collapsedAnnouncement: 'Side panel collapsed',
-        expandedAnnouncement: 'Side panel expanded',
+        actionsLabel: 'Действия',
+        close: 'Затваряне',
+        closePanel: 'Затваряне на панела',
+        collapsedAnnouncement: 'Страничният панел е свит',
+        expandedAnnouncement: 'Страничният панел е разгънат',
         itemAttentionAriaLabel: 'New items added',
         itemCountPluralAriaLabel: '{count} items',
         itemCountSingularAriaLabel: '1 item',
-        navArrowCollapse: 'Collapse side panel',
-        navArrowExpand: 'Expand side panel',
+        navArrowCollapse: 'Свиване на страничния панел',
+        navArrowExpand: 'Разгъване на страничния панел',
         overflowAttentionAriaLabel: 'Contains actions with new items',
-        overflowShowLess: 'Show Less',
-        overflowShowMore: 'More Actions',
-        resizeCollapseToMin: 'Collapse to Minimum Width',
-        resizeExpandToMax: 'Expand to Maximum Width',
-        resizeResetToDefault: 'Reset to Default Width',
-        resizeSplitterLabel: 'Resize side panel',
-        sidePanelLabel: 'Side Panel'
+        overflowShowLess: 'Показване на по-малко',
+        overflowShowMore: 'Още действия',
+        resizeCollapseToMin: 'Свиване до минималната ширина',
+        resizeExpandToMax: 'Разгъване до максималната ширина',
+        resizeResetToDefault: 'Връщане към ширината по подразбиране',
+        resizeSplitterLabel: 'Промяна на размера на страничния панел',
+        sidePanelLabel: 'Страничен панел'
     },
     coreSlider: {
         ariaLabel: 'Регулатор на плъзгач'
@@ -334,7 +334,7 @@ export default {
         deleteButtonLabel: 'За изтриване'
     },
     coreTokenizer: {
-        overflowingItemLabel: '{count} item',
+        overflowingItemLabel: '{count} позиция',
         moreLabel: 'още {count}',
         tokenizerLabel: 'Генератор за токени'
     },
@@ -356,7 +356,7 @@ export default {
         menuOkText: 'OK'
     },
     coreUserMenu: {
-        ariaLabel: 'User Menu',
+        ariaLabel: 'Потребителско меню',
         closeButton: 'Затваряне',
         previousButton: 'Назад'
     },
@@ -493,7 +493,7 @@ export default {
         detailsActionAriaLabel: 'подробности'
     },
     platformSearchField: {
-        advancedFilterButtonTitle: 'Advanced filter',
+        advancedFilterButtonTitle: 'Разширен филтър',
         allButtonLabel: 'Всички',
         cancelLabel: 'Отказ',
         clearButtonTitle: 'Изчистване на търсенето',
@@ -501,7 +501,7 @@ export default {
         deleteButtonAriaLabel: 'Премахване',
         deleteButtonTitle: 'Премахване на предложението',
         groupHeader: 'Заглавка на група',
-        searchInputLabel: 'Търсене',
+        searchInputLabel: 'Поле за търсене',
         searchSuggestionMessage: 'Намерени са {count} предложения.',
         searchSuggestionNavigateMessage: 'за придвижване, използвайте стрелките нагоре и надолу',
         selectScopeLabel: 'Избор на обхват',

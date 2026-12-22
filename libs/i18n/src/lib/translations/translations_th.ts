@@ -1,7 +1,7 @@
 // Do not modify, it's automatically created. Modify translations_th.properties instead
 export default {
     btpNavigation: {
-        expanderAriaLabel: 'ขยาย/ย่อรวมไอเท็มย่อย',
+        expanderAriaLabel: 'ขยาย/ยุบรวมไอเท็มย่อย',
         moreButtonAriaLabel: 'แสดงไอเท็มในการเนวิเกตเพิ่มเติมที่ถูกซ่อนเนื่องจากมีพื้นที่หน้าจอจำกัด',
         overflowMenuAriaLabel: 'ไอเท็มในการเนวิเกตเพิ่มเติม',
         snappedPopoverRoleDescription: 'ทรีรายการเนวิเกต'
@@ -95,9 +95,9 @@ export default {
         displayTypeTimeLabel: 'เวลา'
     },
     coreDialog: {
-        bodyAriaLabel: 'Content',
-        footerAriaLabel: 'Footer',
-        headerAriaLabel: 'Header',
+        bodyAriaLabel: 'เนื้อหา',
+        footerAriaLabel: 'ส่วนท้าย',
+        headerAriaLabel: 'ส่วนหัว',
         resizable: 'สามารถปรับขนาดได้'
     },
     coreDynamicPage: {
@@ -239,35 +239,35 @@ export default {
         closeButton: 'ปิด'
     },
     coreShellbar: {
-        actionsLabel: 'Shellbar actions',
+        actionsLabel: 'การดำเนินการบนแถบส่วนหัว',
         assistiveTools: 'เครื่องมือช่วยเหลือ',
         backButtonLabel: 'ย้อนกลับ',
         cancel: 'ยกเลิก',
-        collapsedItemMenuLabel: 'เมนูไอเท็มแบบยุบรวม',
-        navigationButtonLabel: 'การเนวิเกต',
-        openSearch: 'Open Search',
+        collapsedItemMenuLabel: 'ตัวเลือกเพิ่มเติม',
+        navigationButtonLabel: 'การเนวิเกตหลัก',
+        openSearch: 'เปิดการค้นหา',
         search: 'ค้นหา',
-        shellbarLabel: 'Shellbar'
+        shellbarLabel: 'แถบส่วนหัว'
     },
     coreSidePanel: {
-        actionsLabel: 'Side panel actions',
-        close: 'Close',
-        closePanel: 'Close panel',
-        collapsedAnnouncement: 'Side panel collapsed',
-        expandedAnnouncement: 'Side panel expanded',
+        actionsLabel: 'การดำเนินการ',
+        close: 'ปิด',
+        closePanel: 'ปิดแผง',
+        collapsedAnnouncement: 'ยุบรวมแผงด้านข้างแล้ว',
+        expandedAnnouncement: 'ขยายแผงด้านข้างแล้ว',
         itemAttentionAriaLabel: 'New items added',
         itemCountPluralAriaLabel: '{count} items',
         itemCountSingularAriaLabel: '1 item',
-        navArrowCollapse: 'Collapse side panel',
-        navArrowExpand: 'Expand side panel',
+        navArrowCollapse: 'ยุบรวมแผงด้านข้าง',
+        navArrowExpand: 'ขยายแผงด้านข้าง',
         overflowAttentionAriaLabel: 'Contains actions with new items',
-        overflowShowLess: 'Show Less',
-        overflowShowMore: 'More Actions',
-        resizeCollapseToMin: 'Collapse to Minimum Width',
-        resizeExpandToMax: 'Expand to Maximum Width',
-        resizeResetToDefault: 'Reset to Default Width',
-        resizeSplitterLabel: 'Resize side panel',
-        sidePanelLabel: 'Side Panel'
+        overflowShowLess: 'แสดงน้อยลง',
+        overflowShowMore: 'การดำเนินการเพิ่มเติม',
+        resizeCollapseToMin: 'ยุบรวมเป็นความกว้างต่ำสุด',
+        resizeExpandToMax: 'ขยายเป็นความกว้างสูงสุด',
+        resizeResetToDefault: 'รีเซ็ตเป็นความกว้างตั้งต้น',
+        resizeSplitterLabel: 'ปรับขนาดแผงด้านข้าง',
+        sidePanelLabel: 'แผงด้านข้าง'
     },
     coreSlider: {
         ariaLabel: 'ตัวจัดการแถบเลื่อน'
@@ -333,8 +333,8 @@ export default {
         deleteButtonLabel: 'สามารถลบได้'
     },
     coreTokenizer: {
-        overflowingItemLabel: '{count} item',
-        moreLabel: '{count} เพิ่มขึ้น',
+        overflowingItemLabel: '{count} ไอเท็ม',
+        moreLabel: 'อีก {count} รายการ',
         tokenizerLabel: 'ตัวแปลงเป็น Token'
     },
     coreToolbar: {
@@ -355,7 +355,7 @@ export default {
         menuOkText: 'ตกลง'
     },
     coreUserMenu: {
-        ariaLabel: 'User Menu',
+        ariaLabel: 'เมนูผู้ใช้',
         closeButton: 'ปิด',
         previousButton: 'ก่อนหน้า'
     },
@@ -492,7 +492,7 @@ export default {
         detailsActionAriaLabel: 'รายละเอียด'
     },
     platformSearchField: {
-        advancedFilterButtonTitle: 'Advanced filter',
+        advancedFilterButtonTitle: 'ตัวกรองขั้นสูง',
         allButtonLabel: 'ทั้งหมด',
         cancelLabel: 'ยกเลิก',
         clearButtonTitle: 'เคลียร์การค้นหา',
@@ -500,7 +500,7 @@ export default {
         deleteButtonAriaLabel: 'เอาออก',
         deleteButtonTitle: 'เอาคำแนะนำออก',
         groupHeader: 'ส่วนหัวของกลุ่ม',
-        searchInputLabel: 'ค้นหา',
+        searchInputLabel: 'ฟิลด์ค้นหา',
         searchSuggestionMessage: 'พบคำแนะนำ {count} รายการ',
         searchSuggestionNavigateMessage: 'ใช้ลูกศรขึ้นและลูกศรลงเพื่อเนวิเกต',
         selectScopeLabel: 'เลือกขอบเขต',

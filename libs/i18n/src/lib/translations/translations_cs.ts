@@ -95,9 +95,9 @@ export default {
         displayTypeTimeLabel: 'Čas'
     },
     coreDialog: {
-        bodyAriaLabel: 'Content',
-        footerAriaLabel: 'Footer',
-        headerAriaLabel: 'Header',
+        bodyAriaLabel: 'Obsah',
+        footerAriaLabel: 'Zápatí',
+        headerAriaLabel: 'Hlavička',
         resizable: 'Lze měnit velikost'
     },
     coreDynamicPage: {
@@ -239,35 +239,35 @@ export default {
         closeButton: 'Zavřít'
     },
     coreShellbar: {
-        actionsLabel: 'Shellbar actions',
+        actionsLabel: 'Akce na hlavním panelu',
         assistiveTools: 'Pomocné nástroje',
         backButtonLabel: 'Zpět',
         cancel: 'Zrušit',
-        collapsedItemMenuLabel: 'Sbalená položka menu',
-        navigationButtonLabel: 'Navigace',
-        openSearch: 'Open Search',
+        collapsedItemMenuLabel: 'Další možnosti',
+        navigationButtonLabel: 'Hlavní navigace',
+        openSearch: 'Otevřít hledání',
         search: 'Hledat',
-        shellbarLabel: 'Shellbar'
+        shellbarLabel: 'Hlavní panel'
     },
     coreSidePanel: {
-        actionsLabel: 'Side panel actions',
-        close: 'Close',
-        closePanel: 'Close panel',
-        collapsedAnnouncement: 'Side panel collapsed',
-        expandedAnnouncement: 'Side panel expanded',
+        actionsLabel: 'Akce',
+        close: 'Zavřít',
+        closePanel: 'Zavřít panel',
+        collapsedAnnouncement: 'Postranní panel sbalen',
+        expandedAnnouncement: 'Postranní panel rozbalen',
         itemAttentionAriaLabel: 'New items added',
         itemCountPluralAriaLabel: '{count} items',
         itemCountSingularAriaLabel: '1 item',
-        navArrowCollapse: 'Collapse side panel',
-        navArrowExpand: 'Expand side panel',
+        navArrowCollapse: 'Sbalit postranní panel',
+        navArrowExpand: 'Rozbalit postranní panel',
         overflowAttentionAriaLabel: 'Contains actions with new items',
-        overflowShowLess: 'Show Less',
-        overflowShowMore: 'More Actions',
-        resizeCollapseToMin: 'Collapse to Minimum Width',
-        resizeExpandToMax: 'Expand to Maximum Width',
-        resizeResetToDefault: 'Reset to Default Width',
-        resizeSplitterLabel: 'Resize side panel',
-        sidePanelLabel: 'Side Panel'
+        overflowShowLess: 'Zobrazit méně',
+        overflowShowMore: 'Další akce',
+        resizeCollapseToMin: 'Sbalit na minimální šířku',
+        resizeExpandToMax: 'Rozbalit na maximální šířku',
+        resizeResetToDefault: 'Resetovat na standardní šířku',
+        resizeSplitterLabel: 'Změnit velikost postranního panelu',
+        sidePanelLabel: 'Postranní panel'
     },
     coreSlider: {
         ariaLabel: 'Úchyt posuvníku'
@@ -333,7 +333,7 @@ export default {
         deleteButtonLabel: 'Lze odstranit'
     },
     coreTokenizer: {
-        overflowingItemLabel: '{count} item',
+        overflowingItemLabel: '{count} položka',
         moreLabel: 'o {count} více',
         tokenizerLabel: 'Tokenizér'
     },
@@ -355,7 +355,7 @@ export default {
         menuOkText: 'OK'
     },
     coreUserMenu: {
-        ariaLabel: 'User Menu',
+        ariaLabel: 'Uživatelské menu',
         closeButton: 'Zavřít',
         previousButton: 'Předchozí'
     },
@@ -492,7 +492,7 @@ export default {
         detailsActionAriaLabel: 'detail'
     },
     platformSearchField: {
-        advancedFilterButtonTitle: 'Advanced filter',
+        advancedFilterButtonTitle: 'Rozšířený filtr',
         allButtonLabel: 'Vše',
         cancelLabel: 'Zrušit',
         clearButtonTitle: 'Vymazat hledání',
@@ -500,7 +500,7 @@ export default {
         deleteButtonAriaLabel: 'Odebrat',
         deleteButtonTitle: 'Odebrat návrhy',
         groupHeader: 'Hlavička skupiny',
-        searchInputLabel: 'Hledat',
+        searchInputLabel: 'Vyhledávací pole',
         searchSuggestionMessage: 'Počet nalezených návrhů: {count}',
         searchSuggestionNavigateMessage: 'k navigaci použijte šipky nahoru a dolů',
         selectScopeLabel: 'Vybrat rozsah',

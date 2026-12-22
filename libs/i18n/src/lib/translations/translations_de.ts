@@ -96,9 +96,9 @@ export default {
         displayTypeTimeLabel: 'Uhrzeit'
     },
     coreDialog: {
-        bodyAriaLabel: 'Content',
-        footerAriaLabel: 'Footer',
-        headerAriaLabel: 'Header',
+        bodyAriaLabel: 'Inhalt',
+        footerAriaLabel: 'Fußzeile',
+        headerAriaLabel: 'Kopfzeile',
         resizable: 'Größe änderbar'
     },
     coreDynamicPage: {
@@ -240,35 +240,35 @@ export default {
         closeButton: 'Schließen'
     },
     coreShellbar: {
-        actionsLabel: 'Shellbar actions',
+        actionsLabel: 'Shell-Leistenaktionen',
         assistiveTools: 'Unterstützende Tools',
         backButtonLabel: 'Zurück',
         cancel: 'Abbrechen',
-        collapsedItemMenuLabel: 'Komprimiertes Elementmenü',
-        navigationButtonLabel: 'Navigation',
-        openSearch: 'Open Search',
+        collapsedItemMenuLabel: 'Zusätzliche Optionen',
+        navigationButtonLabel: 'Hauptnavigation',
+        openSearch: 'Suche öffnen',
         search: 'Suchen',
-        shellbarLabel: 'Shellbar'
+        shellbarLabel: 'Shell-Leiste'
     },
     coreSidePanel: {
-        actionsLabel: 'Side panel actions',
-        close: 'Close',
-        closePanel: 'Close panel',
-        collapsedAnnouncement: 'Side panel collapsed',
-        expandedAnnouncement: 'Side panel expanded',
+        actionsLabel: 'Aktionen',
+        close: 'Schließen',
+        closePanel: 'Fenster schließen',
+        collapsedAnnouncement: 'Seitenbereich zugeklappt',
+        expandedAnnouncement: 'Seitenbereich aufgeklappt',
         itemAttentionAriaLabel: 'New items added',
         itemCountPluralAriaLabel: '{count} items',
         itemCountSingularAriaLabel: '1 item',
-        navArrowCollapse: 'Collapse side panel',
-        navArrowExpand: 'Expand side panel',
+        navArrowCollapse: 'Seitenbereich zuklappen',
+        navArrowExpand: 'Seitenbereich aufklappen',
         overflowAttentionAriaLabel: 'Contains actions with new items',
-        overflowShowLess: 'Show Less',
-        overflowShowMore: 'More Actions',
-        resizeCollapseToMin: 'Collapse to Minimum Width',
-        resizeExpandToMax: 'Expand to Maximum Width',
-        resizeResetToDefault: 'Reset to Default Width',
-        resizeSplitterLabel: 'Resize side panel',
-        sidePanelLabel: 'Side Panel'
+        overflowShowLess: 'Weniger anzeigen',
+        overflowShowMore: 'Weitere Aktionen',
+        resizeCollapseToMin: 'Auf Mindestbreite zuklappen',
+        resizeExpandToMax: 'Auf Maximalbreite aufklappen',
+        resizeResetToDefault: 'Auf Standardbreite zurücksetzen',
+        resizeSplitterLabel: 'Größe des Seitenbereichs ändern',
+        sidePanelLabel: 'Seitenbereich'
     },
     coreSlider: {
         ariaLabel: 'Griff des Schiebereglers'
@@ -334,7 +334,7 @@ export default {
         deleteButtonLabel: 'Löschbar'
     },
     coreTokenizer: {
-        overflowingItemLabel: '{count} item',
+        overflowingItemLabel: '{count} Artikel',
         moreLabel: '{count} weitere',
         tokenizerLabel: 'Tokenizer'
     },
@@ -356,7 +356,7 @@ export default {
         menuOkText: 'OK'
     },
     coreUserMenu: {
-        ariaLabel: 'User Menu',
+        ariaLabel: 'Benutzermenü',
         closeButton: 'Schließen',
         previousButton: 'Zurück'
     },
@@ -494,7 +494,7 @@ export default {
         detailsActionAriaLabel: 'Detail'
     },
     platformSearchField: {
-        advancedFilterButtonTitle: 'Advanced filter',
+        advancedFilterButtonTitle: 'Erweiterter Filter',
         allButtonLabel: 'Alle',
         cancelLabel: 'Abbrechen',
         clearButtonTitle: 'Suchfeld leeren',
@@ -502,7 +502,7 @@ export default {
         deleteButtonAriaLabel: 'Entfernen',
         deleteButtonTitle: 'Vorschlag entfernen',
         groupHeader: 'Gruppenkopfzeile',
-        searchInputLabel: 'Suchen',
+        searchInputLabel: 'Suchfeld',
         searchSuggestionMessage: '{count} Vorschläge gefunden.',
         searchSuggestionNavigateMessage: 'Pfeile nach oben und unten für Navigation verwenden',
         selectScopeLabel: 'Umfang auswählen',

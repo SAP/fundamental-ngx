@@ -96,9 +96,9 @@ export default {
         displayTypeTimeLabel: 'Čas'
     },
     coreDialog: {
-        bodyAriaLabel: 'Content',
-        footerAriaLabel: 'Footer',
-        headerAriaLabel: 'Header',
+        bodyAriaLabel: 'Obsah',
+        footerAriaLabel: 'Pätička',
+        headerAriaLabel: 'Hlavička',
         resizable: 'Možná zmena veľkosti'
     },
     coreDynamicPage: {
@@ -240,35 +240,35 @@ export default {
         closeButton: 'Zavrieť'
     },
     coreShellbar: {
-        actionsLabel: 'Shellbar actions',
+        actionsLabel: 'Akcie Shellbar',
         assistiveTools: 'Pomocné nástroje',
         backButtonLabel: 'Späť',
         cancel: 'Zrušiť',
-        collapsedItemMenuLabel: 'Zbalená ponuka položiek',
-        navigationButtonLabel: 'Navigácia',
-        openSearch: 'Open Search',
+        collapsedItemMenuLabel: 'Ďalšie možnosti',
+        navigationButtonLabel: 'Hlavná navigácia',
+        openSearch: 'Otvoriť vyhľadávanie',
         search: 'Vyhľadávanie',
         shellbarLabel: 'Shellbar'
     },
     coreSidePanel: {
-        actionsLabel: 'Side panel actions',
-        close: 'Close',
-        closePanel: 'Close panel',
-        collapsedAnnouncement: 'Side panel collapsed',
-        expandedAnnouncement: 'Side panel expanded',
+        actionsLabel: 'Akcie',
+        close: 'Zavrieť',
+        closePanel: 'Zatvoriť panel',
+        collapsedAnnouncement: 'Bočný panel zbalený',
+        expandedAnnouncement: 'Bočný panel rozbalený',
         itemAttentionAriaLabel: 'New items added',
         itemCountPluralAriaLabel: '{count} items',
         itemCountSingularAriaLabel: '1 item',
-        navArrowCollapse: 'Collapse side panel',
-        navArrowExpand: 'Expand side panel',
+        navArrowCollapse: 'Zbaliť bočný panel',
+        navArrowExpand: 'Rozbaliť bočný panel',
         overflowAttentionAriaLabel: 'Contains actions with new items',
-        overflowShowLess: 'Show Less',
-        overflowShowMore: 'More Actions',
-        resizeCollapseToMin: 'Collapse to Minimum Width',
-        resizeExpandToMax: 'Expand to Maximum Width',
-        resizeResetToDefault: 'Reset to Default Width',
-        resizeSplitterLabel: 'Resize side panel',
-        sidePanelLabel: 'Side Panel'
+        overflowShowLess: 'Zobraziť menej',
+        overflowShowMore: 'Ďalšie akcie',
+        resizeCollapseToMin: 'Zbaliť na minimálnu šírku',
+        resizeExpandToMax: 'Rozbaliť na maximálnu šírku',
+        resizeResetToDefault: 'Resetovať na predvolenú šírku',
+        resizeSplitterLabel: 'Zmeniť veľkosť bočného panela',
+        sidePanelLabel: 'Bočný panel'
     },
     coreSlider: {
         ariaLabel: 'Slider Handle'
@@ -334,7 +334,7 @@ export default {
         deleteButtonLabel: 'Vymazateľné'
     },
     coreTokenizer: {
-        overflowingItemLabel: '{count} item',
+        overflowingItemLabel: '{count} položka',
         moreLabel: '{count} viac',
         tokenizerLabel: 'Tokenizér'
     },
@@ -356,7 +356,7 @@ export default {
         menuOkText: 'OK'
     },
     coreUserMenu: {
-        ariaLabel: 'User Menu',
+        ariaLabel: 'Používateľské menu',
         closeButton: 'Zavrieť',
         previousButton: 'Predchádzajúce'
     },
@@ -493,7 +493,7 @@ export default {
         detailsActionAriaLabel: 'Detail'
     },
     platformSearchField: {
-        advancedFilterButtonTitle: 'Advanced filter',
+        advancedFilterButtonTitle: 'Rozšírený filter',
         allButtonLabel: 'Všetky',
         cancelLabel: 'Zrušiť',
         clearButtonTitle: 'Vymazať hľadanie',
@@ -501,7 +501,7 @@ export default {
         deleteButtonAriaLabel: 'Odstrániť',
         deleteButtonTitle: 'Odstrániť návrh',
         groupHeader: 'Hlavička skupiny',
-        searchInputLabel: 'Vyhľadávanie',
+        searchInputLabel: 'Vyhľadávacie pole',
         searchSuggestionMessage: 'Nájdených {count} návrhov.',
         searchSuggestionNavigateMessage: 'na navigáciu použite šípky nahor a nadol',
         selectScopeLabel: 'Vybrať rozsah',

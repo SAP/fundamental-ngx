@@ -96,9 +96,9 @@ export default {
         displayTypeTimeLabel: 'Időpont'
     },
     coreDialog: {
-        bodyAriaLabel: 'Content',
-        footerAriaLabel: 'Footer',
-        headerAriaLabel: 'Header',
+        bodyAriaLabel: 'Tartalom',
+        footerAriaLabel: 'Lábléc',
+        headerAriaLabel: 'Fejléc',
         resizable: 'Átméretezhető'
     },
     coreDynamicPage: {
@@ -240,35 +240,35 @@ export default {
         closeButton: 'Bezárás'
     },
     coreShellbar: {
-        actionsLabel: 'Shellbar actions',
+        actionsLabel: 'Héjsáv műveletei',
         assistiveTools: 'Segítségnyújtó eszközök',
         backButtonLabel: 'Vissza',
         cancel: 'Mégse',
-        collapsedItemMenuLabel: 'Visszazárt menüelem',
-        navigationButtonLabel: 'Navigáció',
-        openSearch: 'Open Search',
+        collapsedItemMenuLabel: 'További opciók',
+        navigationButtonLabel: 'Fő navigáció',
+        openSearch: 'Keresés megnyitása',
         search: 'Keresés',
-        shellbarLabel: 'Shellbar'
+        shellbarLabel: 'Héjsáv'
     },
     coreSidePanel: {
-        actionsLabel: 'Side panel actions',
-        close: 'Close',
-        closePanel: 'Close panel',
-        collapsedAnnouncement: 'Side panel collapsed',
-        expandedAnnouncement: 'Side panel expanded',
+        actionsLabel: 'Műveletek',
+        close: 'Bezárás',
+        closePanel: 'Panel bezárása',
+        collapsedAnnouncement: 'Oldalpanel visszazárva',
+        expandedAnnouncement: 'Oldalpanel kibontva',
         itemAttentionAriaLabel: 'New items added',
         itemCountPluralAriaLabel: '{count} items',
         itemCountSingularAriaLabel: '1 item',
-        navArrowCollapse: 'Collapse side panel',
-        navArrowExpand: 'Expand side panel',
+        navArrowCollapse: 'Oldalpanel visszazárása',
+        navArrowExpand: 'Oldalpanel kibontása',
         overflowAttentionAriaLabel: 'Contains actions with new items',
-        overflowShowLess: 'Show Less',
-        overflowShowMore: 'More Actions',
-        resizeCollapseToMin: 'Collapse to Minimum Width',
-        resizeExpandToMax: 'Expand to Maximum Width',
-        resizeResetToDefault: 'Reset to Default Width',
-        resizeSplitterLabel: 'Resize side panel',
-        sidePanelLabel: 'Side Panel'
+        overflowShowLess: 'Kevesebb megjelenítése',
+        overflowShowMore: 'További műveletek',
+        resizeCollapseToMin: 'Visszazárás minimális szélességre',
+        resizeExpandToMax: 'Kibontás maximális szélességre',
+        resizeResetToDefault: 'Visszaállítás alapértelmezett szélességre',
+        resizeSplitterLabel: 'Oldalpanel átméretezése',
+        sidePanelLabel: 'Oldalpanel'
     },
     coreSlider: {
         ariaLabel: 'Csúszka fogantyúja'
@@ -334,7 +334,7 @@ export default {
         deleteButtonLabel: 'Törölhető'
     },
     coreTokenizer: {
-        overflowingItemLabel: '{count} item',
+        overflowingItemLabel: '{count} tétel',
         moreLabel: 'további {count}',
         tokenizerLabel: 'Tokenizáló'
     },
@@ -356,7 +356,7 @@ export default {
         menuOkText: 'OK'
     },
     coreUserMenu: {
-        ariaLabel: 'User Menu',
+        ariaLabel: 'Felhasználói menü',
         closeButton: 'Bezárás',
         previousButton: 'Előző'
     },
@@ -493,7 +493,7 @@ export default {
         detailsActionAriaLabel: 'részlet'
     },
     platformSearchField: {
-        advancedFilterButtonTitle: 'Advanced filter',
+        advancedFilterButtonTitle: 'Fejlett szűrő',
         allButtonLabel: 'Összes',
         cancelLabel: 'Mégse',
         clearButtonTitle: 'Keresés törlése',
@@ -501,7 +501,7 @@ export default {
         deleteButtonAriaLabel: 'Eltávolítás',
         deleteButtonTitle: 'Javaslat eltávolítása',
         groupHeader: 'Csoportfejléc',
-        searchInputLabel: 'Keresés',
+        searchInputLabel: 'Keresőmező',
         searchSuggestionMessage: '{count} javaslat található.',
         searchSuggestionNavigateMessage: 'a le és a fel nyíllal navigálhat',
         selectScopeLabel: 'Terjedelem kiválasztása',

@@ -96,9 +96,9 @@ export default {
         displayTypeTimeLabel: 'الوقت'
     },
     coreDialog: {
-        bodyAriaLabel: 'Content',
-        footerAriaLabel: 'Footer',
-        headerAriaLabel: 'Header',
+        bodyAriaLabel: 'المحتوى',
+        footerAriaLabel: 'التذييل',
+        headerAriaLabel: 'المقدمة',
         resizable: 'قابل لتغيير الحجم'
     },
     coreDynamicPage: {
@@ -240,35 +240,35 @@ export default {
         closeButton: 'إغلاق'
     },
     coreShellbar: {
-        actionsLabel: 'Shellbar actions',
+        actionsLabel: 'إجراءات شريط المقدمة',
         assistiveTools: 'الأدوات المساعدة',
         backButtonLabel: 'رجوع',
         cancel: 'إلغاء',
-        collapsedItemMenuLabel: 'قائمة عناصر تم طيها',
-        navigationButtonLabel: 'تنقل',
-        openSearch: 'Open Search',
+        collapsedItemMenuLabel: 'الخيارات الإضافية',
+        navigationButtonLabel: 'التنقل الرئيسي',
+        openSearch: 'فتح البحث',
         search: 'بحث',
-        shellbarLabel: 'Shellbar'
+        shellbarLabel: 'شريط المقدمة'
     },
     coreSidePanel: {
-        actionsLabel: 'Side panel actions',
-        close: 'Close',
-        closePanel: 'Close panel',
-        collapsedAnnouncement: 'Side panel collapsed',
-        expandedAnnouncement: 'Side panel expanded',
+        actionsLabel: 'الإجراءات',
+        close: 'إغلاق',
+        closePanel: 'إغلاق اللوحة',
+        collapsedAnnouncement: 'تم طي اللوحة الجانبية',
+        expandedAnnouncement: 'تم توسيع اللوحة الجانبية',
         itemAttentionAriaLabel: 'New items added',
         itemCountPluralAriaLabel: '{count} items',
         itemCountSingularAriaLabel: '1 item',
-        navArrowCollapse: 'Collapse side panel',
-        navArrowExpand: 'Expand side panel',
+        navArrowCollapse: 'طي اللوحة الجانبية',
+        navArrowExpand: 'توسيع اللوحة الجانبية',
         overflowAttentionAriaLabel: 'Contains actions with new items',
-        overflowShowLess: 'Show Less',
-        overflowShowMore: 'More Actions',
-        resizeCollapseToMin: 'Collapse to Minimum Width',
-        resizeExpandToMax: 'Expand to Maximum Width',
-        resizeResetToDefault: 'Reset to Default Width',
-        resizeSplitterLabel: 'Resize side panel',
-        sidePanelLabel: 'Side Panel'
+        overflowShowLess: 'إظهار أقل',
+        overflowShowMore: 'المزيد من الإجراءات',
+        resizeCollapseToMin: 'طي إلى أدنى عرض',
+        resizeExpandToMax: 'توسيع إلى أقصى عرض',
+        resizeResetToDefault: 'إعادة التعيين إلى العرض الافتراضي',
+        resizeSplitterLabel: 'إعادة تحديد حجم اللوحة الجانبية',
+        sidePanelLabel: 'اللوحة الجانبية'
     },
     coreSlider: {
         ariaLabel: 'مؤشر مربع التمرير'
@@ -334,7 +334,7 @@ export default {
         deleteButtonLabel: 'قابل للحذف'
     },
     coreTokenizer: {
-        overflowingItemLabel: '{count} item',
+        overflowingItemLabel: 'بند {count}',
         moreLabel: '{count} أكبر',
         tokenizerLabel: 'أداة التقسيم إلى رموز مميزة'
     },
@@ -356,7 +356,7 @@ export default {
         menuOkText: 'موافق'
     },
     coreUserMenu: {
-        ariaLabel: 'User Menu',
+        ariaLabel: 'قائمة المستخدم',
         closeButton: 'إغلاق',
         previousButton: 'السابق'
     },
@@ -492,7 +492,7 @@ export default {
         detailsActionAriaLabel: 'التفاصيل'
     },
     platformSearchField: {
-        advancedFilterButtonTitle: 'Advanced filter',
+        advancedFilterButtonTitle: 'عامل التصفية المتقدم',
         allButtonLabel: 'الكل',
         cancelLabel: 'إلغاء',
         clearButtonTitle: 'مسح البحث',
@@ -500,7 +500,7 @@ export default {
         deleteButtonAriaLabel: 'إزالة',
         deleteButtonTitle: 'إزالة الاقتراح',
         groupHeader: 'مقدمة المجموعة',
-        searchInputLabel: 'بحث',
+        searchInputLabel: 'حقل البحث',
         searchSuggestionMessage: 'تم العثور على {count} من الاقتراحات.',
         searchSuggestionNavigateMessage: 'استخدم السهم المتجه لأعلى والسهم المتجه لأسفل للتنقل',
         selectScopeLabel: 'تحديد المجال',

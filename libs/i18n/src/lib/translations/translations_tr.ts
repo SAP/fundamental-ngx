@@ -95,9 +95,9 @@ export default {
         displayTypeTimeLabel: 'Saat'
     },
     coreDialog: {
-        bodyAriaLabel: 'Content',
-        footerAriaLabel: 'Footer',
-        headerAriaLabel: 'Header',
+        bodyAriaLabel: 'İçerik',
+        footerAriaLabel: 'Alt Bilgi',
+        headerAriaLabel: 'Üst Bilgi',
         resizable: 'Yeniden boyutlandırılabilir'
     },
     coreDynamicPage: {
@@ -239,35 +239,35 @@ export default {
         closeButton: 'Kapat'
     },
     coreShellbar: {
-        actionsLabel: 'Shellbar actions',
+        actionsLabel: 'Shell çubuğu eylemleri',
         assistiveTools: 'Yardımcı Araçlar',
         backButtonLabel: 'Geri',
         cancel: 'İptal',
-        collapsedItemMenuLabel: 'Daraltılmış Öğe Menüsü',
-        navigationButtonLabel: 'Dolaşma',
-        openSearch: 'Open Search',
+        collapsedItemMenuLabel: 'Ek Seçenekler',
+        navigationButtonLabel: 'Ana Gezinme Düzeni',
+        openSearch: 'Aramayı Aç',
         search: 'Ara',
-        shellbarLabel: 'Shellbar'
+        shellbarLabel: 'Shell çubuğu'
     },
     coreSidePanel: {
-        actionsLabel: 'Side panel actions',
-        close: 'Close',
-        closePanel: 'Close panel',
-        collapsedAnnouncement: 'Side panel collapsed',
-        expandedAnnouncement: 'Side panel expanded',
+        actionsLabel: 'Eylemler',
+        close: 'Kapat',
+        closePanel: 'Paneli kapat',
+        collapsedAnnouncement: 'Yan panel daraltıldı',
+        expandedAnnouncement: 'Yan panel genişletildi',
         itemAttentionAriaLabel: 'New items added',
         itemCountPluralAriaLabel: '{count} items',
         itemCountSingularAriaLabel: '1 item',
-        navArrowCollapse: 'Collapse side panel',
-        navArrowExpand: 'Expand side panel',
+        navArrowCollapse: 'Yan paneli daralt',
+        navArrowExpand: 'Yan paneli genişlet',
         overflowAttentionAriaLabel: 'Contains actions with new items',
-        overflowShowLess: 'Show Less',
-        overflowShowMore: 'More Actions',
-        resizeCollapseToMin: 'Collapse to Minimum Width',
-        resizeExpandToMax: 'Expand to Maximum Width',
-        resizeResetToDefault: 'Reset to Default Width',
-        resizeSplitterLabel: 'Resize side panel',
-        sidePanelLabel: 'Side Panel'
+        overflowShowLess: 'Daha Azını Görüntüle',
+        overflowShowMore: 'Daha Fazla Eylem',
+        resizeCollapseToMin: 'Asgari Genişliğe Daralt',
+        resizeExpandToMax: 'Azami Genişliğe Genişlet',
+        resizeResetToDefault: 'Varsayılan Genişliğe Sıfırla',
+        resizeSplitterLabel: 'Yan paneli yeniden boyutlandır',
+        sidePanelLabel: 'Yan Panel'
     },
     coreSlider: {
         ariaLabel: 'Kaydırıcı Tutamacı'
@@ -333,7 +333,7 @@ export default {
         deleteButtonLabel: 'Silinebilir'
     },
     coreTokenizer: {
-        overflowingItemLabel: '{count} item',
+        overflowingItemLabel: '{count} kalem',
         moreLabel: '{count} tane daha',
         tokenizerLabel: 'Belirteç ayırıcı'
     },
@@ -355,7 +355,7 @@ export default {
         menuOkText: 'Tamam'
     },
     coreUserMenu: {
-        ariaLabel: 'User Menu',
+        ariaLabel: 'Kullanıcı Menüsü',
         closeButton: 'Kapat',
         previousButton: 'Önceki'
     },
@@ -493,7 +493,7 @@ export default {
         detailsActionAriaLabel: 'ayrıntı'
     },
     platformSearchField: {
-        advancedFilterButtonTitle: 'Advanced filter',
+        advancedFilterButtonTitle: 'Gelişmiş filtre',
         allButtonLabel: 'Tümü',
         cancelLabel: 'İptal',
         clearButtonTitle: 'Aramayı Temizle',
@@ -501,7 +501,7 @@ export default {
         deleteButtonAriaLabel: 'Kaldır',
         deleteButtonTitle: 'Öneriyi Kaldır',
         groupHeader: 'Grup Üst Bilgisi',
-        searchInputLabel: 'Ara',
+        searchInputLabel: 'Arama Alanı',
         searchSuggestionMessage: '{count} öneri bulundu.',
         searchSuggestionNavigateMessage: 'yukarı ve aşağı okları kullanarak gezinin',
         selectScopeLabel: 'Kapsam seç',

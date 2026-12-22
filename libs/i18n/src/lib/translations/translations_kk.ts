@@ -96,9 +96,9 @@ export default {
         displayTypeTimeLabel: 'Уақыт'
     },
     coreDialog: {
-        bodyAriaLabel: 'Content',
-        footerAriaLabel: 'Footer',
-        headerAriaLabel: 'Header',
+        bodyAriaLabel: 'Мазмұн',
+        footerAriaLabel: 'Төменгі колонтитул',
+        headerAriaLabel: 'Жоғарғы колонтитул',
         resizable: 'Өлшемі өзгертіледі'
     },
     coreDynamicPage: {
@@ -240,35 +240,35 @@ export default {
         closeButton: 'Жабу'
     },
     coreShellbar: {
-        actionsLabel: 'Shellbar actions',
+        actionsLabel: 'Қабықша жолағының әрекеттері',
         assistiveTools: 'Көмекші құралдар',
         backButtonLabel: 'Артқа',
         cancel: 'Болдырмау',
-        collapsedItemMenuLabel: 'Жиылған тармақ мәзірі',
-        navigationButtonLabel: 'Навигация',
-        openSearch: 'Open Search',
+        collapsedItemMenuLabel: 'Қосымша опциялар',
+        navigationButtonLabel: 'Негізгі навигация',
+        openSearch: 'Іздеуді ашу',
         search: 'Іздеу',
-        shellbarLabel: 'Shellbar'
+        shellbarLabel: 'Қабықша жолағы'
     },
     coreSidePanel: {
-        actionsLabel: 'Side panel actions',
-        close: 'Close',
-        closePanel: 'Close panel',
-        collapsedAnnouncement: 'Side panel collapsed',
-        expandedAnnouncement: 'Side panel expanded',
+        actionsLabel: 'Операциялар',
+        close: 'Жабу',
+        closePanel: 'Панельді жабу',
+        collapsedAnnouncement: 'Бүйірлік панель жиылды',
+        expandedAnnouncement: 'Бүйірлік панель жайылды',
         itemAttentionAriaLabel: 'New items added',
         itemCountPluralAriaLabel: '{count} items',
         itemCountSingularAriaLabel: '1 item',
-        navArrowCollapse: 'Collapse side panel',
-        navArrowExpand: 'Expand side panel',
+        navArrowCollapse: 'Бүйірлік панельді жию',
+        navArrowExpand: 'Бүйірлік панельді жаю',
         overflowAttentionAriaLabel: 'Contains actions with new items',
-        overflowShowLess: 'Show Less',
-        overflowShowMore: 'More Actions',
-        resizeCollapseToMin: 'Collapse to Minimum Width',
-        resizeExpandToMax: 'Expand to Maximum Width',
-        resizeResetToDefault: 'Reset to Default Width',
-        resizeSplitterLabel: 'Resize side panel',
-        sidePanelLabel: 'Side Panel'
+        overflowShowLess: 'Азырақ көрсету',
+        overflowShowMore: 'Басқа операциялар',
+        resizeCollapseToMin: 'Минималды енге дейін жию',
+        resizeExpandToMax: 'Максималды енге дейін жаю',
+        resizeResetToDefault: 'Әдепкі енге қайтару',
+        resizeSplitterLabel: 'Бүйірлік панель өлшемін өзгерту',
+        sidePanelLabel: 'Бүйірлік панель'
     },
     coreSlider: {
         ariaLabel: 'Жүгірткі'
@@ -334,7 +334,7 @@ export default {
         deleteButtonLabel: 'Жоюға болатын'
     },
     coreTokenizer: {
-        overflowingItemLabel: '{count} item',
+        overflowingItemLabel: '{count} тармақ',
         moreLabel: 'Тағы {count}',
         tokenizerLabel: 'Маркер жасаушы'
     },
@@ -356,7 +356,7 @@ export default {
         menuOkText: 'OK'
     },
     coreUserMenu: {
-        ariaLabel: 'User Menu',
+        ariaLabel: 'Пайдаланушы мәзірі',
         closeButton: 'Жабу',
         previousButton: 'Алдыңғы'
     },
@@ -493,7 +493,7 @@ export default {
         detailsActionAriaLabel: 'мәлімет'
     },
     platformSearchField: {
-        advancedFilterButtonTitle: 'Advanced filter',
+        advancedFilterButtonTitle: 'Кеңейтілген сүзгі',
         allButtonLabel: 'Барлығы',
         cancelLabel: 'Болдырмау',
         clearButtonTitle: 'Іздеуді тазарту',
@@ -501,7 +501,7 @@ export default {
         deleteButtonAriaLabel: 'Жою',
         deleteButtonTitle: 'Ұсынысты жою',
         groupHeader: 'Топ тақырыбы',
-        searchInputLabel: 'Іздеу',
+        searchInputLabel: 'Іздеу өрісі',
         searchSuggestionMessage: '{count} ұсыныс табылды.',
         searchSuggestionNavigateMessage: 'өту үшін жоғары және төмен көрсеткілерді пайдаланыңыз',
         selectScopeLabel: 'Ауқымды таңдау',

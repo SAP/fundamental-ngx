@@ -96,9 +96,9 @@ export default {
         displayTypeTimeLabel: 'Heure'
     },
     coreDialog: {
-        bodyAriaLabel: 'Content',
-        footerAriaLabel: 'Footer',
-        headerAriaLabel: 'Header',
+        bodyAriaLabel: 'Contenu',
+        footerAriaLabel: 'Pied de page',
+        headerAriaLabel: 'En-tête',
         resizable: 'Redimensionnable'
     },
     coreDynamicPage: {
@@ -241,35 +241,35 @@ export default {
         closeButton: 'Fermer'
     },
     coreShellbar: {
-        actionsLabel: 'Shellbar actions',
+        actionsLabel: "Actions de la barre d'en-tête",
         assistiveTools: "Outils d'assistance",
         backButtonLabel: 'Retour',
         cancel: 'Annuler',
-        collapsedItemMenuLabel: 'Menu des éléments réduits',
-        navigationButtonLabel: 'Navigation',
-        openSearch: 'Open Search',
+        collapsedItemMenuLabel: 'Options supplémentaires',
+        navigationButtonLabel: 'Navigation principale',
+        openSearch: 'Ouvrir la recherche',
         search: 'Rechercher',
-        shellbarLabel: 'Shellbar'
+        shellbarLabel: "Barre d'en-tête"
     },
     coreSidePanel: {
-        actionsLabel: 'Side panel actions',
-        close: 'Close',
-        closePanel: 'Close panel',
-        collapsedAnnouncement: 'Side panel collapsed',
-        expandedAnnouncement: 'Side panel expanded',
+        actionsLabel: 'Actions',
+        close: 'Fermer',
+        closePanel: 'Fermer le panneau',
+        collapsedAnnouncement: 'Panneau latéral réduit',
+        expandedAnnouncement: 'Panneau latéral développé',
         itemAttentionAriaLabel: 'New items added',
         itemCountPluralAriaLabel: '{count} items',
         itemCountSingularAriaLabel: '1 item',
-        navArrowCollapse: 'Collapse side panel',
-        navArrowExpand: 'Expand side panel',
+        navArrowCollapse: 'Réduire le panneau latéral',
+        navArrowExpand: 'Développer le panneau latéral',
         overflowAttentionAriaLabel: 'Contains actions with new items',
-        overflowShowLess: 'Show Less',
-        overflowShowMore: 'More Actions',
-        resizeCollapseToMin: 'Collapse to Minimum Width',
-        resizeExpandToMax: 'Expand to Maximum Width',
-        resizeResetToDefault: 'Reset to Default Width',
-        resizeSplitterLabel: 'Resize side panel',
-        sidePanelLabel: 'Side Panel'
+        overflowShowLess: 'Afficher moins',
+        overflowShowMore: "Plus d'actions",
+        resizeCollapseToMin: 'Réduire à la largeur minimale',
+        resizeExpandToMax: 'Développer à la largeur maximale',
+        resizeResetToDefault: 'Réinitialiser à la largeur par défaut',
+        resizeSplitterLabel: 'Redimensionner le panneau latéral',
+        sidePanelLabel: 'Panneau latéral'
     },
     coreSlider: {
         ariaLabel: 'Poignée du curseur'
@@ -335,7 +335,7 @@ export default {
         deleteButtonLabel: 'Supprimable'
     },
     coreTokenizer: {
-        overflowingItemLabel: '{count} item',
+        overflowingItemLabel: '{count} élément',
         moreLabel: '{count} de plus',
         tokenizerLabel: 'Générateur de jetons'
     },
@@ -357,7 +357,7 @@ export default {
         menuOkText: 'Ok'
     },
     coreUserMenu: {
-        ariaLabel: 'User Menu',
+        ariaLabel: 'Menu utilisateur',
         closeButton: 'Fermer',
         previousButton: 'Précédent'
     },
@@ -495,7 +495,7 @@ export default {
         detailsActionAriaLabel: 'détails'
     },
     platformSearchField: {
-        advancedFilterButtonTitle: 'Advanced filter',
+        advancedFilterButtonTitle: 'Filtre avancé',
         allButtonLabel: 'Tout',
         cancelLabel: 'Annuler',
         clearButtonTitle: 'Effacer la recherche',
@@ -503,7 +503,7 @@ export default {
         deleteButtonAriaLabel: 'Supprimer',
         deleteButtonTitle: 'Supprimer la suggestion',
         groupHeader: 'En-tête de groupe',
-        searchInputLabel: 'Rechercher',
+        searchInputLabel: 'Champ de recherche',
         searchSuggestionMessage: '{count} suggestions trouvées',
         searchSuggestionNavigateMessage: 'utiliser les flèches pointant vers le haut ou le bas pour naviguer',
         selectScopeLabel: "Sélectionner le champ d'application",

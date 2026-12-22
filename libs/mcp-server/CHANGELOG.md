@@ -1,3 +1,7 @@
+## 0.67.0-rc.10 (2026-12-22)
+
+This was a version bump only for mcp-server to align it with other projects, there were no code changes.
+
 ## 0.67.0-rc.9 (2026-12-21)
 
 This was a version bump only for mcp-server to align it with other projects, there were no code changes.

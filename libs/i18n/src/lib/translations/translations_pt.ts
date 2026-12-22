@@ -95,9 +95,9 @@ export default {
         displayTypeTimeLabel: 'Hora'
     },
     coreDialog: {
-        bodyAriaLabel: 'Content',
-        footerAriaLabel: 'Footer',
-        headerAriaLabel: 'Header',
+        bodyAriaLabel: 'Conteúdo',
+        footerAriaLabel: 'Rodapé',
+        headerAriaLabel: 'Cabeçalho',
         resizable: 'Redimensionável'
     },
     coreDynamicPage: {
@@ -239,35 +239,35 @@ export default {
         closeButton: 'Fechar'
     },
     coreShellbar: {
-        actionsLabel: 'Shellbar actions',
+        actionsLabel: 'Ações da barra de cabeçalho',
         assistiveTools: 'Ferramentas assistivas',
         backButtonLabel: 'Voltar',
         cancel: 'Cancelar',
-        collapsedItemMenuLabel: 'Menu de item recolhido',
-        navigationButtonLabel: 'Navegação',
-        openSearch: 'Open Search',
+        collapsedItemMenuLabel: 'Opções adicionais',
+        navigationButtonLabel: 'Navegação principal',
+        openSearch: 'Abrir pesquisa',
         search: 'Pesquisar',
-        shellbarLabel: 'Shellbar'
+        shellbarLabel: 'Barra de cabeçalho'
     },
     coreSidePanel: {
-        actionsLabel: 'Side panel actions',
-        close: 'Close',
-        closePanel: 'Close panel',
-        collapsedAnnouncement: 'Side panel collapsed',
-        expandedAnnouncement: 'Side panel expanded',
+        actionsLabel: 'Ações',
+        close: 'Fechar',
+        closePanel: 'Fechar painel',
+        collapsedAnnouncement: 'Painel lateral recolhido',
+        expandedAnnouncement: 'Painel lateral expandido',
         itemAttentionAriaLabel: 'New items added',
         itemCountPluralAriaLabel: '{count} items',
         itemCountSingularAriaLabel: '1 item',
-        navArrowCollapse: 'Collapse side panel',
-        navArrowExpand: 'Expand side panel',
+        navArrowCollapse: 'Recolher painel lateral',
+        navArrowExpand: 'Expandir painel lateral',
         overflowAttentionAriaLabel: 'Contains actions with new items',
-        overflowShowLess: 'Show Less',
-        overflowShowMore: 'More Actions',
-        resizeCollapseToMin: 'Collapse to Minimum Width',
-        resizeExpandToMax: 'Expand to Maximum Width',
-        resizeResetToDefault: 'Reset to Default Width',
-        resizeSplitterLabel: 'Resize side panel',
-        sidePanelLabel: 'Side Panel'
+        overflowShowLess: 'Mostrar menos',
+        overflowShowMore: 'Mais ações',
+        resizeCollapseToMin: 'Recolher até a largura mínima',
+        resizeExpandToMax: 'Expandir até a largura máxima',
+        resizeResetToDefault: 'Redefinir para largura padrão',
+        resizeSplitterLabel: 'Redimensionar painel lateral',
+        sidePanelLabel: 'Painel lateral'
     },
     coreSlider: {
         ariaLabel: 'Alça do controle deslizante'
@@ -355,7 +355,7 @@ export default {
         menuOkText: 'OK'
     },
     coreUserMenu: {
-        ariaLabel: 'User Menu',
+        ariaLabel: 'Menu do usuário',
         closeButton: 'Fechar',
         previousButton: 'Anterior'
     },
@@ -492,7 +492,7 @@ export default {
         detailsActionAriaLabel: 'detalhes'
     },
     platformSearchField: {
-        advancedFilterButtonTitle: 'Advanced filter',
+        advancedFilterButtonTitle: 'Filtro avançado',
         allButtonLabel: 'Tudo',
         cancelLabel: 'Cancelar',
         clearButtonTitle: 'Limpar pesquisa',
@@ -500,7 +500,7 @@ export default {
         deleteButtonAriaLabel: 'Remover',
         deleteButtonTitle: 'Remover sugestão',
         groupHeader: 'Cabeçalho do grupo',
-        searchInputLabel: 'Pesquisar',
+        searchInputLabel: 'Campo de pesquisa',
         searchSuggestionMessage: '{count} sugestões encontradas.',
         searchSuggestionNavigateMessage: 'usar as setas para cima e para baixo para navegar',
         selectScopeLabel: 'Selecionar escopo',

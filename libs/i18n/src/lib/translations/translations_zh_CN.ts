@@ -94,9 +94,9 @@ export default {
         displayTypeTimeLabel: '时间'
     },
     coreDialog: {
-        bodyAriaLabel: 'Content',
-        footerAriaLabel: 'Footer',
-        headerAriaLabel: 'Header',
+        bodyAriaLabel: '内容',
+        footerAriaLabel: '页脚',
+        headerAriaLabel: '抬头',
         resizable: '可重新调整大小'
     },
     coreDynamicPage: {
@@ -237,35 +237,35 @@ export default {
         closeButton: '关闭'
     },
     coreShellbar: {
-        actionsLabel: 'Shellbar actions',
+        actionsLabel: '外壳栏操作',
         assistiveTools: '辅助工具',
         backButtonLabel: '返回',
         cancel: '取消',
-        collapsedItemMenuLabel: '已折叠项目菜单',
-        navigationButtonLabel: '导航',
-        openSearch: 'Open Search',
+        collapsedItemMenuLabel: '附加选项',
+        navigationButtonLabel: '主导航',
+        openSearch: '打开搜索',
         search: '搜索',
-        shellbarLabel: 'Shellbar'
+        shellbarLabel: '外壳栏'
     },
     coreSidePanel: {
-        actionsLabel: 'Side panel actions',
-        close: 'Close',
-        closePanel: 'Close panel',
-        collapsedAnnouncement: 'Side panel collapsed',
-        expandedAnnouncement: 'Side panel expanded',
+        actionsLabel: '操作',
+        close: '关闭',
+        closePanel: '关闭面板',
+        collapsedAnnouncement: '侧面板已折叠',
+        expandedAnnouncement: '侧面板已展开',
         itemAttentionAriaLabel: 'New items added',
         itemCountPluralAriaLabel: '{count} items',
         itemCountSingularAriaLabel: '1 item',
-        navArrowCollapse: 'Collapse side panel',
-        navArrowExpand: 'Expand side panel',
+        navArrowCollapse: '折叠侧面板',
+        navArrowExpand: '展开侧面板',
         overflowAttentionAriaLabel: 'Contains actions with new items',
-        overflowShowLess: 'Show Less',
-        overflowShowMore: 'More Actions',
-        resizeCollapseToMin: 'Collapse to Minimum Width',
-        resizeExpandToMax: 'Expand to Maximum Width',
-        resizeResetToDefault: 'Reset to Default Width',
-        resizeSplitterLabel: 'Resize side panel',
-        sidePanelLabel: 'Side Panel'
+        overflowShowLess: '显示更少',
+        overflowShowMore: '更多操作',
+        resizeCollapseToMin: '折叠到最小宽度',
+        resizeExpandToMax: '展开到最大宽度',
+        resizeResetToDefault: '重置为默认宽度',
+        resizeSplitterLabel: '重新调整侧面板大小',
+        sidePanelLabel: '侧面板'
     },
     coreSlider: {
         ariaLabel: '滑块手柄'
@@ -331,7 +331,7 @@ export default {
         deleteButtonLabel: '可删除'
     },
     coreTokenizer: {
-        overflowingItemLabel: '{count} item',
+        overflowingItemLabel: '{count} 个项目',
         moreLabel: '超出 {count} 个字符',
         tokenizerLabel: '分词器'
     },
@@ -353,7 +353,7 @@ export default {
         menuOkText: '确定'
     },
     coreUserMenu: {
-        ariaLabel: 'User Menu',
+        ariaLabel: '用户菜单',
         closeButton: '关闭',
         previousButton: '上一步'
     },
@@ -489,7 +489,7 @@ export default {
         detailsActionAriaLabel: '详细信息'
     },
     platformSearchField: {
-        advancedFilterButtonTitle: 'Advanced filter',
+        advancedFilterButtonTitle: '高级过滤器',
         allButtonLabel: '所有',
         cancelLabel: '取消',
         clearButtonTitle: '清除搜索',
@@ -497,7 +497,7 @@ export default {
         deleteButtonAriaLabel: '移除',
         deleteButtonTitle: '移除建议',
         groupHeader: '组抬头',
-        searchInputLabel: '搜索',
+        searchInputLabel: '搜索字段',
         searchSuggestionMessage: '找到 {count} 个建议。',
         searchSuggestionNavigateMessage: '使用向上和向下箭头进行导航',
         selectScopeLabel: '选择范围',

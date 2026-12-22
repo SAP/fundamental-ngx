@@ -96,9 +96,9 @@ export default {
         displayTypeTimeLabel: 'Ora'
     },
     coreDialog: {
-        bodyAriaLabel: 'Content',
-        footerAriaLabel: 'Footer',
-        headerAriaLabel: 'Header',
+        bodyAriaLabel: 'Contenuto',
+        footerAriaLabel: 'Piè di pagina',
+        headerAriaLabel: 'Intestazione',
         resizable: 'Ridimensionabile'
     },
     coreDynamicPage: {
@@ -240,35 +240,35 @@ export default {
         closeButton: 'Chiudi'
     },
     coreShellbar: {
-        actionsLabel: 'Shellbar actions',
+        actionsLabel: 'Azioni della barra shell',
         assistiveTools: 'Strumenti assistivi',
         backButtonLabel: 'Indietro',
         cancel: 'Annulla',
-        collapsedItemMenuLabel: 'Voce menu compressa',
-        navigationButtonLabel: 'Navigazione',
-        openSearch: 'Open Search',
+        collapsedItemMenuLabel: 'Opzioni aggiuntive',
+        navigationButtonLabel: 'Navigazione principale',
+        openSearch: 'Apri ricerca',
         search: 'Cerca',
-        shellbarLabel: 'Shellbar'
+        shellbarLabel: 'Barra shell'
     },
     coreSidePanel: {
-        actionsLabel: 'Side panel actions',
-        close: 'Close',
-        closePanel: 'Close panel',
-        collapsedAnnouncement: 'Side panel collapsed',
-        expandedAnnouncement: 'Side panel expanded',
+        actionsLabel: 'Azioni',
+        close: 'Chiudi',
+        closePanel: 'Chiudi pannello',
+        collapsedAnnouncement: 'Pannello laterale compresso',
+        expandedAnnouncement: 'Pannello laterale espanso',
         itemAttentionAriaLabel: 'New items added',
         itemCountPluralAriaLabel: '{count} items',
         itemCountSingularAriaLabel: '1 item',
-        navArrowCollapse: 'Collapse side panel',
-        navArrowExpand: 'Expand side panel',
+        navArrowCollapse: 'Comprimi pannello laterale',
+        navArrowExpand: 'Espandi pannello laterale',
         overflowAttentionAriaLabel: 'Contains actions with new items',
-        overflowShowLess: 'Show Less',
-        overflowShowMore: 'More Actions',
-        resizeCollapseToMin: 'Collapse to Minimum Width',
-        resizeExpandToMax: 'Expand to Maximum Width',
-        resizeResetToDefault: 'Reset to Default Width',
-        resizeSplitterLabel: 'Resize side panel',
-        sidePanelLabel: 'Side Panel'
+        overflowShowLess: 'Mostra di meno',
+        overflowShowMore: 'Altre azioni',
+        resizeCollapseToMin: 'Comprimi a larghezza minima',
+        resizeExpandToMax: 'Espandi a larghezza massima',
+        resizeResetToDefault: 'Reimposta su larghezza standard',
+        resizeSplitterLabel: 'Ridimensiona pannello laterale',
+        sidePanelLabel: 'Pannello laterale'
     },
     coreSlider: {
         ariaLabel: 'Cursore del dispositivo di scorrimento'
@@ -334,7 +334,7 @@ export default {
         deleteButtonLabel: 'Eliminabile'
     },
     coreTokenizer: {
-        overflowingItemLabel: '{count} item',
+        overflowingItemLabel: '{count} voce',
         moreLabel: 'Altre {count}',
         tokenizerLabel: 'Tokenizer'
     },
@@ -356,7 +356,7 @@ export default {
         menuOkText: 'OK'
     },
     coreUserMenu: {
-        ariaLabel: 'User Menu',
+        ariaLabel: 'Menu utente',
         closeButton: 'Chiudi',
         previousButton: 'Indietro'
     },
@@ -494,7 +494,7 @@ export default {
         detailsActionAriaLabel: 'dettagli'
     },
     platformSearchField: {
-        advancedFilterButtonTitle: 'Advanced filter',
+        advancedFilterButtonTitle: 'Filtro avanzato',
         allButtonLabel: 'Tutte',
         cancelLabel: 'Annulla',
         clearButtonTitle: 'Cancella ricerca',
@@ -502,7 +502,7 @@ export default {
         deleteButtonAriaLabel: 'Rimuovi',
         deleteButtonTitle: 'Rimuovi suggerimento',
         groupHeader: 'Intestazione gruppo',
-        searchInputLabel: 'Cerca',
+        searchInputLabel: 'Campo di ricerca',
         searchSuggestionMessage: '{count} suggerimenti trovati.',
         searchSuggestionNavigateMessage: 'utilizzare le frecce su e giù per navigare',
         selectScopeLabel: 'Seleziona ambito',

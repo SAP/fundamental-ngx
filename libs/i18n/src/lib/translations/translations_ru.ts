@@ -96,9 +96,9 @@ export default {
         displayTypeTimeLabel: 'Время'
     },
     coreDialog: {
-        bodyAriaLabel: 'Content',
-        footerAriaLabel: 'Footer',
-        headerAriaLabel: 'Header',
+        bodyAriaLabel: 'Контент',
+        footerAriaLabel: 'Нижний колонтитул',
+        headerAriaLabel: 'Заголовок',
         resizable: 'Размер можно изменить'
     },
     coreDynamicPage: {
@@ -240,35 +240,35 @@ export default {
         closeButton: 'Закрыть'
     },
     coreShellbar: {
-        actionsLabel: 'Shellbar actions',
+        actionsLabel: 'Действия панели оболочки',
         assistiveTools: 'Вспомогательные инструменты',
         backButtonLabel: 'Назад',
         cancel: 'Отмена',
-        collapsedItemMenuLabel: 'Свернутое меню позиций',
-        navigationButtonLabel: 'Навигация',
-        openSearch: 'Open Search',
+        collapsedItemMenuLabel: 'Дополнительные опции',
+        navigationButtonLabel: 'Основная навигация',
+        openSearch: 'Открыть поиск',
         search: 'Поиск',
-        shellbarLabel: 'Shellbar'
+        shellbarLabel: 'Панель оболочки'
     },
     coreSidePanel: {
-        actionsLabel: 'Side panel actions',
-        close: 'Close',
-        closePanel: 'Close panel',
-        collapsedAnnouncement: 'Side panel collapsed',
-        expandedAnnouncement: 'Side panel expanded',
+        actionsLabel: 'Действия',
+        close: 'Закрыть',
+        closePanel: 'Закрыть панель',
+        collapsedAnnouncement: 'Боковая панель свернута',
+        expandedAnnouncement: 'Боковая панель развернута',
         itemAttentionAriaLabel: 'New items added',
         itemCountPluralAriaLabel: '{count} items',
         itemCountSingularAriaLabel: '1 item',
-        navArrowCollapse: 'Collapse side panel',
-        navArrowExpand: 'Expand side panel',
+        navArrowCollapse: 'Свернуть боковую панель',
+        navArrowExpand: 'Развернуть боковую панель',
         overflowAttentionAriaLabel: 'Contains actions with new items',
-        overflowShowLess: 'Show Less',
-        overflowShowMore: 'More Actions',
-        resizeCollapseToMin: 'Collapse to Minimum Width',
-        resizeExpandToMax: 'Expand to Maximum Width',
-        resizeResetToDefault: 'Reset to Default Width',
-        resizeSplitterLabel: 'Resize side panel',
-        sidePanelLabel: 'Side Panel'
+        overflowShowLess: 'Показать меньше',
+        overflowShowMore: 'Другие действия',
+        resizeCollapseToMin: 'Свернуть до минимальной ширины',
+        resizeExpandToMax: 'Развернуть до максимальной ширины',
+        resizeResetToDefault: 'Сбросить на ширину по умолчанию',
+        resizeSplitterLabel: 'Изменить размер боковой панели',
+        sidePanelLabel: 'Боковая панель'
     },
     coreSlider: {
         ariaLabel: 'Ползунок'
@@ -334,7 +334,7 @@ export default {
         deleteButtonLabel: 'Можно удалить'
     },
     coreTokenizer: {
-        overflowingItemLabel: '{count} item',
+        overflowingItemLabel: '{count} элемент',
         moreLabel: 'больше {count}',
         tokenizerLabel: 'Токенизатор'
     },
@@ -356,7 +356,7 @@ export default {
         menuOkText: 'ОК'
     },
     coreUserMenu: {
-        ariaLabel: 'User Menu',
+        ariaLabel: 'Меню пользователя',
         closeButton: 'Закрыть',
         previousButton: 'Назад'
     },
@@ -493,7 +493,7 @@ export default {
         detailsActionAriaLabel: 'сведения'
     },
     platformSearchField: {
-        advancedFilterButtonTitle: 'Advanced filter',
+        advancedFilterButtonTitle: 'Расширенный фильтр',
         allButtonLabel: 'Все',
         cancelLabel: 'Отмена',
         clearButtonTitle: 'Очистить поиск',
@@ -501,7 +501,7 @@ export default {
         deleteButtonAriaLabel: 'Удалить',
         deleteButtonTitle: 'Удалить предложение',
         groupHeader: 'Заголовок группы',
-        searchInputLabel: 'Поиск',
+        searchInputLabel: 'Поле поиска',
         searchSuggestionMessage: 'Найдено предложений: {count}.',
         searchSuggestionNavigateMessage: 'для навигации используйте стрелки вверх и вниз',
         selectScopeLabel: 'Выбор объема',

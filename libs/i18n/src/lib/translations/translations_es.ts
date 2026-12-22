@@ -96,9 +96,9 @@ export default {
         displayTypeTimeLabel: 'Hora'
     },
     coreDialog: {
-        bodyAriaLabel: 'Content',
-        footerAriaLabel: 'Footer',
-        headerAriaLabel: 'Header',
+        bodyAriaLabel: 'Contenido',
+        footerAriaLabel: 'Píe de página',
+        headerAriaLabel: 'Cabecera',
         resizable: 'Tamaño ajustable'
     },
     coreDynamicPage: {
@@ -240,35 +240,35 @@ export default {
         closeButton: 'Cerrar'
     },
     coreShellbar: {
-        actionsLabel: 'Shellbar actions',
+        actionsLabel: 'Acciones de la barra shell',
         assistiveTools: 'Herramientas de asistencia',
         backButtonLabel: 'Volver',
         cancel: 'Cancelar',
-        collapsedItemMenuLabel: 'Menú de elementos contraídos',
-        navigationButtonLabel: 'Navegación',
-        openSearch: 'Open Search',
+        collapsedItemMenuLabel: 'Opciones adicionales',
+        navigationButtonLabel: 'Navegación principal',
+        openSearch: 'Abrir búsqueda',
         search: 'Buscar',
-        shellbarLabel: 'Shellbar'
+        shellbarLabel: 'Barra de shell'
     },
     coreSidePanel: {
-        actionsLabel: 'Side panel actions',
-        close: 'Close',
-        closePanel: 'Close panel',
-        collapsedAnnouncement: 'Side panel collapsed',
-        expandedAnnouncement: 'Side panel expanded',
+        actionsLabel: 'Acciones',
+        close: 'Cerrar',
+        closePanel: 'Cerrar panel',
+        collapsedAnnouncement: 'Panel lateral oculto',
+        expandedAnnouncement: 'Panel lateral desplegado',
         itemAttentionAriaLabel: 'New items added',
         itemCountPluralAriaLabel: '{count} items',
         itemCountSingularAriaLabel: '1 item',
-        navArrowCollapse: 'Collapse side panel',
-        navArrowExpand: 'Expand side panel',
+        navArrowCollapse: 'Comprimir panel lateral',
+        navArrowExpand: 'Desplegar panel lateral',
         overflowAttentionAriaLabel: 'Contains actions with new items',
-        overflowShowLess: 'Show Less',
-        overflowShowMore: 'More Actions',
-        resizeCollapseToMin: 'Collapse to Minimum Width',
-        resizeExpandToMax: 'Expand to Maximum Width',
-        resizeResetToDefault: 'Reset to Default Width',
-        resizeSplitterLabel: 'Resize side panel',
-        sidePanelLabel: 'Side Panel'
+        overflowShowLess: 'Mostrar menos',
+        overflowShowMore: 'Más acciones',
+        resizeCollapseToMin: 'Ocultar a la anchura mínima',
+        resizeExpandToMax: 'Desplegar a la anchura máxima',
+        resizeResetToDefault: 'Reinicializar a la anchura predeterminada',
+        resizeSplitterLabel: 'Ajustar el tamaño del panel lateral',
+        sidePanelLabel: 'Panel lateral'
     },
     coreSlider: {
         ariaLabel: 'Handle del botón deslizante'
@@ -334,7 +334,7 @@ export default {
         deleteButtonLabel: 'Borrable'
     },
     coreTokenizer: {
-        overflowingItemLabel: '{count} item',
+        overflowingItemLabel: '{count} artículo',
         moreLabel: '{count} más',
         tokenizerLabel: 'Tokenizador'
     },
@@ -356,7 +356,7 @@ export default {
         menuOkText: 'Aceptar'
     },
     coreUserMenu: {
-        ariaLabel: 'User Menu',
+        ariaLabel: 'Menú de usuario',
         closeButton: 'Cerrar',
         previousButton: 'Anterior'
     },
@@ -494,7 +494,7 @@ export default {
         detailsActionAriaLabel: 'detalle'
     },
     platformSearchField: {
-        advancedFilterButtonTitle: 'Advanced filter',
+        advancedFilterButtonTitle: 'Filtro avanzado',
         allButtonLabel: 'Todos',
         cancelLabel: 'Cancelar',
         clearButtonTitle: 'Borrar búsqueda',
@@ -502,7 +502,7 @@ export default {
         deleteButtonAriaLabel: 'Eliminar',
         deleteButtonTitle: 'Eliminar sugerencia',
         groupHeader: 'Cabecera de grupo',
-        searchInputLabel: 'Buscar',
+        searchInputLabel: 'Campo de búsqueda',
         searchSuggestionMessage: 'se han encontrado {count} sugerencias.',
         searchSuggestionNavigateMessage: 'use las flechas hacia arriba y hacia abajo para desplazarse',
         selectScopeLabel: 'Seleccionar alcance',

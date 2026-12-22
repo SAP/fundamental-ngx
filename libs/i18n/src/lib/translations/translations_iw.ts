@@ -95,9 +95,9 @@ export default {
         displayTypeTimeLabel: 'זמן'
     },
     coreDialog: {
-        bodyAriaLabel: 'Content',
-        footerAriaLabel: 'Footer',
-        headerAriaLabel: 'Header',
+        bodyAriaLabel: 'תוכן',
+        footerAriaLabel: 'כותרת תחתונה',
+        headerAriaLabel: 'כותרת',
         resizable: 'ניתן לשנות את הגודל'
     },
     coreDynamicPage: {
@@ -239,35 +239,35 @@ export default {
         closeButton: 'סגור'
     },
     coreShellbar: {
-        actionsLabel: 'Shellbar actions',
+        actionsLabel: 'פעולות Shellbar',
         assistiveTools: 'כלים מסייעים',
         backButtonLabel: 'חזרה',
         cancel: 'בטל',
-        collapsedItemMenuLabel: 'תפריט פריט מכווץ',
-        navigationButtonLabel: 'ניווט',
-        openSearch: 'Open Search',
+        collapsedItemMenuLabel: 'אפשרויות נוספות',
+        navigationButtonLabel: 'ניווט ראשי',
+        openSearch: 'פתח חיפוש',
         search: 'חפש',
-        shellbarLabel: 'Shellbar'
+        shellbarLabel: 'סרגל מעטפת (Shellbar)'
     },
     coreSidePanel: {
-        actionsLabel: 'Side panel actions',
-        close: 'Close',
-        closePanel: 'Close panel',
-        collapsedAnnouncement: 'Side panel collapsed',
-        expandedAnnouncement: 'Side panel expanded',
+        actionsLabel: 'פעולות',
+        close: 'סגור',
+        closePanel: 'סגור לוח',
+        collapsedAnnouncement: 'לוח צידי צומצם',
+        expandedAnnouncement: 'לוח צידי הורחב',
         itemAttentionAriaLabel: 'New items added',
         itemCountPluralAriaLabel: '{count} items',
         itemCountSingularAriaLabel: '1 item',
-        navArrowCollapse: 'Collapse side panel',
-        navArrowExpand: 'Expand side panel',
+        navArrowCollapse: 'צמצם לוחות צידיים',
+        navArrowExpand: 'הרחב לוחות צידיים',
         overflowAttentionAriaLabel: 'Contains actions with new items',
-        overflowShowLess: 'Show Less',
-        overflowShowMore: 'More Actions',
-        resizeCollapseToMin: 'Collapse to Minimum Width',
-        resizeExpandToMax: 'Expand to Maximum Width',
-        resizeResetToDefault: 'Reset to Default Width',
-        resizeSplitterLabel: 'Resize side panel',
-        sidePanelLabel: 'Side Panel'
+        overflowShowLess: 'הצג פחות',
+        overflowShowMore: 'עוד פעולות',
+        resizeCollapseToMin: 'צמצם לרוחב המינימלי',
+        resizeExpandToMax: 'הרחב לרוחב המקסימלי',
+        resizeResetToDefault: 'אפס לרוחב ברירת מחדל',
+        resizeSplitterLabel: 'שנה גודל של לוח צידי',
+        sidePanelLabel: 'לוח צידי'
     },
     coreSlider: {
         ariaLabel: 'נקודת אחיזה של מחוון'
@@ -333,7 +333,7 @@ export default {
         deleteButtonLabel: 'ניתן למחיקה'
     },
     coreTokenizer: {
-        overflowingItemLabel: '{count} item',
+        overflowingItemLabel: 'פריט {count}',
         moreLabel: '{count} יותר',
         tokenizerLabel: 'Tokenizer'
     },
@@ -355,7 +355,7 @@ export default {
         menuOkText: 'OK'
     },
     coreUserMenu: {
-        ariaLabel: 'User Menu',
+        ariaLabel: 'תפריט משתמש',
         closeButton: 'סגור',
         previousButton: 'הקודם'
     },
@@ -491,7 +491,7 @@ export default {
         detailsActionAriaLabel: 'פירוט'
     },
     platformSearchField: {
-        advancedFilterButtonTitle: 'Advanced filter',
+        advancedFilterButtonTitle: 'מסנן מתקדם',
         allButtonLabel: 'הכול',
         cancelLabel: 'בטל',
         clearButtonTitle: 'נקה חיפוש',
@@ -499,7 +499,7 @@ export default {
         deleteButtonAriaLabel: 'הסר',
         deleteButtonTitle: 'הסר הצעה',
         groupHeader: 'כותרת קבוצה',
-        searchInputLabel: 'חפש',
+        searchInputLabel: 'שדה חיפוש',
         searchSuggestionMessage: '{count} הצעות נמצאו.',
         searchSuggestionNavigateMessage: 'השתמש בחצים למעלה ולמטה כדי לנווט',
         selectScopeLabel: 'בחר טווח',

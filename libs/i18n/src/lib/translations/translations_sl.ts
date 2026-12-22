@@ -1,11 +1,11 @@
 // Do not modify, it's automatically created. Modify translations_sl.properties instead
 export default {
     btpNavigation: {
-        expanderAriaLabel: 'Razširitev/skrčitev podpostavk',
+        expanderAriaLabel: 'razširi/skrči podpostavke',
         moreButtonAriaLabel:
             'Prikaže dodatne elemente za krmarjenje, ki so skriti zaradi omejenega prostora na zaslonu',
-        overflowMenuAriaLabel: 'Dodatni elementi za krmarjenje',
-        snappedPopoverRoleDescription: 'Drevo seznama za krmarjenje'
+        overflowMenuAriaLabel: 'Dodatni elementi za pomikanje',
+        snappedPopoverRoleDescription: 'Drevo seznama za pomikanje'
     },
     btpSearchField: {
         clearButtonLabel: 'Počisti',
@@ -96,9 +96,9 @@ export default {
         displayTypeTimeLabel: 'Čas'
     },
     coreDialog: {
-        bodyAriaLabel: 'Content',
-        footerAriaLabel: 'Footer',
-        headerAriaLabel: 'Header',
+        bodyAriaLabel: 'Vsebina',
+        footerAriaLabel: 'Noga',
+        headerAriaLabel: 'Glava',
         resizable: 'Spremenljive velikosti'
     },
     coreDynamicPage: {
@@ -240,35 +240,35 @@ export default {
         closeButton: 'Zapiranje'
     },
     coreShellbar: {
-        actionsLabel: 'Shellbar actions',
+        actionsLabel: 'Dejanja za lupino vrstice',
         assistiveTools: 'Pomožna orodja',
         backButtonLabel: 'Nazaj',
         cancel: 'Prekliči',
-        collapsedItemMenuLabel: 'Skrčeni meni s postavkami',
-        navigationButtonLabel: 'Krmarjenje',
-        openSearch: 'Open Search',
+        collapsedItemMenuLabel: 'Dodatne možnosti',
+        navigationButtonLabel: 'Glavno pomikanje',
+        openSearch: 'Odpiranje iskanja',
         search: 'Iskanje',
-        shellbarLabel: 'Shellbar'
+        shellbarLabel: 'Vrstica lupine'
     },
     coreSidePanel: {
-        actionsLabel: 'Side panel actions',
-        close: 'Close',
-        closePanel: 'Close panel',
-        collapsedAnnouncement: 'Side panel collapsed',
-        expandedAnnouncement: 'Side panel expanded',
+        actionsLabel: 'Dejanja',
+        close: 'Zapri',
+        closePanel: 'Zapri ploščo',
+        collapsedAnnouncement: 'Stranska plošča je skrčena',
+        expandedAnnouncement: 'Stranska plošča je razširjena',
         itemAttentionAriaLabel: 'New items added',
         itemCountPluralAriaLabel: '{count} items',
         itemCountSingularAriaLabel: '1 item',
-        navArrowCollapse: 'Collapse side panel',
-        navArrowExpand: 'Expand side panel',
+        navArrowCollapse: 'Skrči stransko ploščo',
+        navArrowExpand: 'Razširi stransko ploščo',
         overflowAttentionAriaLabel: 'Contains actions with new items',
-        overflowShowLess: 'Show Less',
-        overflowShowMore: 'More Actions',
-        resizeCollapseToMin: 'Collapse to Minimum Width',
-        resizeExpandToMax: 'Expand to Maximum Width',
-        resizeResetToDefault: 'Reset to Default Width',
-        resizeSplitterLabel: 'Resize side panel',
-        sidePanelLabel: 'Side Panel'
+        overflowShowLess: 'Prikaži manj',
+        overflowShowMore: 'Več dejanj',
+        resizeCollapseToMin: 'Skrči na minimalno širino',
+        resizeExpandToMax: 'Razširi na maksimalno širino',
+        resizeResetToDefault: 'Ponastavi na privzeto širino',
+        resizeSplitterLabel: 'Spremeni velikost stranske plošče',
+        sidePanelLabel: 'Stranska plošča'
     },
     coreSlider: {
         ariaLabel: 'Držalo drsnika'
@@ -334,7 +334,7 @@ export default {
         deleteButtonLabel: 'Z možnostjo izbrisa'
     },
     coreTokenizer: {
-        overflowingItemLabel: '{count} item',
+        overflowingItemLabel: '{count} postavka',
         moreLabel: 'Še {count}',
         tokenizerLabel: 'Generator žetonov'
     },
@@ -356,7 +356,7 @@ export default {
         menuOkText: 'V redu'
     },
     coreUserMenu: {
-        ariaLabel: 'User Menu',
+        ariaLabel: 'Uporabniški meni',
         closeButton: 'Zapiranje',
         previousButton: 'Nazaj'
     },
@@ -493,7 +493,7 @@ export default {
         detailsActionAriaLabel: 'podrobnost'
     },
     platformSearchField: {
-        advancedFilterButtonTitle: 'Advanced filter',
+        advancedFilterButtonTitle: 'Napredni filter',
         allButtonLabel: 'Vse',
         cancelLabel: 'Preklic',
         clearButtonTitle: 'Brisanje polja za iskanje',
@@ -501,7 +501,7 @@ export default {
         deleteButtonAriaLabel: 'Odstranitev',
         deleteButtonTitle: 'Odstranitev predloga',
         groupHeader: 'Glava skupine',
-        searchInputLabel: 'Iskanje',
+        searchInputLabel: 'Iskanje v polju',
         searchSuggestionMessage: 'Število najdenih predlogov: {count}.',
         searchSuggestionNavigateMessage: 'za krmarjenje uporabite puščici navzgor in navzdol',
         selectScopeLabel: 'Izbira obsega',

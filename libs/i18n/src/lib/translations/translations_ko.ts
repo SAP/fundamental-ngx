@@ -95,9 +95,9 @@ export default {
         displayTypeTimeLabel: '시간'
     },
     coreDialog: {
-        bodyAriaLabel: 'Content',
-        footerAriaLabel: 'Footer',
-        headerAriaLabel: 'Header',
+        bodyAriaLabel: '콘텐츠',
+        footerAriaLabel: '바닥글',
+        headerAriaLabel: '헤더',
         resizable: '크기 조정 가능'
     },
     coreDynamicPage: {
@@ -239,35 +239,35 @@ export default {
         closeButton: '닫기'
     },
     coreShellbar: {
-        actionsLabel: 'Shellbar actions',
+        actionsLabel: '셸 바 조치',
         assistiveTools: '지원 툴',
         backButtonLabel: '뒤로',
         cancel: '취소',
-        collapsedItemMenuLabel: '접힌 항목 메뉴',
-        navigationButtonLabel: '탐색',
-        openSearch: 'Open Search',
+        collapsedItemMenuLabel: '추가 옵션',
+        navigationButtonLabel: '기본 탐색',
+        openSearch: '검색 열기',
         search: '검색',
-        shellbarLabel: 'Shellbar'
+        shellbarLabel: '셸 바'
     },
     coreSidePanel: {
-        actionsLabel: 'Side panel actions',
-        close: 'Close',
-        closePanel: 'Close panel',
-        collapsedAnnouncement: 'Side panel collapsed',
-        expandedAnnouncement: 'Side panel expanded',
+        actionsLabel: '조치',
+        close: '닫기',
+        closePanel: '패널 닫기',
+        collapsedAnnouncement: '사이드 패널 접힘',
+        expandedAnnouncement: '사이드 패널 펼쳐짐',
         itemAttentionAriaLabel: 'New items added',
         itemCountPluralAriaLabel: '{count} items',
         itemCountSingularAriaLabel: '1 item',
-        navArrowCollapse: 'Collapse side panel',
-        navArrowExpand: 'Expand side panel',
+        navArrowCollapse: '사이드 패널 접기',
+        navArrowExpand: '사이드 패널 펼치기',
         overflowAttentionAriaLabel: 'Contains actions with new items',
-        overflowShowLess: 'Show Less',
-        overflowShowMore: 'More Actions',
-        resizeCollapseToMin: 'Collapse to Minimum Width',
-        resizeExpandToMax: 'Expand to Maximum Width',
-        resizeResetToDefault: 'Reset to Default Width',
-        resizeSplitterLabel: 'Resize side panel',
-        sidePanelLabel: 'Side Panel'
+        overflowShowLess: '간단히 표시',
+        overflowShowMore: '추가 조치',
+        resizeCollapseToMin: '최소 너비로 접기',
+        resizeExpandToMax: '최대 너비로 펼치기',
+        resizeResetToDefault: '기본 너비로 재설정',
+        resizeSplitterLabel: '사이드 패널 크기 변경',
+        sidePanelLabel: '사이드 패널'
     },
     coreSlider: {
         ariaLabel: '슬라이더 핸들'
@@ -333,7 +333,7 @@ export default {
         deleteButtonLabel: '삭제 가능'
     },
     coreTokenizer: {
-        overflowingItemLabel: '{count} item',
+        overflowingItemLabel: '{count}개 항목',
         moreLabel: '{count} 이상',
         tokenizerLabel: '토크나이저'
     },
@@ -355,7 +355,7 @@ export default {
         menuOkText: '확인'
     },
     coreUserMenu: {
-        ariaLabel: 'User Menu',
+        ariaLabel: '사용자 메뉴',
         closeButton: '닫기',
         previousButton: '이전'
     },
@@ -491,7 +491,7 @@ export default {
         detailsActionAriaLabel: '세부사항'
     },
     platformSearchField: {
-        advancedFilterButtonTitle: 'Advanced filter',
+        advancedFilterButtonTitle: '고급 필터',
         allButtonLabel: '모두',
         cancelLabel: '취소',
         clearButtonTitle: '검색 지우기',
@@ -499,7 +499,7 @@ export default {
         deleteButtonAriaLabel: '제거',
         deleteButtonTitle: '제안 제거',
         groupHeader: '그룹 헤더',
-        searchInputLabel: '검색',
+        searchInputLabel: '검색 필드',
         searchSuggestionMessage: '{count}개의 제안을 찾았습니다.',
         searchSuggestionNavigateMessage: '위쪽 및 아래쪽 화살표를 사용하여 탐색',
         selectScopeLabel: '범위 선택',

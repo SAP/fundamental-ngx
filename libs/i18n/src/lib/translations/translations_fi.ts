@@ -95,9 +95,9 @@ export default {
         displayTypeTimeLabel: 'Aika'
     },
     coreDialog: {
-        bodyAriaLabel: 'Content',
-        footerAriaLabel: 'Footer',
-        headerAriaLabel: 'Header',
+        bodyAriaLabel: 'Sisältö',
+        footerAriaLabel: 'Alatunniste',
+        headerAriaLabel: 'Otsikko',
         resizable: 'Koko muutettavissa'
     },
     coreDynamicPage: {
@@ -222,7 +222,7 @@ export default {
     },
     coreProductSwitch: {
         ariaLabel: 'Sovelluksen käynnistäjä',
-        targetBlank: 'avaa uudessa selainvälilehdessä',
+        targetBlank: 'avautuu uudessa selainvälilehdessä',
         targetParent: 'avautuu ylätason kehyksessä',
         targetTop: 'avautuu koko selainikkunassa'
     },
@@ -239,35 +239,35 @@ export default {
         closeButton: 'Sulje'
     },
     coreShellbar: {
-        actionsLabel: 'Shellbar actions',
+        actionsLabel: 'Otsikkopalkkitoimet',
         assistiveTools: 'Avustavat työkalut',
         backButtonLabel: 'Paluu',
         cancel: 'Peruuta',
-        collapsedItemMenuLabel: 'Tiivistetty kohteen valikko',
-        navigationButtonLabel: 'Navigointi',
-        openSearch: 'Open Search',
+        collapsedItemMenuLabel: 'Lisävaihtoehdot',
+        navigationButtonLabel: 'Päänavigointi',
+        openSearch: 'Avaa haku',
         search: 'Hae',
-        shellbarLabel: 'Shellbar'
+        shellbarLabel: 'Otsikkopalkki'
     },
     coreSidePanel: {
-        actionsLabel: 'Side panel actions',
-        close: 'Close',
-        closePanel: 'Close panel',
-        collapsedAnnouncement: 'Side panel collapsed',
-        expandedAnnouncement: 'Side panel expanded',
+        actionsLabel: 'Toimet',
+        close: 'Sulje',
+        closePanel: 'Sulje paneeli',
+        collapsedAnnouncement: 'Sivupaneeli tiivistetty',
+        expandedAnnouncement: 'Sivupaneeli laajennettu',
         itemAttentionAriaLabel: 'New items added',
         itemCountPluralAriaLabel: '{count} items',
         itemCountSingularAriaLabel: '1 item',
-        navArrowCollapse: 'Collapse side panel',
-        navArrowExpand: 'Expand side panel',
+        navArrowCollapse: 'Tiivistä sivupaneeli',
+        navArrowExpand: 'Laajenna sivupaneeli',
         overflowAttentionAriaLabel: 'Contains actions with new items',
-        overflowShowLess: 'Show Less',
-        overflowShowMore: 'More Actions',
-        resizeCollapseToMin: 'Collapse to Minimum Width',
-        resizeExpandToMax: 'Expand to Maximum Width',
-        resizeResetToDefault: 'Reset to Default Width',
-        resizeSplitterLabel: 'Resize side panel',
-        sidePanelLabel: 'Side Panel'
+        overflowShowLess: 'Näytä vähemmän',
+        overflowShowMore: 'Lisää toimia',
+        resizeCollapseToMin: 'Tiivistä minimileveyteen',
+        resizeExpandToMax: 'Laajenna maksimileveyteen',
+        resizeResetToDefault: 'Palauta oletusleveyteen',
+        resizeSplitterLabel: 'Muuta sivupaneelin kokoa',
+        sidePanelLabel: 'Sivupaneeli'
     },
     coreSlider: {
         ariaLabel: 'Liukusäätimen kahva'
@@ -333,7 +333,7 @@ export default {
         deleteButtonLabel: 'Poistettavissa'
     },
     coreTokenizer: {
-        overflowingItemLabel: '{count} item',
+        overflowingItemLabel: '{count} nimike',
         moreLabel: '{count} lisää',
         tokenizerLabel: 'Jäsentäjä'
     },
@@ -355,7 +355,7 @@ export default {
         menuOkText: 'Ok'
     },
     coreUserMenu: {
-        ariaLabel: 'User Menu',
+        ariaLabel: 'Käyttäjävalikko',
         closeButton: 'Sulje',
         previousButton: 'Edellinen'
     },
@@ -492,7 +492,7 @@ export default {
         detailsActionAriaLabel: 'lisätieto'
     },
     platformSearchField: {
-        advancedFilterButtonTitle: 'Advanced filter',
+        advancedFilterButtonTitle: 'Kehittynyt suodatin',
         allButtonLabel: 'Kaikki',
         cancelLabel: 'Peruuta',
         clearButtonTitle: 'Tyhjennä haku',
@@ -500,7 +500,7 @@ export default {
         deleteButtonAriaLabel: 'Poista',
         deleteButtonTitle: 'Poista ehdotus',
         groupHeader: 'Ryhmäotsikko',
-        searchInputLabel: 'Hae',
+        searchInputLabel: 'Hakukenttä',
         searchSuggestionMessage: 'Löytyi {count} ehdotusta.',
         searchSuggestionNavigateMessage: 'navigoi ylä- ja alanuolilla',
         selectScopeLabel: 'Valitse laajuus',

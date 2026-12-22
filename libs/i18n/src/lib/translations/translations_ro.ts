@@ -96,9 +96,9 @@ export default {
         displayTypeTimeLabel: 'Ora'
     },
     coreDialog: {
-        bodyAriaLabel: 'Content',
-        footerAriaLabel: 'Footer',
-        headerAriaLabel: 'Header',
+        bodyAriaLabel: 'Conținut',
+        footerAriaLabel: 'Subsol',
+        headerAriaLabel: 'Antet',
         resizable: 'Redimensionabil'
     },
     coreDynamicPage: {
@@ -240,35 +240,35 @@ export default {
         closeButton: 'Închidere'
     },
     coreShellbar: {
-        actionsLabel: 'Shellbar actions',
+        actionsLabel: 'Acțiunile barei shell',
         assistiveTools: 'Instrumente de asistență',
         backButtonLabel: 'Înapoi',
         cancel: 'Anulare',
-        collapsedItemMenuLabel: 'Meniu de elemente comprimate',
-        navigationButtonLabel: 'Navigare',
-        openSearch: 'Open Search',
+        collapsedItemMenuLabel: 'Opțiuni suplimentare',
+        navigationButtonLabel: 'Meniul principal',
+        openSearch: 'Deschidere căutare',
         search: 'Căutare',
-        shellbarLabel: 'Shellbar'
+        shellbarLabel: 'Bara shell'
     },
     coreSidePanel: {
-        actionsLabel: 'Side panel actions',
-        close: 'Close',
-        closePanel: 'Close panel',
-        collapsedAnnouncement: 'Side panel collapsed',
-        expandedAnnouncement: 'Side panel expanded',
+        actionsLabel: 'Acțiuni',
+        close: 'Închidere',
+        closePanel: 'Închidere panou',
+        collapsedAnnouncement: 'Panou lateral comprimat',
+        expandedAnnouncement: 'Panou lateral extins',
         itemAttentionAriaLabel: 'New items added',
         itemCountPluralAriaLabel: '{count} items',
         itemCountSingularAriaLabel: '1 item',
-        navArrowCollapse: 'Collapse side panel',
-        navArrowExpand: 'Expand side panel',
+        navArrowCollapse: 'Comprimare panou lateral',
+        navArrowExpand: 'Extindere panouri laterale',
         overflowAttentionAriaLabel: 'Contains actions with new items',
-        overflowShowLess: 'Show Less',
-        overflowShowMore: 'More Actions',
-        resizeCollapseToMin: 'Collapse to Minimum Width',
-        resizeExpandToMax: 'Expand to Maximum Width',
-        resizeResetToDefault: 'Reset to Default Width',
-        resizeSplitterLabel: 'Resize side panel',
-        sidePanelLabel: 'Side Panel'
+        overflowShowLess: 'Afișare mai puțin',
+        overflowShowMore: 'Mai multe acțiuni',
+        resizeCollapseToMin: 'Comprimare la lățime minimă',
+        resizeExpandToMax: 'Extindere la lățime maximă',
+        resizeResetToDefault: 'Resetare la lățime implicită',
+        resizeSplitterLabel: 'Redimensionare panou lateral',
+        sidePanelLabel: 'Panou lateral'
     },
     coreSlider: {
         ariaLabel: 'Mâner cursor de reglare'
@@ -334,7 +334,7 @@ export default {
         deleteButtonLabel: 'Poate fi șters'
     },
     coreTokenizer: {
-        overflowingItemLabel: '{count} item',
+        overflowingItemLabel: '{count} articol',
         moreLabel: 'și încă {count}',
         tokenizerLabel: 'Generator de tokenuri'
     },
@@ -356,7 +356,7 @@ export default {
         menuOkText: 'OK'
     },
     coreUserMenu: {
-        ariaLabel: 'User Menu',
+        ariaLabel: 'Meniu de utilizator',
         closeButton: 'Închidere',
         previousButton: 'Înapoi'
     },
@@ -494,7 +494,7 @@ export default {
         detailsActionAriaLabel: 'detaliu'
     },
     platformSearchField: {
-        advancedFilterButtonTitle: 'Advanced filter',
+        advancedFilterButtonTitle: 'Filtru avansat',
         allButtonLabel: 'Toate',
         cancelLabel: 'Anulare',
         clearButtonTitle: 'Golire căutare',
@@ -502,7 +502,7 @@ export default {
         deleteButtonAriaLabel: 'Eliminare',
         deleteButtonTitle: 'Eliminare sugestie',
         groupHeader: 'Antet de grup',
-        searchInputLabel: 'Căutare',
+        searchInputLabel: 'Câmp de căutare',
         searchSuggestionMessage: '{count} sugestii găsite.',
         searchSuggestionNavigateMessage: 'utilizați săgețile în sus și în jos pentru a naviga',
         selectScopeLabel: 'Selectare sferă de aplicare',

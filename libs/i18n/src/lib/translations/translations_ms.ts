@@ -95,9 +95,9 @@ export default {
         displayTypeTimeLabel: 'Masa'
     },
     coreDialog: {
-        bodyAriaLabel: 'Content',
-        footerAriaLabel: 'Footer',
-        headerAriaLabel: 'Header',
+        bodyAriaLabel: 'Kandungan',
+        footerAriaLabel: 'Pengaki',
+        headerAriaLabel: 'Pengepala',
         resizable: 'Boleh diubah saiz semula'
     },
     coreDynamicPage: {
@@ -239,35 +239,35 @@ export default {
         closeButton: 'Tutup'
     },
     coreShellbar: {
-        actionsLabel: 'Shellbar actions',
+        actionsLabel: 'Tindakan bar shell',
         assistiveTools: 'Alat Bantuan',
         backButtonLabel: 'Kembali',
         cancel: 'Batalkan',
-        collapsedItemMenuLabel: 'Menu Item yang Diruntuhkan',
-        navigationButtonLabel: 'Navigasi',
-        openSearch: 'Open Search',
+        collapsedItemMenuLabel: 'Pilihan Tambahan',
+        navigationButtonLabel: 'Navigasi Utama',
+        openSearch: 'Buka Carian',
         search: 'Cari',
-        shellbarLabel: 'Shellbar'
+        shellbarLabel: 'Bar Shell'
     },
     coreSidePanel: {
-        actionsLabel: 'Side panel actions',
-        close: 'Close',
-        closePanel: 'Close panel',
-        collapsedAnnouncement: 'Side panel collapsed',
-        expandedAnnouncement: 'Side panel expanded',
+        actionsLabel: 'Tindakan',
+        close: 'Tutup',
+        closePanel: 'Tutup panel',
+        collapsedAnnouncement: 'Panel tepi diruntuhkan',
+        expandedAnnouncement: 'Panel tepi dikembangkan',
         itemAttentionAriaLabel: 'New items added',
         itemCountPluralAriaLabel: '{count} items',
         itemCountSingularAriaLabel: '1 item',
-        navArrowCollapse: 'Collapse side panel',
-        navArrowExpand: 'Expand side panel',
+        navArrowCollapse: 'Runtuhkan panel tepi',
+        navArrowExpand: 'Kembangkan panel tepi',
         overflowAttentionAriaLabel: 'Contains actions with new items',
-        overflowShowLess: 'Show Less',
-        overflowShowMore: 'More Actions',
-        resizeCollapseToMin: 'Collapse to Minimum Width',
-        resizeExpandToMax: 'Expand to Maximum Width',
-        resizeResetToDefault: 'Reset to Default Width',
-        resizeSplitterLabel: 'Resize side panel',
-        sidePanelLabel: 'Side Panel'
+        overflowShowLess: 'Tunjukkan Kurang',
+        overflowShowMore: 'Tindakan Lanjut',
+        resizeCollapseToMin: 'Runtuhkan kepada Lebar Minimum',
+        resizeExpandToMax: 'Kembangkan kepada Lebar Maksimum',
+        resizeResetToDefault: 'Tetapkan kepada Lebar Lalai',
+        resizeSplitterLabel: 'Ubah saiz panel tepi',
+        sidePanelLabel: 'Panel Tepi'
     },
     coreSlider: {
         ariaLabel: 'Pemegang Penggelongsor'
@@ -355,7 +355,7 @@ export default {
         menuOkText: 'Ok'
     },
     coreUserMenu: {
-        ariaLabel: 'User Menu',
+        ariaLabel: 'Menu Pengguna',
         closeButton: 'Tutup',
         previousButton: 'Sebelumnya'
     },
@@ -491,7 +491,7 @@ export default {
         detailsActionAriaLabel: 'butiran'
     },
     platformSearchField: {
-        advancedFilterButtonTitle: 'Advanced filter',
+        advancedFilterButtonTitle: 'Penapis lanjutan',
         allButtonLabel: 'Semua',
         cancelLabel: 'Batalkan',
         clearButtonTitle: 'Kosongkan Carian',
@@ -499,7 +499,7 @@ export default {
         deleteButtonAriaLabel: 'Keluarkan',
         deleteButtonTitle: 'Keluarkan Cadangan',
         groupHeader: 'Pengepala Kumpulan',
-        searchInputLabel: 'Cari',
+        searchInputLabel: 'Medan Carian',
         searchSuggestionMessage: '{count} cadangan ditemui.',
         searchSuggestionNavigateMessage: 'gunakan anak panah atas dan bawah untuk navigasi',
         selectScopeLabel: 'Pilih Skop',

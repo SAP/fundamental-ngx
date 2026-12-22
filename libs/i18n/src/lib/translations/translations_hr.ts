@@ -96,9 +96,9 @@ export default {
         displayTypeTimeLabel: 'Vrijeme'
     },
     coreDialog: {
-        bodyAriaLabel: 'Content',
-        footerAriaLabel: 'Footer',
-        headerAriaLabel: 'Header',
+        bodyAriaLabel: 'Sadržaj',
+        footerAriaLabel: 'Podnožje',
+        headerAriaLabel: 'Zaglavlje',
         resizable: 'Promjenjive veličine'
     },
     coreDynamicPage: {
@@ -240,35 +240,35 @@ export default {
         closeButton: 'Zatvori'
     },
     coreShellbar: {
-        actionsLabel: 'Shellbar actions',
+        actionsLabel: 'Radnje trake shella',
         assistiveTools: 'Pomoćni alati',
         backButtonLabel: 'Natrag',
         cancel: 'Otkaži',
-        collapsedItemMenuLabel: 'Sažeti izbornik stavki',
-        navigationButtonLabel: 'Navigacija',
-        openSearch: 'Open Search',
+        collapsedItemMenuLabel: 'Dodatne mogućnosti',
+        navigationButtonLabel: 'Glavna navigacija',
+        openSearch: 'Otvori pretraživanje',
         search: 'Pretraži',
-        shellbarLabel: 'Shellbar'
+        shellbarLabel: 'Traka shella'
     },
     coreSidePanel: {
-        actionsLabel: 'Side panel actions',
-        close: 'Close',
-        closePanel: 'Close panel',
-        collapsedAnnouncement: 'Side panel collapsed',
-        expandedAnnouncement: 'Side panel expanded',
+        actionsLabel: 'Radnje',
+        close: 'Zatvori',
+        closePanel: 'Zatvori panel',
+        collapsedAnnouncement: 'Sporedni panel sažet',
+        expandedAnnouncement: 'Sporedni panel proširen',
         itemAttentionAriaLabel: 'New items added',
         itemCountPluralAriaLabel: '{count} items',
         itemCountSingularAriaLabel: '1 item',
-        navArrowCollapse: 'Collapse side panel',
-        navArrowExpand: 'Expand side panel',
+        navArrowCollapse: 'Sažmi sporedni panel',
+        navArrowExpand: 'Proširi sporedni panel',
         overflowAttentionAriaLabel: 'Contains actions with new items',
-        overflowShowLess: 'Show Less',
-        overflowShowMore: 'More Actions',
-        resizeCollapseToMin: 'Collapse to Minimum Width',
-        resizeExpandToMax: 'Expand to Maximum Width',
-        resizeResetToDefault: 'Reset to Default Width',
-        resizeSplitterLabel: 'Resize side panel',
-        sidePanelLabel: 'Side Panel'
+        overflowShowLess: 'Pokaži manje',
+        overflowShowMore: 'Više radnji',
+        resizeCollapseToMin: 'Sažmi na minimalnu širinu',
+        resizeExpandToMax: 'Proširi na maksimalnu širinu',
+        resizeResetToDefault: 'Ponovno postavi na zadanu širinu',
+        resizeSplitterLabel: 'Promijeni veličinu sporednog panela',
+        sidePanelLabel: 'Sporedni panel'
     },
     coreSlider: {
         ariaLabel: 'Ručica klizača'
@@ -334,7 +334,7 @@ export default {
         deleteButtonLabel: 'Izbrisivo'
     },
     coreTokenizer: {
-        overflowingItemLabel: '{count} item',
+        overflowingItemLabel: '{count} stavka',
         moreLabel: 'još {count}',
         tokenizerLabel: 'Tokenizator'
     },
@@ -356,7 +356,7 @@ export default {
         menuOkText: 'OK'
     },
     coreUserMenu: {
-        ariaLabel: 'User Menu',
+        ariaLabel: 'Korisnički izbornik',
         closeButton: 'Zatvori',
         previousButton: 'Prethodno'
     },
@@ -493,7 +493,7 @@ export default {
         detailsActionAriaLabel: 'pojedinost'
     },
     platformSearchField: {
-        advancedFilterButtonTitle: 'Advanced filter',
+        advancedFilterButtonTitle: 'Napredni filtar',
         allButtonLabel: 'Sve',
         cancelLabel: 'Odustani',
         clearButtonTitle: 'Očisti pretraživanje',
@@ -501,7 +501,7 @@ export default {
         deleteButtonAriaLabel: 'Ukloni',
         deleteButtonTitle: 'Ukloni prijedlog',
         groupHeader: 'Zaglavlje grupe',
-        searchInputLabel: 'Pretraži',
+        searchInputLabel: 'Polje pretraživanja',
         searchSuggestionMessage: 'Pronađeno je ovoliko prijedloga: {count}.',
         searchSuggestionNavigateMessage: 'za navigiranje upotrijebite strelice Gore i Dolje',
         selectScopeLabel: 'Odaberi opseg',

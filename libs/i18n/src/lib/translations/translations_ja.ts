@@ -96,9 +96,9 @@ export default {
         displayTypeTimeLabel: '時刻'
     },
     coreDialog: {
-        bodyAriaLabel: 'Content',
-        footerAriaLabel: 'Footer',
-        headerAriaLabel: 'Header',
+        bodyAriaLabel: 'コンテンツ',
+        footerAriaLabel: 'フッター',
+        headerAriaLabel: 'ヘッダー',
         resizable: 'サイズ調整可能'
     },
     coreDynamicPage: {
@@ -240,35 +240,35 @@ export default {
         closeButton: '閉じる'
     },
     coreShellbar: {
-        actionsLabel: 'Shellbar actions',
+        actionsLabel: 'シェルバーのアクション',
         assistiveTools: '補助ツール',
         backButtonLabel: '戻る',
         cancel: 'キャンセル',
-        collapsedItemMenuLabel: '非表示の項目メニュー',
-        navigationButtonLabel: 'ナビゲーション',
-        openSearch: 'Open Search',
+        collapsedItemMenuLabel: '追加オプション',
+        navigationButtonLabel: 'メインナビゲーション',
+        openSearch: '検索を開く',
         search: '検索',
-        shellbarLabel: 'Shellbar'
+        shellbarLabel: 'シェルバー'
     },
     coreSidePanel: {
-        actionsLabel: 'Side panel actions',
-        close: 'Close',
-        closePanel: 'Close panel',
-        collapsedAnnouncement: 'Side panel collapsed',
-        expandedAnnouncement: 'Side panel expanded',
+        actionsLabel: 'アクション',
+        close: '閉じる',
+        closePanel: 'パネルを閉じる',
+        collapsedAnnouncement: 'サイドパネルが圧縮されました。',
+        expandedAnnouncement: 'サイドパネルが展開されました。',
         itemAttentionAriaLabel: 'New items added',
         itemCountPluralAriaLabel: '{count} items',
         itemCountSingularAriaLabel: '1 item',
-        navArrowCollapse: 'Collapse side panel',
-        navArrowExpand: 'Expand side panel',
+        navArrowCollapse: 'サイドパネルを圧縮',
+        navArrowExpand: 'サイドパネルを展開',
         overflowAttentionAriaLabel: 'Contains actions with new items',
-        overflowShowLess: 'Show Less',
-        overflowShowMore: 'More Actions',
-        resizeCollapseToMin: 'Collapse to Minimum Width',
-        resizeExpandToMax: 'Expand to Maximum Width',
-        resizeResetToDefault: 'Reset to Default Width',
-        resizeSplitterLabel: 'Resize side panel',
-        sidePanelLabel: 'Side Panel'
+        overflowShowLess: '表示を減らす',
+        overflowShowMore: 'その他のアクション',
+        resizeCollapseToMin: '最小幅に圧縮',
+        resizeExpandToMax: '最大幅に展開',
+        resizeResetToDefault: '既定の幅にリセット',
+        resizeSplitterLabel: 'サイドパネルをリサイズ',
+        sidePanelLabel: 'サイドパネル'
     },
     coreSlider: {
         ariaLabel: 'スライダハンドル'
@@ -334,8 +334,8 @@ export default {
         deleteButtonLabel: '削除可能'
     },
     coreTokenizer: {
-        overflowingItemLabel: '{count} item',
-        moreLabel: 'さらに表示 ({count})',
+        overflowingItemLabel: '{count}件',
+        moreLabel: 'ほか{count}件',
         tokenizerLabel: 'トークン化プログラム'
     },
     coreToolbar: {
@@ -356,7 +356,7 @@ export default {
         menuOkText: 'OK'
     },
     coreUserMenu: {
-        ariaLabel: 'User Menu',
+        ariaLabel: 'ユーザーメニュー',
         closeButton: '閉じる',
         previousButton: '前へ'
     },
@@ -493,7 +493,7 @@ export default {
         detailsActionAriaLabel: '詳細'
     },
     platformSearchField: {
-        advancedFilterButtonTitle: 'Advanced filter',
+        advancedFilterButtonTitle: '詳細フィルタ',
         allButtonLabel: 'すべて',
         cancelLabel: 'キャンセル',
         clearButtonTitle: '検索をクリア',
@@ -501,7 +501,7 @@ export default {
         deleteButtonAriaLabel: '削除',
         deleteButtonTitle: '候補を削除',
         groupHeader: 'グループヘッダー',
-        searchInputLabel: '検索',
+        searchInputLabel: '検索フィールド',
         searchSuggestionMessage: '{count}件の候補が見つかりました。',
         searchSuggestionNavigateMessage: '上下の矢印でナビゲートします。',
         selectScopeLabel: '範囲を選択',
@@ -773,7 +773,7 @@ export default {
         selectMobileTabBtnOpenDialogLabel: 'ダイアログを開く',
         selectMobileTabTitle: '[{title}] タブ',
         selectTabCountHiddenA11yLabel: '{rowCount}行{colCount}列を含む',
-        selectTabDisplayCountLabel: '品目 ({count})',
+        selectTabDisplayCountLabel: '項目 ({count})',
         selectTabMoreBtnLabel: '表示を増やす',
         selectTabTitle: '一覧から選択',
         successButtonLabel: 'OK'

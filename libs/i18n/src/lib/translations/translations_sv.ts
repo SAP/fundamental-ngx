@@ -95,9 +95,9 @@ export default {
         displayTypeTimeLabel: 'Tid'
     },
     coreDialog: {
-        bodyAriaLabel: 'Content',
-        footerAriaLabel: 'Footer',
-        headerAriaLabel: 'Header',
+        bodyAriaLabel: 'Innehåll',
+        footerAriaLabel: 'Sidfot',
+        headerAriaLabel: 'Rubrik',
         resizable: 'Justerbar storlek'
     },
     coreDynamicPage: {
@@ -239,35 +239,35 @@ export default {
         closeButton: 'Stäng'
     },
     coreShellbar: {
-        actionsLabel: 'Shellbar actions',
+        actionsLabel: 'Åtgärder för skalfält',
         assistiveTools: 'Hjälpverktyg',
         backButtonLabel: 'Tillbaka',
         cancel: 'Avbryt',
-        collapsedItemMenuLabel: 'Komprimerad artikelmeny',
-        navigationButtonLabel: 'Navigering',
-        openSearch: 'Open Search',
+        collapsedItemMenuLabel: 'Ytterligare alternativ',
+        navigationButtonLabel: 'Huvudnavigering',
+        openSearch: 'Öppna sökning',
         search: 'Sök',
-        shellbarLabel: 'Shellbar'
+        shellbarLabel: 'Skalfält'
     },
     coreSidePanel: {
-        actionsLabel: 'Side panel actions',
-        close: 'Close',
-        closePanel: 'Close panel',
-        collapsedAnnouncement: 'Side panel collapsed',
-        expandedAnnouncement: 'Side panel expanded',
+        actionsLabel: 'Åtgärder',
+        close: 'Stäng',
+        closePanel: 'Stäng panel',
+        collapsedAnnouncement: 'Sidopanel komprimerad',
+        expandedAnnouncement: 'Sidopanel expanderad',
         itemAttentionAriaLabel: 'New items added',
         itemCountPluralAriaLabel: '{count} items',
         itemCountSingularAriaLabel: '1 item',
-        navArrowCollapse: 'Collapse side panel',
-        navArrowExpand: 'Expand side panel',
+        navArrowCollapse: 'Komprimera sidopanel',
+        navArrowExpand: 'Expandera sidopanel',
         overflowAttentionAriaLabel: 'Contains actions with new items',
-        overflowShowLess: 'Show Less',
-        overflowShowMore: 'More Actions',
-        resizeCollapseToMin: 'Collapse to Minimum Width',
-        resizeExpandToMax: 'Expand to Maximum Width',
-        resizeResetToDefault: 'Reset to Default Width',
-        resizeSplitterLabel: 'Resize side panel',
-        sidePanelLabel: 'Side Panel'
+        overflowShowLess: 'Visa mindre',
+        overflowShowMore: 'Fler åtgärder',
+        resizeCollapseToMin: 'Komprimera till minsta bredd',
+        resizeExpandToMax: 'Expandera till maximal bredd',
+        resizeResetToDefault: 'Återställ till standardbredd',
+        resizeSplitterLabel: 'Ändra storlek på sidopanel',
+        sidePanelLabel: 'Sidopanel'
     },
     coreSlider: {
         ariaLabel: 'Reglagehandtag'
@@ -333,8 +333,8 @@ export default {
         deleteButtonLabel: 'Kan tas bort'
     },
     coreTokenizer: {
-        overflowingItemLabel: '{count} item',
-        moreLabel: '{count} fler',
+        overflowingItemLabel: '{count} artikel',
+        moreLabel: '{count} till',
         tokenizerLabel: 'Tokenizer'
     },
     coreToolbar: {
@@ -355,7 +355,7 @@ export default {
         menuOkText: 'OK'
     },
     coreUserMenu: {
-        ariaLabel: 'User Menu',
+        ariaLabel: 'Användarmeny',
         closeButton: 'Stäng',
         previousButton: 'Föregående'
     },
@@ -492,7 +492,7 @@ export default {
         detailsActionAriaLabel: 'detalj'
     },
     platformSearchField: {
-        advancedFilterButtonTitle: 'Advanced filter',
+        advancedFilterButtonTitle: 'Advancerade filter',
         allButtonLabel: 'Alla',
         cancelLabel: 'Avbryt',
         clearButtonTitle: 'Rensa sökning',
@@ -500,7 +500,7 @@ export default {
         deleteButtonAriaLabel: 'Ta bort',
         deleteButtonTitle: 'Ta bort förslag',
         groupHeader: 'Grupphuvud',
-        searchInputLabel: 'Sök',
+        searchInputLabel: 'Sökfält',
         searchSuggestionMessage: '{count} förslag hittades.',
         searchSuggestionNavigateMessage: 'använd upp- och nedpilarna för att navigera',
         selectScopeLabel: 'Välj omfattning',

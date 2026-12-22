@@ -96,9 +96,9 @@ export default {
         displayTypeTimeLabel: 'Vreme'
     },
     coreDialog: {
-        bodyAriaLabel: 'Content',
-        footerAriaLabel: 'Footer',
-        headerAriaLabel: 'Header',
+        bodyAriaLabel: 'Sadržaj',
+        footerAriaLabel: 'Podnožje',
+        headerAriaLabel: 'Zaglavlje',
         resizable: 'Podesiva veličina'
     },
     coreDynamicPage: {
@@ -240,35 +240,35 @@ export default {
         closeButton: 'Zatvori'
     },
     coreShellbar: {
-        actionsLabel: 'Shellbar actions',
+        actionsLabel: 'Radnje trake okruženja launchpad-a',
         assistiveTools: 'Asistivni alati',
         backButtonLabel: 'Nazad',
         cancel: 'Odustani',
-        collapsedItemMenuLabel: 'Sažeti meni stavke',
-        navigationButtonLabel: 'Usmeravanje',
-        openSearch: 'Open Search',
+        collapsedItemMenuLabel: 'Dodatne opcije',
+        navigationButtonLabel: 'Glavno usmeravanje',
+        openSearch: 'Otvori traženje',
         search: 'Traži',
-        shellbarLabel: 'Shellbar'
+        shellbarLabel: 'Traka okruženja launchpad-a'
     },
     coreSidePanel: {
-        actionsLabel: 'Side panel actions',
-        close: 'Close',
-        closePanel: 'Close panel',
-        collapsedAnnouncement: 'Side panel collapsed',
-        expandedAnnouncement: 'Side panel expanded',
+        actionsLabel: 'Radnje',
+        close: 'Zatvori',
+        closePanel: 'Zatvori panel',
+        collapsedAnnouncement: 'Bočni panel sažet',
+        expandedAnnouncement: 'Bočni panel proširen',
         itemAttentionAriaLabel: 'New items added',
         itemCountPluralAriaLabel: '{count} items',
         itemCountSingularAriaLabel: '1 item',
-        navArrowCollapse: 'Collapse side panel',
-        navArrowExpand: 'Expand side panel',
+        navArrowCollapse: 'Sažmi bočni panel',
+        navArrowExpand: 'Proširi bočni panel',
         overflowAttentionAriaLabel: 'Contains actions with new items',
-        overflowShowLess: 'Show Less',
-        overflowShowMore: 'More Actions',
-        resizeCollapseToMin: 'Collapse to Minimum Width',
-        resizeExpandToMax: 'Expand to Maximum Width',
-        resizeResetToDefault: 'Reset to Default Width',
-        resizeSplitterLabel: 'Resize side panel',
-        sidePanelLabel: 'Side Panel'
+        overflowShowLess: 'Pokaži manje',
+        overflowShowMore: 'Još radnji',
+        resizeCollapseToMin: 'Sažmi na minimalnu širinu',
+        resizeExpandToMax: 'Proširi na maksimalnu širinu',
+        resizeResetToDefault: 'Ponovo postavi na standardnu širinu',
+        resizeSplitterLabel: 'Promeni veličinu bočnog panela',
+        sidePanelLabel: 'Bočni panel'
     },
     coreSlider: {
         ariaLabel: 'Drška klizača'
@@ -334,7 +334,7 @@ export default {
         deleteButtonLabel: 'Može se izbrisati'
     },
     coreTokenizer: {
-        overflowingItemLabel: '{count} item',
+        overflowingItemLabel: '{count} stavka',
         moreLabel: 'još {count}',
         tokenizerLabel: 'Generator tokena'
     },
@@ -356,7 +356,7 @@ export default {
         menuOkText: 'Ok'
     },
     coreUserMenu: {
-        ariaLabel: 'User Menu',
+        ariaLabel: 'Korisnički meni',
         closeButton: 'Zatvori',
         previousButton: 'Prethodno'
     },
@@ -493,7 +493,7 @@ export default {
         detailsActionAriaLabel: 'detalj'
     },
     platformSearchField: {
-        advancedFilterButtonTitle: 'Advanced filter',
+        advancedFilterButtonTitle: 'Napredni filter',
         allButtonLabel: 'Sve',
         cancelLabel: 'Odustani',
         clearButtonTitle: 'Poništi traženje',
@@ -501,7 +501,7 @@ export default {
         deleteButtonAriaLabel: 'Ukloni',
         deleteButtonTitle: 'Ukloni predlog',
         groupHeader: 'Zaglavlje grupe',
-        searchInputLabel: 'Traži',
+        searchInputLabel: 'Polje traženja',
         searchSuggestionMessage: 'Nađeno {count} predloga.',
         searchSuggestionNavigateMessage: 'koristite strelice gore i dole za usmeravanje',
         selectScopeLabel: 'Odaberi opseg',

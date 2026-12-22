@@ -9,9 +9,9 @@ export default {
     },
     btpSearchField: {
         clearButtonLabel: 'Wyczyść',
-        searchButtonLabel: 'Wyszukiwanie',
-        searchInputAriaLabel: 'Wyszukiwanie',
-        searchInputPlaceholder: 'Wyszukiwanie'
+        searchButtonLabel: 'Szukaj',
+        searchInputAriaLabel: 'Szukaj',
+        searchInputPlaceholder: 'Szukaj'
     },
     btpToolHeader: {
         menuButtonAriaLabel: 'Przycisk menu'
@@ -96,9 +96,9 @@ export default {
         displayTypeTimeLabel: 'Czas'
     },
     coreDialog: {
-        bodyAriaLabel: 'Content',
-        footerAriaLabel: 'Footer',
-        headerAriaLabel: 'Header',
+        bodyAriaLabel: 'Treść',
+        footerAriaLabel: 'Stopka',
+        headerAriaLabel: 'Nagłówek',
         resizable: 'Zmienny rozmiar'
     },
     coreDynamicPage: {
@@ -240,35 +240,35 @@ export default {
         closeButton: 'Zamknij'
     },
     coreShellbar: {
-        actionsLabel: 'Shellbar actions',
+        actionsLabel: 'Czynności paska powłoki',
         assistiveTools: 'Narzędzia pomocnicze',
         backButtonLabel: 'Wstecz',
         cancel: 'Anuluj',
-        collapsedItemMenuLabel: 'Zwinięte menu pozycji',
-        navigationButtonLabel: 'Nawigacja',
-        openSearch: 'Open Search',
-        search: 'Wyszukiwanie',
-        shellbarLabel: 'Shellbar'
+        collapsedItemMenuLabel: 'Dodatkowe opcje',
+        navigationButtonLabel: 'Nawigacja główna',
+        openSearch: 'Otwórz wyszukiwanie',
+        search: 'Szukaj',
+        shellbarLabel: 'Pasek powłoki'
     },
     coreSidePanel: {
-        actionsLabel: 'Side panel actions',
-        close: 'Close',
-        closePanel: 'Close panel',
-        collapsedAnnouncement: 'Side panel collapsed',
-        expandedAnnouncement: 'Side panel expanded',
+        actionsLabel: 'Czynności',
+        close: 'Zamknij',
+        closePanel: 'Zamknij panel',
+        collapsedAnnouncement: 'Panel boczny zwinięty',
+        expandedAnnouncement: 'Panel boczny rozwinięty',
         itemAttentionAriaLabel: 'New items added',
         itemCountPluralAriaLabel: '{count} items',
         itemCountSingularAriaLabel: '1 item',
-        navArrowCollapse: 'Collapse side panel',
-        navArrowExpand: 'Expand side panel',
+        navArrowCollapse: 'Zwiń panel boczny',
+        navArrowExpand: 'Rozwiń panel boczny',
         overflowAttentionAriaLabel: 'Contains actions with new items',
-        overflowShowLess: 'Show Less',
-        overflowShowMore: 'More Actions',
-        resizeCollapseToMin: 'Collapse to Minimum Width',
-        resizeExpandToMax: 'Expand to Maximum Width',
-        resizeResetToDefault: 'Reset to Default Width',
-        resizeSplitterLabel: 'Resize side panel',
-        sidePanelLabel: 'Side Panel'
+        overflowShowLess: 'Pokaż mniej',
+        overflowShowMore: 'Więcej czynności',
+        resizeCollapseToMin: 'Zwiń do minimalnej szerokości',
+        resizeExpandToMax: 'Rozwiń do maksymalnej szerokości',
+        resizeResetToDefault: 'Zresetuj do domyślnej szerokości',
+        resizeSplitterLabel: 'Zmień rozmiar panelu bocznego',
+        sidePanelLabel: 'Panel boczny'
     },
     coreSlider: {
         ariaLabel: 'Uchwyt suwaka'
@@ -334,7 +334,7 @@ export default {
         deleteButtonLabel: 'Usuwalne'
     },
     coreTokenizer: {
-        overflowingItemLabel: '{count} item',
+        overflowingItemLabel: '{count} pozycja',
         moreLabel: '{count} więcej',
         tokenizerLabel: 'Tokenizer'
     },
@@ -356,7 +356,7 @@ export default {
         menuOkText: 'OK'
     },
     coreUserMenu: {
-        ariaLabel: 'User Menu',
+        ariaLabel: 'Menu użytkownika',
         closeButton: 'Zamknij',
         previousButton: 'Poprzedni'
     },
@@ -383,7 +383,7 @@ export default {
         addNodeDialogNodeTypeParallel: 'Równolegle',
         addNodeDialogNodeTypeSerial: 'Szeregowo',
         addNodeDialogUserOrTeam: 'Użytkownik/zespół',
-        addNodeSearchPlaceholder: 'Wyszukiwanie',
+        addNodeSearchPlaceholder: 'Szukaj',
         addNodeSelectApproverActionBtnLabel: 'Wybierz',
         defaultTitle: 'Proces zatwierdzania',
         defaultWatchersLabel: 'Osoby obserwujące',
@@ -493,7 +493,7 @@ export default {
         detailsActionAriaLabel: 'szczegóły'
     },
     platformSearchField: {
-        advancedFilterButtonTitle: 'Advanced filter',
+        advancedFilterButtonTitle: 'Filtr zaawansowany',
         allButtonLabel: 'Wszystko',
         cancelLabel: 'Anuluj',
         clearButtonTitle: 'Wyczyść wyszukiwanie',
@@ -501,7 +501,7 @@ export default {
         deleteButtonAriaLabel: 'Usuń',
         deleteButtonTitle: 'Usuń sugestię',
         groupHeader: 'Nagłówek grupy',
-        searchInputLabel: 'Wyszukiwanie',
+        searchInputLabel: 'Pole wyszukiwania',
         searchSuggestionMessage: 'Znaleziono {count} propozycji.',
         searchSuggestionNavigateMessage: 'użyj strzałek w górę i w dół do nawigacji',
         selectScopeLabel: 'Wybierz zakres',
@@ -515,7 +515,7 @@ export default {
     },
     platformSettingsGenerator: {
         backButtonLabel: 'Wstecz',
-        searchLabel: 'Wyszukiwanie',
+        searchLabel: 'Szukaj',
         settingsLabel: 'Ustawienia'
     },
     platformSmartFilterBar: {
@@ -543,7 +543,7 @@ export default {
         hideFiltersButtonLabel: 'Ukryj filtry',
         manageFieldConditions: 'Zarządzaj warunkami pola',
         refreshButtonAriaLabel: 'Odśwież',
-        searchPlaceholder: 'Wyszukiwanie',
+        searchPlaceholder: 'Szukaj',
         selectFiltersActiveColumnLabel: 'Aktywne',
         selectFiltersAvailableFiltersText: 'Dostępne filtry',
         selectFiltersCancelButton: 'Anuluj',
@@ -620,7 +620,7 @@ export default {
         P13ColumnsDialogMoveToBottomBtn: 'Przenieś na koniec',
         P13ColumnsDialogMoveToTopBtn: 'Przenieś na początek',
         P13ColumnsDialogMoveUpBtn: 'Przenieś wyżej',
-        P13ColumnsDialogSearchPlaceholder: 'Wyszukiwanie',
+        P13ColumnsDialogSearchPlaceholder: 'Szukaj',
         P13ColumnsDialogSelectAll: 'Wybierz wszystkie ({selectedColumnsCount}/{selectableColumnsCount})',
         P13ColumnsDialogShowAll: 'Wyświetl wszystko',
         P13ColumnsDialogsShowSelected: 'Wyświetl wybrane',
@@ -697,7 +697,7 @@ export default {
         toolbarActionGroupButtonTitle: 'Grupa',
         toolbarActionSaveButtonLabel: 'Zapisz',
         toolbarActionSortButtonTitle: 'Sortuj',
-        toolbarSearchPlaceholder: 'Wyszukiwanie'
+        toolbarSearchPlaceholder: 'Szukaj'
     },
     platformTextarea: {
         counterMessageCharactersOverTheLimitPlural: '{count} znaki(-ów) powyżej limitu',
@@ -725,7 +725,7 @@ export default {
         save: 'Zapisz',
         saveAs: 'Zapisz jako',
         saveView: 'Zapisz widok',
-        search: 'Wyszukiwanie',
+        search: 'Szukaj',
         setAsDefault: 'Ustaw jako domyślne',
         sharing: 'Udostępnianie',
         view: 'Wyświetl'
@@ -762,7 +762,7 @@ export default {
         searchButtonLabel: 'Przejdź',
         searchHideAdvancedSearchLabel: 'Ukryj filtry',
         searchHideAllAdvancedSearchLabel: 'Ukryj wszystkie filtry',
-        searchPlaceholder: 'Wyszukiwanie',
+        searchPlaceholder: 'Szukaj',
         searchShowAdvancedSearchLabel: 'Wyświetl filtry',
         searchShowAllAdvancedSearchLabel: 'Wyświetl wszystkie filtry',
         searchTableEmptyMessage: 'Użyj wyszukiwania, aby otrzymać wyniki',
