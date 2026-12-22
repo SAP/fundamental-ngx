@@ -19,7 +19,7 @@ import { FD_SIDE_PANEL_CONTENT } from './side-panel-content.directive';
 let sidePanelItemId = 0;
 
 /**
- * Animation of a side panel item's attention dot and count. Mirrors `sap.m.BadgeAnimationType`:
+ * Animation of a side panel item's attention dot and count:
  * - `'full'` (default): animates the dot appearing and disappearing, and the count appearing,
  *   changing and disappearing.
  * - `'update'`: animates count changes only.
@@ -132,9 +132,9 @@ export class SidePanelItemComponent implements OnChanges {
     /**
      * @hidden Accessible name of the action button, e.g. "Sort, 5 items, New items added": the label, the
      * count as shown in the action bar ("9+ items" for 100 and above, so screen reader and sighted users get the
-     * same value) while a badge is set, and "New items added" while the dot is shown. Joined like the
-     * separately translated parts of UI5's IconTabBar badge name. Needed because the visual dot and count are
-     * `aria-hidden`. Also the item's tooltip.
+     * same value) while a badge is set, and "New items added" while the dot is shown. Joined from
+     * separately translated parts. Needed because the visual dot and count are `aria-hidden`. Also the
+     * item's tooltip.
      */
     readonly accessibleLabel = computed(() =>
         this._joinLabel(

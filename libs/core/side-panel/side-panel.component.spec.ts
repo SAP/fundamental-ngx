@@ -531,6 +531,87 @@ describe('SidePanelComponent — content panel', () => {
         expect(panel).toBeNull();
     });
 
+    describe('Tab from the action bar', () => {
+        const pressTab = (el: HTMLElement, init: KeyboardEventInit = {}): KeyboardEvent => {
+            const event = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true, ...init });
+            el.dispatchEvent(event);
+            return event;
+        };
+
+        it('moves focus to the close button of the open content panel', () => {
+            const [filterButton] = Array.from<HTMLElement>(
+                fixture.nativeElement.querySelectorAll('.fd-side-panel__action')
+            );
+            filterButton.click();
+            fixture.detectChanges();
+            filterButton.focus();
+
+            const event = pressTab(filterButton);
+
+            const close = fixture.nativeElement.querySelector('.fd-side-panel__content-panel-close');
+            expect(document.activeElement).toBe(close);
+            expect(event.defaultPrevented).toBe(true);
+        });
+
+        it('does not intercept Shift+Tab', () => {
+            const [filterButton] = Array.from<HTMLElement>(
+                fixture.nativeElement.querySelectorAll('.fd-side-panel__action')
+            );
+            filterButton.click();
+            fixture.detectChanges();
+            filterButton.focus();
+
+            const event = pressTab(filterButton, { shiftKey: true });
+
+            expect(event.defaultPrevented).toBe(false);
+            expect(document.activeElement).not.toBe(
+                fixture.nativeElement.querySelector('.fd-side-panel__content-panel-close')
+            );
+        });
+
+        it('returns focus to the active tab on Shift+Tab from the close button', () => {
+            const [filterButton] = Array.from<HTMLElement>(
+                fixture.nativeElement.querySelectorAll('.fd-side-panel__action')
+            );
+            filterButton.click();
+            fixture.detectChanges();
+            const close: HTMLElement = fixture.nativeElement.querySelector('.fd-side-panel__content-panel-close');
+            close.focus();
+
+            const event = pressTab(close, { shiftKey: true });
+
+            expect(event.defaultPrevented).toBe(true);
+            expect(document.activeElement).toBe(getOptions(fixture)[0]);
+        });
+
+        it('does not intercept plain Tab on the close button', () => {
+            const [filterButton] = Array.from<HTMLElement>(
+                fixture.nativeElement.querySelectorAll('.fd-side-panel__action')
+            );
+            filterButton.click();
+            fixture.detectChanges();
+            const close: HTMLElement = fixture.nativeElement.querySelector('.fd-side-panel__content-panel-close');
+
+            const event = pressTab(close);
+
+            expect(event.defaultPrevented).toBe(false);
+        });
+
+        it('does not intercept Tab while the panel is closed', () => {
+            const [filterButton] = Array.from<HTMLElement>(
+                fixture.nativeElement.querySelectorAll('.fd-side-panel__action')
+            );
+            filterButton.focus();
+
+            const event = pressTab(filterButton);
+
+            expect(event.defaultPrevented).toBe(false);
+            expect(document.activeElement).not.toBe(
+                fixture.nativeElement.querySelector('.fd-side-panel__content-panel-close')
+            );
+        });
+    });
+
     it('should close the content panel via the close button', () => {
         const [filterButton] = Array.from<HTMLButtonElement>(
             fixture.nativeElement.querySelectorAll('.fd-side-panel__action')
@@ -1217,6 +1298,1065 @@ describe('SidePanel resizable splitter', () => {
         expect((panel as any).contentPanelWidthPx()).toBe(100);
         (panel as any).cycleWidth(); // 3rd -> default
         expect((panel as any).contentPanelWidthPx()).toBe(250);
+    });
+});
+
+const MOBILE_ITEM_LABELS = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'];
+const MOBILE_ITEM_ICONS = ['filter', 'menu2', 'task', 'action', 'home', 'search', 'settings', 'cart'];
+
+function mobileItems(count: number): { id: string; icon: string; label: string; disabled?: boolean }[] {
+    return Array.from({ length: count }, (_, i) => ({
+        id: `item-${i + 1}`,
+        icon: MOBILE_ITEM_ICONS[i],
+        label: MOBILE_ITEM_LABELS[i]
+    }));
+}
+
+@Component({
+    selector: 'fd-mobile-test-host',
+    template: `
+        <fd-side-panel
+            ariaLabel="Groups"
+            toggleShortcut
+            [mobile]="mobile()"
+            [resizable]="resizable()"
+            [(mode)]="mode"
+            [(open)]="open"
+            [(activeItem)]="activeItem"
+        >
+            <fd-side-panel-main><p>Page body</p></fd-side-panel-main>
+            @for (item of items(); track item.id) {
+                <fd-side-panel-item
+                    [id]="item.id"
+                    [icon]="item.icon"
+                    [label]="item.label"
+                    [disabled]="item.disabled ?? false"
+                >
+                    <ng-template fdSidePanelContent>{{ item.label }} content</ng-template>
+                </fd-side-panel-item>
+            }
+        </fd-side-panel>
+    `,
+    imports: [SidePanelComponent, SidePanelItemComponent, SidePanelMainComponent, SidePanelContentDirective]
+})
+class MobileTestHostComponent {
+    readonly items = signal(mobileItems(4));
+    readonly mobile = signal(false);
+    readonly resizable = signal(false);
+    readonly mode = signal<SidePanelMode>('collapsed');
+    readonly open = signal(false);
+    readonly activeItem = signal<string | null>(null);
+}
+
+describe('SidePanelComponent — mobile', () => {
+    let fixture: ComponentFixture<MobileTestHostComponent>;
+    let host: MobileTestHostComponent;
+
+    const hostEl = (): HTMLElement => fixture.nativeElement.querySelector('fd-side-panel');
+
+    beforeEach(() => {
+        TestBed.configureTestingModule({ imports: [MobileTestHostComponent] });
+        fixture = TestBed.createComponent(MobileTestHostComponent);
+        host = fixture.componentInstance;
+        fixture.detectChanges();
+    });
+
+    it('adds the fd-side-panel--mobile host class only when mobile', () => {
+        expect(hostEl().classList).not.toContain('fd-side-panel--mobile');
+
+        host.mobile.set(true);
+        fixture.detectChanges();
+        expect(hostEl().classList).toContain('fd-side-panel--mobile');
+
+        host.mobile.set(false);
+        fixture.detectChanges();
+        expect(hostEl().classList).not.toContain('fd-side-panel--mobile');
+    });
+
+    it('ignores expanded mode in mobile', () => {
+        host.mode.set('expanded');
+        fixture.detectChanges();
+        expect(hostEl().classList).toContain('fd-side-panel--expanded');
+
+        host.mobile.set(true);
+        fixture.detectChanges();
+        expect(hostEl().classList).not.toContain('fd-side-panel--expanded');
+        expect(hostEl().classList).toContain('fd-side-panel--mobile');
+    });
+
+    it('does not render the splitter in mobile', () => {
+        host.resizable.set(true);
+        host.activeItem.set('item-1');
+        host.open.set(true);
+        fixture.detectChanges();
+        expect(fixture.nativeElement.querySelector('fd-resize-splitter')).not.toBeNull();
+
+        host.mobile.set(true);
+        fixture.detectChanges();
+        expect(fixture.nativeElement.querySelector('fd-resize-splitter')).toBeNull();
+    });
+
+    it('keeps all items visible in mobile even when the measured bar height is too small', () => {
+        host.mobile.set(true);
+        fixture.detectChanges();
+        // jsdom has no layout: feed the measurements a too-short desktop bar would produce.
+        const panel = fixture.debugElement.query(By.directive(SidePanelComponent)).componentInstance as any;
+        (panel._availBarHeight as any).set(100);
+        (panel._itemContainerH as any).set(60);
+        fixture.detectChanges();
+        expect(getOptions(fixture)).toHaveLength(4);
+        expect(fixture.nativeElement.querySelector('.fd-side-panel__overflow-toggle')).toBeNull();
+    });
+
+    it('ignores the nav arrow toggle in multi-action mobile', () => {
+        host.mobile.set(true);
+        host.open.set(true);
+        host.activeItem.set('item-1');
+        fixture.detectChanges();
+        // There is no nav arrow in multi-action mobile; the expand/collapse shortcut is the only way to toggle.
+        document.dispatchEvent(
+            new KeyboardEvent('keydown', { key: 'P', code: 'KeyP', shiftKey: true, ctrlKey: true, bubbles: true })
+        );
+        fixture.detectChanges();
+
+        expect(host.mode()).toBe('collapsed');
+        expect(host.open()).toBe(true);
+        expect(host.activeItem()).toBe('item-1');
+    });
+
+    it('does not collapse an expanded mode on Escape in mobile', () => {
+        host.mode.set('expanded');
+        host.mobile.set(true);
+        fixture.detectChanges();
+
+        fixture.nativeElement
+            .querySelector('fd-side-panel')
+            .dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+        fixture.detectChanges();
+
+        expect(host.mode()).toBe('expanded');
+    });
+
+    it('closes the panel when the open item is removed, e.g. when only one item is left', () => {
+        host.mobile.set(true);
+        fixture.detectChanges();
+        getOptions(fixture)[2].click();
+        fixture.detectChanges();
+        expect(host.activeItem()).toBe('item-3');
+
+        host.items.set(mobileItems(1));
+        fixture.detectChanges();
+        fixture.detectChanges();
+
+        expect(host.open()).toBe(false);
+        expect(host.activeItem()).toBeNull();
+        expect(fixture.nativeElement.querySelector('.fd-side-panel__content-panel')).toBeNull();
+    });
+
+    it('closes the panel when the open item is removed on desktop', () => {
+        getOptions(fixture)[1].click();
+        fixture.detectChanges();
+        expect(host.open()).toBe(true);
+
+        host.items.set(mobileItems(4).filter((item) => item.id !== 'item-2'));
+        fixture.detectChanges();
+        fixture.detectChanges();
+
+        expect(host.open()).toBe(false);
+        expect(host.activeItem()).toBeNull();
+        expect(fixture.nativeElement.querySelector('.fd-side-panel__content-panel')).toBeNull();
+    });
+
+    it('keeps an active item that is set before its item renders', () => {
+        host.items.set([]);
+        host.activeItem.set('item-2');
+        host.open.set(true);
+        fixture.detectChanges();
+
+        host.items.set(mobileItems(4));
+        fixture.detectChanges();
+        fixture.detectChanges();
+
+        expect(host.activeItem()).toBe('item-2');
+        expect(host.open()).toBe(true);
+        expect(fixture.nativeElement.querySelector('.fd-side-panel__content-panel-title')?.textContent?.trim()).toBe(
+            'Two'
+        );
+    });
+
+    it('keeps the open item and restores mode when mobile toggles', () => {
+        host.mode.set('expanded');
+        fixture.detectChanges();
+
+        host.mobile.set(true);
+        fixture.detectChanges();
+        // Activating an item on desktop collapses an expanded bar; in mobile `mode` must not be written.
+        getOptions(fixture)[1].click();
+        fixture.detectChanges();
+        expect(host.activeItem()).toBe('item-2');
+        expect(host.open()).toBe(true);
+        expect(host.mode()).toBe('expanded');
+
+        host.mobile.set(false);
+        fixture.detectChanges();
+        expect(host.activeItem()).toBe('item-2');
+        expect(host.open()).toBe(true);
+        expect(host.mode()).toBe('expanded');
+    });
+    it('renders a label under every action in mobile', () => {
+        host.mobile.set(true);
+        fixture.detectChanges();
+        const labels: HTMLElement[] = Array.from(
+            fixture.nativeElement.querySelectorAll('.fd-side-panel__list .fd-side-panel__action-label')
+        );
+        expect(labels.length).toBe(4);
+        expect(labels.map((l) => l.textContent?.trim())).toEqual(['One', 'Two', 'Three', 'Four']);
+        labels.forEach((l) => expect(l.getAttribute('aria-hidden')).toBe('true'));
+    });
+
+    it('renders every item and no overflow toggle in mobile', () => {
+        host.items.set(mobileItems(8));
+        host.mobile.set(true);
+        fixture.detectChanges();
+        const panel = fixture.debugElement.query(By.directive(SidePanelComponent)).componentInstance as any;
+        // A bar far too short for 8 items would overflow on desktop.
+        panel._availBarHeight.set(200);
+        panel._navContainerH.set(60);
+        panel._itemContainerH.set(48);
+        panel._itemGapPx.set(4);
+        fixture.detectChanges();
+
+        const options = getOptions(fixture);
+        expect(options.length).toBe(8);
+        expect(
+            options.filter((el) => el.classList.contains('fd-side-panel__action-container--overflow-hidden')).length
+        ).toBe(0);
+        expect(fixture.nativeElement.querySelector('.fd-side-panel__overflow-toggle')).toBeNull();
+    });
+
+    it('does not render the nav arrow in mobile', () => {
+        expect(getNavArrow(fixture)).not.toBeNull();
+        host.mobile.set(true);
+        fixture.detectChanges();
+        expect(getNavArrow(fixture)).toBeNull();
+    });
+
+    it('uses horizontal orientation in mobile', () => {
+        const list = (): HTMLElement => fixture.nativeElement.querySelector('ul[role="menubar"]');
+        expect(getToolbar(fixture).getAttribute('aria-orientation')).toBe('vertical');
+        expect(list().getAttribute('aria-orientation')).toBe('vertical');
+
+        host.mobile.set(true);
+        fixture.detectChanges();
+        expect(getToolbar(fixture).getAttribute('aria-orientation')).toBe('horizontal');
+        expect(list().getAttribute('aria-orientation')).toBe('horizontal');
+    });
+
+    it('centres fewer than four items', () => {
+        const list = (): HTMLElement => fixture.nativeElement.querySelector('ul[role="menubar"]');
+        host.mobile.set(true);
+        host.items.set(mobileItems(3));
+        fixture.detectChanges();
+        expect(list().classList).toContain('fd-side-panel__list--centered');
+
+        host.items.set(mobileItems(4));
+        fixture.detectChanges();
+        expect(list().classList).not.toContain('fd-side-panel__list--centered');
+
+        host.items.set(mobileItems(3));
+        host.mobile.set(false);
+        fixture.detectChanges();
+        expect(list().classList).not.toContain('fd-side-panel__list--centered');
+    });
+
+    it('does not emit the content panel width custom property in mobile', () => {
+        host.activeItem.set('item-1');
+        host.open.set(true);
+        fixture.detectChanges();
+        expect(hostEl().style.getPropertyValue('--fd-side-panel-content-panel-width')).not.toBe('');
+
+        host.mobile.set(true);
+        fixture.detectChanges();
+        expect(hostEl().style.getPropertyValue('--fd-side-panel-content-panel-width')).toBe('');
+    });
+
+    describe('full-screen content', () => {
+        const panel = (): any => fixture.debugElement.query(By.directive(SidePanelComponent)).componentInstance;
+        const contentPanel = (): HTMLElement | null =>
+            fixture.nativeElement.querySelector('.fd-side-panel__content-panel');
+        const header = (): HTMLElement => fixture.nativeElement.querySelector('.fd-side-panel__content-panel-header');
+
+        beforeEach(() => {
+            host.mobile.set(true);
+            fixture.detectChanges();
+        });
+
+        it('opens content full screen with header in mobile', () => {
+            getOptions(fixture)[0].click();
+            fixture.detectChanges();
+
+            expect(contentPanel()).not.toBeNull();
+            expect(header().querySelector('.fd-side-panel__content-panel-title')?.textContent?.trim()).toBe('One');
+            expect(header().querySelector('.fd-side-panel__content-panel-grabber')).toBeNull();
+            expect(fixture.nativeElement.querySelector('.fd-side-panel__content-panel-icon')).toBeNull();
+        });
+
+        describe('inert main content', () => {
+            const mainContainer = (): HTMLElement =>
+                fixture.nativeElement.querySelector('.fd-side-panel__main-container');
+
+            it('makes the main container inert when mobile and open', () => {
+                getOptions(fixture)[0].click();
+                fixture.detectChanges();
+
+                expect(mainContainer().hasAttribute('inert')).toBe(true);
+            });
+
+            it('does not make the main container inert when mobile and closed', () => {
+                expect(mainContainer().hasAttribute('inert')).toBe(false);
+
+                getOptions(fixture)[0].click();
+                fixture.detectChanges();
+                host.open.set(false);
+                fixture.detectChanges();
+
+                expect(mainContainer().hasAttribute('inert')).toBe(false);
+            });
+
+            it('does not make the main container inert on desktop when open', () => {
+                host.mobile.set(false);
+                host.open.set(true);
+                host.activeItem.set('item-1');
+                fixture.detectChanges();
+
+                expect(mainContainer().hasAttribute('inert')).toBe(false);
+            });
+
+            it('removes inert when leaving mobile while open', () => {
+                getOptions(fixture)[0].click();
+                fixture.detectChanges();
+                expect(mainContainer().hasAttribute('inert')).toBe(true);
+
+                host.mobile.set(false);
+                fixture.detectChanges();
+                expect(mainContainer().hasAttribute('inert')).toBe(false);
+            });
+        });
+
+        it('moves focus to the close button when an item opens and back to the item when it is closed', () => {
+            const tabEl = getOptions(fixture)[0];
+            tabEl.click();
+            fixture.detectChanges();
+
+            const close: HTMLButtonElement = fixture.nativeElement.querySelector('.fd-side-panel__content-panel-close');
+            expect(document.activeElement).toBe(close);
+
+            close.click();
+            fixture.detectChanges();
+
+            expect(host.open()).toBe(false);
+            expect(document.activeElement).toBe(tabEl);
+        });
+
+        it('moves focus to the close button when Tab is pressed on a tab in mobile', () => {
+            const tabEl = getOptions(fixture)[0];
+            tabEl.click();
+            fixture.detectChanges();
+            tabEl.focus();
+
+            const event = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+            tabEl.dispatchEvent(event);
+
+            const close = fixture.nativeElement.querySelector('.fd-side-panel__content-panel-close');
+            expect(document.activeElement).toBe(close);
+            expect(event.defaultPrevented).toBe(true);
+        });
+
+        it('returns focus to the active tab when Shift+Tab is pressed on the close button in mobile', () => {
+            const tabEl = getOptions(fixture)[0];
+            tabEl.click();
+            fixture.detectChanges();
+            const close: HTMLElement = fixture.nativeElement.querySelector('.fd-side-panel__content-panel-close');
+            close.focus();
+
+            const event = new KeyboardEvent('keydown', {
+                key: 'Tab',
+                shiftKey: true,
+                bubbles: true,
+                cancelable: true
+            });
+            close.dispatchEvent(event);
+
+            expect(event.defaultPrevented).toBe(true);
+            expect(document.activeElement).toBe(tabEl);
+        });
+
+        it('keeps the decline close icon for multiple items in mobile', () => {
+            getOptions(fixture)[0].click();
+            fixture.detectChanges();
+
+            const close: HTMLButtonElement = fixture.nativeElement.querySelector('.fd-side-panel__content-panel-close');
+            const icon = close.querySelector('fd-icon');
+            expect(icon?.classList).toContain('sap-icon--decline');
+            expect(close.getAttribute('aria-label')).toBe(panel().closeLabel());
+        });
+
+        it('keeps the tab bar rendered while open in mobile', () => {
+            getOptions(fixture)[0].click();
+            fixture.detectChanges();
+
+            expect(fixture.nativeElement.querySelector('ul[role="menubar"]')).not.toBeNull();
+            const active = getOptions(fixture)[0];
+            expect(active.classList).toContain('is-active');
+            expect(active.getAttribute('aria-expanded')).toBe('true');
+        });
+
+        it('escape closes and refocuses tab in mobile', () => {
+            const second = getOptions(fixture)[1];
+            second.click();
+            fixture.detectChanges();
+            expect(host.open()).toBe(true);
+
+            hostEl().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+            fixture.detectChanges();
+
+            expect(host.open()).toBe(false);
+            expect(document.activeElement).toBe(getOptions(fixture)[1]);
+        });
+
+        it('ignores disabled item in mobile', () => {
+            host.items.set(mobileItems(4).map((item, i) => (i === 1 ? { ...item, disabled: true } : item)));
+            fixture.detectChanges();
+
+            getOptions(fixture)[1].click();
+            fixture.detectChanges();
+
+            expect(host.open()).toBe(false);
+            expect(contentPanel()).toBeNull();
+        });
+
+        it('keeps the header icon on desktop', () => {
+            host.mobile.set(false);
+            fixture.detectChanges();
+            getOptions(fixture)[0].click();
+            fixture.detectChanges();
+
+            expect(fixture.nativeElement.querySelector('.fd-side-panel__content-panel-icon')).not.toBeNull();
+        });
+    });
+
+    describe('single-action', () => {
+        const closeButton = (): HTMLButtonElement =>
+            fixture.nativeElement.querySelector('.fd-side-panel__content-panel-close');
+        const panelInstance = (): any => fixture.debugElement.query(By.directive(SidePanelComponent)).componentInstance;
+
+        beforeEach(() => {
+            host.items.set(mobileItems(1));
+            host.mobile.set(true);
+            fixture.detectChanges();
+        });
+
+        it('shows up-arrow and label in single-action mobile bar', () => {
+            const navArrow = getNavArrow(fixture);
+            expect(navArrow).not.toBeNull();
+            expect(navArrow.querySelector('fd-icon')?.classList).toContain('sap-icon--navigation-up-arrow');
+            const label = fixture.nativeElement.querySelector(
+                '.fd-side-panel__nav-container .fd-side-panel__action-label'
+            );
+            expect(label?.textContent?.trim()).toBe('One');
+            expect(fixture.nativeElement.querySelector('.fd-side-panel__toolbar')).toBeNull();
+        });
+
+        it('puts the label inside the nav arrow button so the row is the tap target', () => {
+            const label = getNavArrow(fixture).querySelector('.fd-side-panel__action-label');
+            expect(label).not.toBeNull();
+            expect(label?.textContent?.trim()).toBe('One');
+            expect(label?.getAttribute('aria-hidden')).toBeNull();
+            expect(getNavArrow(fixture).querySelector('fd-icon')?.getAttribute('aria-hidden')).toBe('true');
+        });
+
+        it('names the button by its visible label', () => {
+            const navArrow = getNavArrow(fixture);
+            expect(navArrow.getAttribute('aria-label')).toBeNull();
+            expect(navArrow.textContent).toContain('One');
+            expect(navArrow.getAttribute('title')).toBe('One');
+        });
+
+        it('toggles aria-expanded and opens when the label is clicked', () => {
+            expect(getNavArrow(fixture).getAttribute('aria-expanded')).toBe('false');
+
+            (getNavArrow(fixture).querySelector('.fd-side-panel__action-label') as HTMLElement).click();
+            fixture.detectChanges();
+
+            expect(host.open()).toBe(true);
+            closeButton().click();
+            fixture.detectChanges();
+            expect(host.open()).toBe(false);
+            expect(getNavArrow(fixture).getAttribute('aria-expanded')).toBe('false');
+        });
+
+        it('opens full screen and closes with down-arrow in single-action mobile', () => {
+            getNavArrow(fixture).click();
+            fixture.detectChanges();
+
+            expect(host.open()).toBe(true);
+            expect(closeButton().querySelector('fd-icon')?.classList).toContain('sap-icon--navigation-down-arrow');
+
+            closeButton().click();
+            fixture.detectChanges();
+
+            expect(host.open()).toBe(false);
+            expect(document.activeElement).toBe(getNavArrow(fixture));
+        });
+
+        it('places the down-arrow close button before the title in single-action mobile', () => {
+            getNavArrow(fixture).click();
+            fixture.detectChanges();
+
+            const header: HTMLElement = fixture.nativeElement.querySelector('.fd-side-panel__content-panel-header');
+            const children = Array.from(header.children).map((el) => el.className);
+            const closeIndex = children.findIndex((c) => c.includes('fd-side-panel__content-panel-close'));
+            const titleIndex = children.findIndex((c) => c.includes('fd-side-panel__content-panel-title'));
+            expect(header.querySelectorAll('.fd-side-panel__content-panel-close').length).toBe(1);
+            expect(closeIndex).toBeGreaterThan(-1);
+            expect(closeIndex).toBeLessThan(titleIndex);
+        });
+
+        describe('open header as one button', () => {
+            const header = (): HTMLElement =>
+                fixture.nativeElement.querySelector('.fd-side-panel__content-panel-header');
+            const openPanel = (): void => {
+                getNavArrow(fixture).click();
+                fixture.detectChanges();
+            };
+
+            it('makes the whole header one focusable button without an inner button', () => {
+                openPanel();
+
+                expect(header().getAttribute('role')).toBe('button');
+                expect(header().getAttribute('tabindex')).toBe('0');
+                expect(header().getAttribute('aria-expanded')).toBe('true');
+                expect(header().querySelector('button')).toBeNull();
+                expect(closeButton().getAttribute('aria-hidden') ?? 'true').toBe('true');
+                expect(closeButton().hasAttribute('tabindex')).toBe(false);
+            });
+
+            it('moves focus to the header when the item opens', () => {
+                openPanel();
+
+                expect(document.activeElement).toBe(header());
+            });
+
+            it.each(['Enter', ' '])('closes on %j and returns focus to the item', (key) => {
+                openPanel();
+
+                const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+                header().dispatchEvent(event);
+                fixture.detectChanges();
+
+                expect(event.defaultPrevented).toBe(true);
+                expect(host.open()).toBe(false);
+                expect(document.activeElement).toBe(getNavArrow(fixture));
+            });
+
+            it('closes when the header is clicked anywhere and returns focus to the item', () => {
+                openPanel();
+
+                header().querySelector<HTMLElement>('.fd-side-panel__content-panel-title')?.click();
+                fixture.detectChanges();
+
+                expect(host.open()).toBe(false);
+                expect(document.activeElement).toBe(getNavArrow(fixture));
+            });
+
+            it('is a plain header on desktop', () => {
+                host.mobile.set(false);
+                fixture.detectChanges();
+                openPanel();
+
+                expect(header().hasAttribute('role')).toBe(false);
+                expect(header().hasAttribute('tabindex')).toBe(false);
+            });
+        });
+
+        it('keeps the single-action close button after the title on desktop', () => {
+            host.mobile.set(false);
+            fixture.detectChanges();
+            getNavArrow(fixture).click();
+            fixture.detectChanges();
+
+            const header: HTMLElement = fixture.nativeElement.querySelector('.fd-side-panel__content-panel-header');
+            const children = Array.from(header.children).map((el) => el.className);
+            const closeIndex = children.findIndex((c) => c.includes('fd-side-panel__content-panel-close'));
+            const titleIndex = children.findIndex((c) => c.includes('fd-side-panel__content-panel-title'));
+            expect(header.querySelectorAll('.fd-side-panel__content-panel-close').length).toBe(1);
+            expect(closeIndex).toBeGreaterThan(titleIndex);
+        });
+
+        it('closes the single-action mobile panel on Escape and refocuses the nav arrow', () => {
+            getNavArrow(fixture).click();
+            fixture.detectChanges();
+            expect(host.open()).toBe(true);
+
+            hostEl().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+            fixture.detectChanges();
+
+            expect(host.open()).toBe(false);
+            expect(document.activeElement).toBe(getNavArrow(fixture));
+        });
+
+        it('keeps the desktop side arrows for a single item when not mobile', () => {
+            host.mobile.set(false);
+            fixture.detectChanges();
+
+            expect(getNavArrow(fixture).querySelector('fd-icon')?.classList).toContain('sap-icon--slim-arrow-left');
+            expect(getNavArrow(fixture).getAttribute('aria-label')).toBe(panelInstance().navArrowExpandLabel());
+            expect(
+                fixture.nativeElement.querySelector('.fd-side-panel__nav-container .fd-side-panel__action-label')
+            ).toBeNull();
+        });
+
+        it('keeps the label outside the nav arrow button on desktop in expanded mode', () => {
+            host.mobile.set(false);
+            host.mode.set('expanded');
+            fixture.detectChanges();
+
+            const label = fixture.nativeElement.querySelector(
+                '.fd-side-panel__nav-container .fd-side-panel__action-label'
+            );
+            expect(label?.textContent?.trim()).toBe('One');
+            expect(getNavArrow(fixture).contains(label)).toBe(false);
+            expect(getNavArrow(fixture).getAttribute('aria-label')).not.toBeNull();
+        });
+    });
+
+    describe('horizontal keyboard navigation', () => {
+        const press = (key: string): KeyboardEvent => {
+            const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+            getToolbar(fixture).dispatchEvent(event);
+            fixture.detectChanges();
+            return event;
+        };
+
+        beforeEach(() => {
+            host.mobile.set(true);
+            fixture.detectChanges();
+            getOptions(fixture)[0].focus();
+        });
+
+        it('moves focus with ArrowRight/ArrowLeft in mobile', () => {
+            const [first, second] = getOptions(fixture);
+
+            press('ArrowRight');
+            expect(document.activeElement).toBe(second);
+            expect(second.getAttribute('tabindex')).toBe('0');
+            expect(first.getAttribute('tabindex')).toBe('-1');
+
+            press('ArrowLeft');
+            expect(document.activeElement).toBe(first);
+            expect(first.getAttribute('tabindex')).toBe('0');
+            expect(second.getAttribute('tabindex')).toBe('-1');
+        });
+
+        it('does not handle Ctrl/Cmd/Alt+Arrow in mobile, leaving them to the host shortcut', () => {
+            const [first] = getOptions(fixture);
+
+            for (const modifier of ['ctrlKey', 'metaKey', 'altKey']) {
+                for (const key of ['ArrowRight', 'ArrowLeft']) {
+                    const event = new KeyboardEvent('keydown', {
+                        key,
+                        [modifier]: true,
+                        bubbles: true,
+                        cancelable: true
+                    });
+                    getToolbar(fixture).dispatchEvent(event);
+                    fixture.detectChanges();
+                    expect(event.defaultPrevented).toBe(false);
+                    expect(document.activeElement).toBe(first);
+                    expect(first.getAttribute('tabindex')).toBe('0');
+                }
+            }
+        });
+
+        it('ignores ArrowDown and ArrowUp in mobile', () => {
+            const [first] = getOptions(fixture);
+
+            expect(press('ArrowDown').defaultPrevented).toBe(false);
+            expect(document.activeElement).toBe(first);
+            expect(press('ArrowUp').defaultPrevented).toBe(false);
+            expect(document.activeElement).toBe(first);
+        });
+    });
+
+    describe('hide labels on scroll', () => {
+        const LABELS_HIDDEN = 'fd-side-panel--labels-hidden';
+        const main = (): HTMLElement => fixture.nativeElement.querySelector('.fd-side-panel__main-container');
+        // jsdom has no layout, but `scrollTop` is a writable own property, so it stands in for a tall page.
+        const scrollTo = (top: number): void => {
+            main().scrollTop = top;
+            main().dispatchEvent(new Event('scroll'));
+        };
+        const scrollAndDecide = (top: number): void => {
+            scrollTo(top);
+            jest.advanceTimersByTime(100);
+            fixture.detectChanges();
+        };
+
+        beforeEach(() => {
+            jest.useFakeTimers();
+            host.mobile.set(true);
+            fixture.detectChanges();
+        });
+
+        afterEach(() => {
+            jest.useRealTimers();
+        });
+
+        it('hides labels when main content scrolls down in mobile', () => {
+            scrollAndDecide(0);
+            expect(hostEl().classList).not.toContain(LABELS_HIDDEN);
+
+            scrollAndDecide(200);
+            expect(hostEl().classList).toContain(LABELS_HIDDEN);
+        });
+
+        it('shows labels when main content scrolls up in mobile', () => {
+            scrollAndDecide(200);
+            expect(hostEl().classList).toContain(LABELS_HIDDEN);
+
+            scrollAndDecide(100);
+            expect(hostEl().classList).not.toContain(LABELS_HIDDEN);
+        });
+
+        it('shows labels at scroll top even after overscroll', () => {
+            scrollAndDecide(200);
+            expect(hostEl().classList).toContain(LABELS_HIDDEN);
+
+            scrollAndDecide(-20);
+            expect(hostEl().classList).not.toContain(LABELS_HIDDEN);
+        });
+
+        describe('at the end of the content', () => {
+            // jsdom has no layout: define the scroll geometry so `scrollTop` 900 is the very end.
+            beforeEach(() => {
+                Object.defineProperty(main(), 'scrollHeight', { configurable: true, value: 1000 });
+                Object.defineProperty(main(), 'clientHeight', { configurable: true, value: 100 });
+            });
+
+            it('keeps the labels hidden when the scroll position is clamped at the end', () => {
+                scrollAndDecide(900);
+                expect(hostEl().classList).toContain(LABELS_HIDDEN);
+
+                // The shorter bar enlarges the scroll container, so the browser clamps back to the new end.
+                Object.defineProperty(main(), 'clientHeight', { configurable: true, value: 132 });
+                scrollAndDecide(868);
+                expect(hostEl().classList).toContain(LABELS_HIDDEN);
+            });
+
+            it('ignores the scroll position change caused by the panel opening and closing', () => {
+                scrollAndDecide(500);
+                expect(hostEl().classList).toContain(LABELS_HIDDEN);
+
+                // Open then close: the labels are shown again, and while the layout settles the browser moves
+                // the position down. That is layout, not the user scrolling down.
+                host.open.set(true);
+                fixture.detectChanges();
+                host.open.set(false);
+                fixture.detectChanges();
+                expect(hostEl().classList).not.toContain(LABELS_HIDDEN);
+
+                scrollAndDecide(900);
+                expect(hostEl().classList).not.toContain(LABELS_HIDDEN);
+
+                // Once settled, scrolling down is the user's again.
+                jest.advanceTimersByTime(300);
+                scrollAndDecide(950);
+                expect(hostEl().classList).toContain(LABELS_HIDDEN);
+            });
+
+            it('shows the labels when the user scrolls up away from the end', () => {
+                scrollAndDecide(900);
+                expect(hostEl().classList).toContain(LABELS_HIDDEN);
+
+                scrollAndDecide(700);
+                expect(hostEl().classList).not.toContain(LABELS_HIDDEN);
+            });
+        });
+
+        it('decides at most once per 100 ms', () => {
+            scrollAndDecide(200);
+            expect(hostEl().classList).toContain(LABELS_HIDDEN);
+
+            // First event (up → show) schedules the decision; the second (down) lands in the pending window.
+            scrollTo(100);
+            jest.advanceTimersByTime(50);
+            scrollTo(300);
+            jest.advanceTimersByTime(49);
+            fixture.detectChanges();
+            expect(hostEl().classList).toContain(LABELS_HIDDEN);
+
+            jest.advanceTimersByTime(1);
+            fixture.detectChanges();
+            // Decided once, from the first event's position (100 < 200 → show).
+            expect(hostEl().classList).not.toContain(LABELS_HIDDEN);
+
+            // The ignored second event (300 > 100 → hide) must not have queued its own timer.
+            jest.advanceTimersByTime(100);
+            fixture.detectChanges();
+            expect(hostEl().classList).not.toContain(LABELS_HIDDEN);
+        });
+
+        it('clears the pending decision when leaving mobile before it fires', () => {
+            // Scrolling down schedules a "hide" decision. Leave mobile before it fires, then come back:
+            // a decision that was not cleared would fire now and hide the labels.
+            scrollTo(200);
+            host.mobile.set(false);
+            fixture.detectChanges();
+            host.mobile.set(true);
+            fixture.detectChanges();
+
+            jest.advanceTimersByTime(100);
+            fixture.detectChanges();
+            expect(hostEl().classList).not.toContain(LABELS_HIDDEN);
+        });
+
+        it('does not hide labels for a single item or on desktop', () => {
+            host.items.set(mobileItems(1));
+            fixture.detectChanges();
+            scrollAndDecide(200);
+            expect(hostEl().classList).not.toContain(LABELS_HIDDEN);
+
+            host.items.set(mobileItems(4));
+            host.mobile.set(false);
+            fixture.detectChanges();
+            main().scrollTop = 0;
+            scrollAndDecide(300);
+            expect(hostEl().classList).not.toContain(LABELS_HIDDEN);
+        });
+
+        it('shows labels again when content opens', () => {
+            scrollAndDecide(200);
+            expect(hostEl().classList).toContain(LABELS_HIDDEN);
+
+            getOptions(fixture)[0].click();
+            fixture.detectChanges();
+            expect(host.open()).toBe(true);
+            expect(hostEl().classList).not.toContain(LABELS_HIDDEN);
+
+            // Closing it again keeps the labels shown: the hidden state was reset, not just masked.
+            host.open.set(false);
+            fixture.detectChanges();
+            expect(hostEl().classList).not.toContain(LABELS_HIDDEN);
+        });
+
+        it('removes the scroll listener when leaving mobile', () => {
+            scrollAndDecide(200);
+            expect(hostEl().classList).toContain(LABELS_HIDDEN);
+
+            host.mobile.set(false);
+            fixture.detectChanges();
+
+            // A scroll on desktop must not reach the old listener: come back to mobile before its
+            // decision would fire, so a leaked listener would hide the labels.
+            scrollTo(400);
+            host.mobile.set(true);
+            fixture.detectChanges();
+            jest.advanceTimersByTime(100);
+            fixture.detectChanges();
+            expect(hostEl().classList).not.toContain(LABELS_HIDDEN);
+        });
+    });
+});
+
+describe('SidePanelComponent — mobile RTL', () => {
+    it('mirrors arrow keys in RTL mobile', () => {
+        TestBed.configureTestingModule({
+            imports: [MobileTestHostComponent],
+            providers: [{ provide: RtlService, useValue: { rtl: signal(true) } }]
+        });
+        const fixture = TestBed.createComponent(MobileTestHostComponent);
+        fixture.componentInstance.mobile.set(true);
+        fixture.detectChanges();
+        const [first, second] = getOptions(fixture);
+        first.focus();
+
+        getToolbar(fixture).dispatchEvent(
+            new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true })
+        );
+        fixture.detectChanges();
+        expect(document.activeElement).toBe(second);
+        expect(second.getAttribute('tabindex')).toBe('0');
+
+        getToolbar(fixture).dispatchEvent(
+            new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true })
+        );
+        fixture.detectChanges();
+        expect(document.activeElement).toBe(first);
+    });
+});
+
+@Component({
+    template: `
+        <div class="test-container">
+            <fd-side-panel [mobile]="mobile()" [mobileBreakpoint]="breakpoint()">
+                <fd-side-panel-main>Main</fd-side-panel-main>
+                <fd-side-panel-item id="item-1" icon="filter" label="One">
+                    <ng-template fdSidePanelContent>One content</ng-template>
+                </fd-side-panel-item>
+                <fd-side-panel-item id="item-2" icon="sort" label="Two">
+                    <ng-template fdSidePanelContent>Two content</ng-template>
+                </fd-side-panel-item>
+            </fd-side-panel>
+        </div>
+    `,
+    imports: [SidePanelComponent, SidePanelMainComponent, SidePanelItemComponent, SidePanelContentDirective]
+})
+class BreakpointTestHostComponent {
+    readonly mobile = signal(false);
+    readonly breakpoint = signal<number | string>(600);
+}
+
+/**
+ * jsdom has no layout and no ResizeObserver: stub the container's `clientWidth` and install a
+ * ResizeObserver whose callbacks run when the test "resizes" the container.
+ */
+function mockContainerWidth(initialWidth: number): { resize: (width: number) => void; restore: () => void } {
+    let width = initialWidth;
+    const callbacks: ResizeObserverCallback[] = [];
+    const original = (globalThis as { ResizeObserver?: typeof ResizeObserver }).ResizeObserver;
+    (globalThis as { ResizeObserver?: unknown }).ResizeObserver = class {
+        constructor(callback: ResizeObserverCallback) {
+            callbacks.push(callback);
+        }
+        observe(): void {}
+        unobserve(): void {}
+        disconnect(): void {}
+    };
+    const widthSpy = jest.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(function (
+        this: HTMLElement
+    ) {
+        return this.classList.contains('test-container') ? width : 0;
+    });
+    return {
+        resize: (next: number) => {
+            width = next;
+            callbacks.forEach((callback) => callback([], {} as ResizeObserver));
+        },
+        restore: () => {
+            widthSpy.mockRestore();
+            (globalThis as { ResizeObserver?: unknown }).ResizeObserver = original;
+        }
+    };
+}
+
+describe('SidePanelComponent — automatic mobile breakpoint', () => {
+    let fixture: ComponentFixture<BreakpointTestHostComponent>;
+    let host: BreakpointTestHostComponent;
+    let container: ReturnType<typeof mockContainerWidth>;
+
+    const panelEl = (): HTMLElement => fixture.nativeElement.querySelector('fd-side-panel');
+    const isMobile = (): boolean => panelEl().classList.contains('fd-side-panel--mobile');
+    const resize = (width: number): void => {
+        container.resize(width);
+        fixture.detectChanges();
+    };
+
+    const create = (initialWidth: number): void => {
+        container = mockContainerWidth(initialWidth);
+        TestBed.configureTestingModule({ imports: [BreakpointTestHostComponent] });
+        fixture = TestBed.createComponent(BreakpointTestHostComponent);
+        host = fixture.componentInstance;
+        fixture.detectChanges();
+        // The container is measured after the first render; the app renders that change in the same tick,
+        // the test fixture needs a second pass.
+        fixture.detectChanges();
+    };
+
+    afterEach(() => container.restore());
+
+    it('uses the desktop layout at and above the default 600px breakpoint', () => {
+        create(1024);
+        expect(isMobile()).toBe(false);
+        resize(600);
+        expect(isMobile()).toBe(false);
+    });
+
+    it('switches to the mobile layout below 600px and back when the container widens', () => {
+        create(1024);
+        resize(599);
+        expect(isMobile()).toBe(true);
+        expect(fixture.nativeElement.querySelector('ul[role=menubar]')?.getAttribute('aria-orientation')).toBe(
+            'horizontal'
+        );
+
+        resize(800);
+        expect(isMobile()).toBe(false);
+    });
+
+    it('starts in the mobile layout when the container is already narrow', () => {
+        create(400);
+        expect(isMobile()).toBe(true);
+    });
+
+    it('keeps the desktop layout while the container has no width (hidden or not measured)', () => {
+        create(0);
+        expect(isMobile()).toBe(false);
+    });
+
+    it('honours a custom breakpoint, also given as a string', () => {
+        create(1024);
+        host.breakpoint.set('1000');
+        resize(900);
+        expect(isMobile()).toBe(true);
+    });
+
+    it('never switches automatically when the breakpoint is 0', () => {
+        create(1024);
+        host.breakpoint.set(0);
+        resize(320);
+        expect(isMobile()).toBe(false);
+    });
+
+    it('stays mobile at any width when mobile is forced', () => {
+        create(1024);
+        host.mobile.set(true);
+        resize(1920);
+        expect(isMobile()).toBe(true);
+    });
+
+    it('keeps the open item open when the container crosses the breakpoint', () => {
+        create(1024);
+        fixture.nativeElement.querySelectorAll('li[role=menuitem]')[1].click();
+        fixture.detectChanges();
+        expect(fixture.nativeElement.querySelector('.fd-side-panel__content-panel')).not.toBeNull();
+
+        resize(400);
+        expect(isMobile()).toBe(true);
+        expect(fixture.nativeElement.querySelector('.fd-side-panel__content-panel-title')?.textContent?.trim()).toBe(
+            'Two'
+        );
+    });
+});
+
+describe('SidePanelComponent — server rendering', () => {
+    const serverMode = globalThis as { ngServerMode?: boolean };
+    let container: ReturnType<typeof mockContainerWidth>;
+
+    afterEach(() => {
+        delete serverMode.ngServerMode;
+        container.restore();
+    });
+
+    it('renders the desktop layout without measuring the container', () => {
+        // A container narrow enough to switch a browser to mobile; on the server it is never measured.
+        container = mockContainerWidth(300);
+        serverMode.ngServerMode = true;
+        TestBed.configureTestingModule({ imports: [BreakpointTestHostComponent] });
+        const fixture = TestBed.createComponent(BreakpointTestHostComponent);
+        fixture.detectChanges();
+        fixture.detectChanges();
+
+        expect(fixture.nativeElement.querySelector('fd-side-panel').classList).not.toContain('fd-side-panel--mobile');
     });
 });
 
