@@ -1,6 +1,6 @@
 <div
     class="fd-shellbar"
-    [class]="'fd-shellbar--' + _currentSize + _getSideNavClass()"
+    [class]="'fd-shellbar--' + renderedSize + _getSideNavClass()"
     [class.fd-shellbar--side-nav]="showNavigationButton === true"
     [class.fd-shellbar--has-context-area]="contextAreas().length > 0"
     #shellbar
@@ -71,7 +71,7 @@
             </div>
             @if (_hideAllComponents) {
                 <div class="fd-shellbar__action fd-shellbar__action--mobile fd-shellbar__action--shrink">
-                    <button class="fd-button fd-button--transparent" (click)="_closeMobileSearch()">
+                    <button class="fd-button fd-button--transparent" (click)="_closeMobileSearch(true)">
                         {{ ('coreShellbar.cancel' | fdTranslate)() }}
                     </button>
                 </div>
