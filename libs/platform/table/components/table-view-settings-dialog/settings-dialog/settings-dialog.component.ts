@@ -243,6 +243,7 @@ export class SettingsDialogComponent implements Resettable {
             this.sortingData.set({
                 columns: current.columns,
                 allowDisablingSorting: current.allowDisablingSorting,
+                simpleSort: current.simpleSort,
                 sortBy: initialSortBy
             });
         }

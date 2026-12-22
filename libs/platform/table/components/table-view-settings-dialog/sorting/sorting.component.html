@@ -1,75 +1,135 @@
 <fieldset>
-    <ul fd-list>
-        @for (criteria of sortCriteriaList(); track $index; let rowIndex = $index) {
-            @if (rowVisibility()[rowIndex]) {
-                <li fd-list-item class="fdp-sorting__row">
-                    <div class="fd-margin-end--sm">
-                        <fd-combobox
-                            #sortCombobox
-                            [dropdownValues]="availableColumnsPerRow()[rowIndex]"
-                            [displayFn]="displayColumn"
-                            [placeholder]="('platformTable.sortDialogSortByHeader' | fdTranslate)()"
-                            [state]="rowStates()[rowIndex]"
-                            [ngModel]="selectedColumnsPerRow()[rowIndex]"
-                            (ngModelChange)="_sortFieldChangeForRow(rowIndex, $event)"
-                        >
-                        </fd-combobox>
-                    </div>
+    @if (simpleSort()) {
+        <!-- Simple single-column sorting mode (radio buttons) -->
+        <ul fd-list>
+            <!-- Sort Order Radio Buttons -->
+            <li fd-list-group-header>
+                <span fd-list-title>{{ ('platformTable.sortDialogSortOrderHeader' | fdTranslate)() }}</span>
+            </li>
+            <li fd-list-item>
+                <fd-radio-button
+                    name="sort-order-simple"
+                    value="asc"
+                    [ngModel]="direction()"
+                    (ngModelChange)="_simpleSortDirectionChange($event)"
+                >
+                    {{ ('platformTable.sortDialogSortOrderAsc' | fdTranslate)() }}
+                </fd-radio-button>
+            </li>
+            <li fd-list-item>
+                <fd-radio-button
+                    name="sort-order-simple"
+                    value="desc"
+                    [ngModel]="direction()"
+                    (ngModelChange)="_simpleSortDirectionChange($event)"
+                >
+                    {{ ('platformTable.sortDialogSortOrderDesc' | fdTranslate)() }}
+                </fd-radio-button>
+            </li>
 
-                    <div class="fd-margin-end--sm">
-                        <fd-segmented-button
-                            [name]="'sort-order-' + rowIndex"
-                            [ngModel]="directionsPerRow()[rowIndex]"
-                            (ngModelChange)="_sortDirectionChangeForRow(rowIndex, $event)"
-                        >
-                            <button
-                                fd-button
-                                glyph="sort-ascending"
-                                [attr.title]="('platformTable.sortDialogSortOrderAsc' | fdTranslate)()"
-                                value="asc"
-                            ></button>
-                            <button
-                                fd-button
-                                glyph="sort-descending"
-                                [attr.title]="('platformTable.sortDialogSortOrderDesc' | fdTranslate)()"
-                                value="desc"
-                            ></button>
-                        </fd-segmented-button>
-                    </div>
-
-                    @if (directionsPerRow()[rowIndex] === 'asc') {
-                        <span fd-list-title>{{ ('platformTable.sortDialogSortOrderAsc' | fdTranslate)() }}</span>
-                    }
-
-                    @if (directionsPerRow()[rowIndex] === 'desc') {
-                        <span fd-list-title>{{ ('platformTable.sortDialogSortOrderDesc' | fdTranslate)() }}</span>
-                    }
-
-                    <span fd-list-secondary class="fdp-sorting__actions">
-                        <button
-                            fd-button
-                            glyph="slim-arrow-up"
-                            [attr.title]="('platformTable.sortDialogMoveUp' | fdTranslate)()"
-                            [disabled]="!canMoveUpPerRow()[rowIndex]"
-                            (click)="moveUp(rowIndex)"
-                        ></button>
-                        <button
-                            fd-button
-                            glyph="slim-arrow-down"
-                            [attr.title]="('platformTable.sortDialogMoveDown' | fdTranslate)()"
-                            [disabled]="!canMoveDownPerRow()[rowIndex]"
-                            (click)="moveDown(rowIndex)"
-                        ></button>
-                        <button
-                            fd-button
-                            glyph="decline"
-                            [attr.title]="('platformTable.sortDialogDelete' | fdTranslate)()"
-                            [disabled]="!canDeletePerRow()[rowIndex]"
-                            (click)="deleteRow(rowIndex)"
-                        ></button>
-                    </span>
+            <!-- Sort Property Radio Buttons -->
+            <li fd-list-group-header>
+                <span fd-list-title>{{ ('platformTable.sortDialogSortByHeader' | fdTranslate)() }}</span>
+            </li>
+            @if (allowDisablingSorting()) {
+                <li fd-list-item>
+                    <fd-radio-button
+                        name="sort-column-simple"
+                        [value]="NOT_SORTED_OPTION_VALUE"
+                        [ngModel]="firstSortingField()"
+                        (ngModelChange)="_simpleSortFieldChange($event)"
+                    >
+                        {{ ('platformTable.sortDialogNotSortedLabel' | fdTranslate)() }}
+                    </fd-radio-button>
                 </li>
             }
-        }
-    </ul>
+            @for (column of columns(); track column.key) {
+                <li fd-list-item>
+                    <fd-radio-button
+                        name="sort-column-simple"
+                        [value]="column.key"
+                        [ngModel]="firstSortingField()"
+                        (ngModelChange)="_simpleSortFieldChange($event)"
+                    >
+                        {{ column.label }}
+                    </fd-radio-button>
+                </li>
+            }
+        </ul>
+    } @else {
+        <!-- Multi-column sorting mode -->
+        <ul fd-list>
+            @for (criteria of sortCriteriaList(); track $index; let rowIndex = $index) {
+                @if (rowVisibility()[rowIndex]) {
+                    <li fd-list-item class="fdp-sorting__row">
+                        <div class="fd-margin-end--sm">
+                            <fd-combobox
+                                #sortCombobox
+                                [dropdownValues]="availableColumnsPerRow()[rowIndex]"
+                                [displayFn]="displayColumn"
+                                [placeholder]="('platformTable.sortDialogSortByHeader' | fdTranslate)()"
+                                [state]="rowStates()[rowIndex]"
+                                [ngModel]="selectedColumnsPerRow()[rowIndex]"
+                                (ngModelChange)="_sortFieldChangeForRow(rowIndex, $event)"
+                            >
+                            </fd-combobox>
+                        </div>
+
+                        <div class="fd-margin-end--sm">
+                            <fd-segmented-button
+                                [name]="'sort-order-' + rowIndex"
+                                [ngModel]="directionsPerRow()[rowIndex]"
+                                (ngModelChange)="_sortDirectionChangeForRow(rowIndex, $event)"
+                            >
+                                <button
+                                    fd-button
+                                    glyph="sort-ascending"
+                                    [attr.title]="('platformTable.sortDialogSortOrderAsc' | fdTranslate)()"
+                                    value="asc"
+                                ></button>
+                                <button
+                                    fd-button
+                                    glyph="sort-descending"
+                                    [attr.title]="('platformTable.sortDialogSortOrderDesc' | fdTranslate)()"
+                                    value="desc"
+                                ></button>
+                            </fd-segmented-button>
+                        </div>
+
+                        @if (directionsPerRow()[rowIndex] === 'asc') {
+                            <span fd-list-title>{{ ('platformTable.sortDialogSortOrderAsc' | fdTranslate)() }}</span>
+                        }
+
+                        @if (directionsPerRow()[rowIndex] === 'desc') {
+                            <span fd-list-title>{{ ('platformTable.sortDialogSortOrderDesc' | fdTranslate)() }}</span>
+                        }
+
+                        <span fd-list-secondary class="fdp-sorting__actions">
+                            <button
+                                fd-button
+                                glyph="slim-arrow-up"
+                                [attr.title]="('platformTable.sortDialogMoveUp' | fdTranslate)()"
+                                [disabled]="!canMoveUpPerRow()[rowIndex]"
+                                (click)="moveUp(rowIndex)"
+                            ></button>
+                            <button
+                                fd-button
+                                glyph="slim-arrow-down"
+                                [attr.title]="('platformTable.sortDialogMoveDown' | fdTranslate)()"
+                                [disabled]="!canMoveDownPerRow()[rowIndex]"
+                                (click)="moveDown(rowIndex)"
+                            ></button>
+                            <button
+                                fd-button
+                                glyph="decline"
+                                [attr.title]="('platformTable.sortDialogDelete' | fdTranslate)()"
+                                [disabled]="!canDeletePerRow()[rowIndex]"
+                                (click)="deleteRow(rowIndex)"
+                            ></button>
+                        </span>
+                    </li>
+                }
+            }
+        </ul>
+    }
 </fieldset>
