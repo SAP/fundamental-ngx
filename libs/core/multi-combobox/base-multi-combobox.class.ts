@@ -661,6 +661,7 @@ export abstract class BaseMultiCombobox<T = any> {
         this._fetchInitialData();
 
         this._subscribeToDsEvents();
+        this._destroyRef.onDestroy(() => this._dsSubscription?.unsubscribe());
 
         this.dataSourceDirective.dataSourceChanged.pipe(takeUntilDestroyed(this._destroyRef)).subscribe(() => {
             this._dataSourceChanged = true;

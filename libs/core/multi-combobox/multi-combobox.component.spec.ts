@@ -262,6 +262,16 @@ describe('MultiComboBox component', () => {
         expect(unpauseFocusTrapSpy).toHaveBeenCalled();
     });
 
+    it('should stop forwarding data source events once the component is destroyed', () => {
+        const provider = component.dataSourceDirective.dataSourceProvider;
+        const dataRequestedSpy = jest.spyOn(component.dataRequested, 'emit');
+
+        fixture.destroy();
+        provider?.match(new Map([['query', '*']]));
+
+        expect(dataRequestedSpy).not.toHaveBeenCalled();
+    });
+
     describe('search after dataSource change', () => {
         const newDataSource = [
             { name: 'Red', type: 'Color' },
