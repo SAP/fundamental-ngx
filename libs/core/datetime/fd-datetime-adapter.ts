@@ -304,10 +304,15 @@ export class FdDatetimeAdapter extends DatetimeAdapter<FdDate> {
         if (value instanceof FdDate) {
             return this.clone(value);
         }
-        /**
-         * We have no way using the native JS Date to set the parse format or locale,
-         * so we ignore these parameters.
-         */
+        // Numeric dates have to be read in the order of the current locale. Date.parse() ignores the locale:
+        // it reads "03/04/2026" as March 4, and "2026-04-03" as UTC midnight.
+        if (typeof value === 'string') {
+            const localeDate = this._parseDateString(value) ?? this._parseDateTimeString(value);
+            if (localeDate) {
+                return this._createFdDateFromDateInstance(localeDate);
+            }
+        }
+
         let date = new Date(Date.parse(value));
         if (typeof value === 'number') {
             date = new Date(value);
@@ -323,14 +328,6 @@ export class FdDatetimeAdapter extends DatetimeAdapter<FdDate> {
             parseFormat.hour
         ) {
             date = this._parseTimeString(value);
-        }
-
-        // Fallback: try locale-aware date parsing when Date.parse() fails
-        if (Number.isNaN(date.valueOf()) && typeof value === 'string') {
-            const parsed = this._parseDateString(value) ?? this._parseDateTimeString(value);
-            if (parsed) {
-                date = parsed;
-            }
         }
 
         return this._createFdDateFromDateInstance(date);
