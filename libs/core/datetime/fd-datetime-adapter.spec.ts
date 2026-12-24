@@ -1074,16 +1074,8 @@ describe('FdDatetimeAdapter', () => {
 
     // Group 14: Date Parsing (locale-aware fallback)
     describe('date parsing', () => {
-        it('should parse ISO-style date via Date.parse (note: UTC interpretation)', () => {
-            // Date.parse("2026-03-12") interprets as UTC midnight.
-            // The adapter converts via local time, so the day may shift by ±1.
-            const result = adapter.parse('2026-03-12');
-            expect(result).not.toBeNull();
-            expect(result!.year).toBe(2026);
-            expect(result!.month).toBe(3);
-            expect(result!.day).toBeGreaterThanOrEqual(11);
-            expect(result!.day).toBeLessThanOrEqual(12);
-            expect(result!.isDateValid()).toBe(true);
+        it('should parse ISO-style date as the same calendar day in any timezone', () => {
+            expect(adapter.parse('2026-03-12')).toEqual(new FdDate(2026, 3, 12));
         });
 
         it('should parse US-style "1/15/2026" (en-US)', () => {
@@ -1095,9 +1087,7 @@ describe('FdDatetimeAdapter', () => {
             expect(result!.day).toBe(15);
         });
 
-        it('should parse European dot "31.03.2026" as day-first (de-DE) via fallback', () => {
-            // Date.parse fails for "31.03.2026" because 31 is not a valid month
-            // so the locale-aware fallback kicks in and uses de-DE day-first ordering
+        it('should parse European dot "31.03.2026" as day-first (de-DE)', () => {
             adapter.setLocale('de-DE');
             const result = adapter.parse('31.03.2026');
             expect(result).not.toBeNull();
@@ -1106,9 +1096,7 @@ describe('FdDatetimeAdapter', () => {
             expect(result!.day).toBe(31);
         });
 
-        it('should parse UK slash "15/03/2026" as day-first (en-GB) via fallback', () => {
-            // Date.parse fails for "15/03/2026" because 15 is not a valid month
-            // so the locale-aware fallback kicks in and uses en-GB day-first ordering
+        it('should parse UK slash "15/03/2026" as day-first (en-GB)', () => {
             adapter.setLocale('en-GB');
             const result = adapter.parse('15/03/2026');
             expect(result).not.toBeNull();
@@ -1126,34 +1114,53 @@ describe('FdDatetimeAdapter', () => {
             expect(result!.day).toBe(12);
         });
 
-        it('should reject overflow dates like Feb 30 via fallback', () => {
-            // "30/02/2026" — Date.parse fails (30 not a valid month),
-            // fallback tries day=30 month=2, detects overflow, returns null,
-            // so _createFdDateFromDateInstance gets NaN → invalid FdDate
+        it('should reject overflow dates like Feb 30', () => {
+            // "30/02/2026" — locale-aware parsing tries day=30 month=2, detects overflow, returns null,
+            // then Date.parse fails (30 not a valid month) → invalid FdDate
             adapter.setLocale('en-GB');
             const result = adapter.parse('30/02/2026');
             expect(result).not.toBeNull();
             expect(result!.isDateValid()).toBe(false);
         });
 
-        it('should reject ambiguous two-digit years via fallback', () => {
-            // "31/03/26" — Date.parse fails (31 not a valid month),
-            // fallback sees two-digit year and rejects it
+        it('should reject ambiguous two-digit years', () => {
+            // "31/03/26" — locale-aware parsing rejects the two-digit year,
+            // then Date.parse fails (31 not a valid month)
             adapter.setLocale('en-GB');
             const result = adapter.parse('31/03/26');
             expect(result).not.toBeNull();
             expect(result!.isDateValid()).toBe(false);
         });
 
-        it('should parse single-digit day and month via fallback', () => {
-            // "15/3/2026" — Date.parse fails (15 not a valid month),
-            // fallback uses en-GB day-first: day=15, month=3
+        it('should parse single-digit day and month', () => {
             adapter.setLocale('en-GB');
             const result = adapter.parse('15/3/2026');
             expect(result).not.toBeNull();
             expect(result!.year).toBe(2026);
             expect(result!.month).toBe(3);
             expect(result!.day).toBe(15);
+        });
+
+        for (const [locale, value] of [
+            ['en-GB', '03/04/2026'],
+            ['fr', '03/04/2026'],
+            ['de', '3.4.2026'],
+            ['nl', '3-4-2026']
+        ]) {
+            it(`should parse "${value}" as 3 April in the day-first locale ${locale}`, () => {
+                adapter.setLocale(locale);
+                expect(adapter.parse(value)).toEqual(new FdDate(2026, 4, 3));
+            });
+        }
+
+        it('should parse "03/04/2026" as March 4 in en-US', () => {
+            adapter.setLocale('en-US');
+            expect(adapter.parse('03/04/2026')).toEqual(new FdDate(2026, 3, 4));
+        });
+
+        it('should parse a date with time as day-first in a day-first locale', () => {
+            adapter.setLocale('en-GB');
+            expect(adapter.parse('03/04/2026, 16:33')).toEqual(new FdDate(2026, 4, 3, 16, 33, 0));
         });
     });
 });
@@ -1285,6 +1292,14 @@ describe('FdDatetimeAdapter — M-4 round-trip regression (PR #14016)', () => {
             const reparsed = adapter.parse(formatted, dateTimeInput);
             expect(adapter.isValid(reparsed)).toBe(true, `parse("${formatted}") returned invalid FdDate`);
             expect(adapter.format(reparsed!, dateTimeInput)).toBe(formatted);
+        });
+    }
+
+    for (const locale of ['en', 'en-GB', 'fr', 'de']) {
+        it(`round-trips a day that could also be a month — ${locale} locale`, () => {
+            adapter.setLocale(locale);
+            const date = new FdDate(2026, 4, 3, 16, 33, 0);
+            expect(adapter.parse(adapter.format(date, dateTimeInput), dateTimeInput)).toEqual(date);
         });
     }
 
