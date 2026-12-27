@@ -3,7 +3,15 @@ import { ComponentFixture, inject, TestBed, waitForAsync } from '@angular/core/t
 import { By } from '@angular/platform-browser';
 
 import { INVALID_DATE_ERROR } from '@fundamental-ngx/cdk/utils';
-import { DATE_TIME_FORMATS, DateTimeFormats, FdDate, FdDatetimeModule } from '@fundamental-ngx/core/datetime';
+import {
+    DATE_TIME_FORMATS,
+    DatetimeAdapter,
+    DateTimeFormats,
+    FD_DATETIME_FORMATS,
+    FdDate,
+    FdDatetimeAdapter,
+    FdDatetimeModule
+} from '@fundamental-ngx/core/datetime';
 import { runValueAccessorTests } from 'ngx-cva-test-suite';
 import { DatetimePickerComponent } from './datetime-picker.component';
 import { DatetimePickerModule } from './datetime-picker.module';
@@ -24,7 +32,14 @@ describe('DatetimePickerComponent', () => {
 
     beforeEach(waitForAsync(() => {
         TestBed.configureTestingModule({
-            imports: [DatetimePickerModule, FdDatetimeModule]
+            imports: [DatetimePickerModule, FdDatetimeModule],
+            providers: [
+                {
+                    provide: DATE_TIME_FORMATS,
+                    // Keep display-format edits in other tests from leaking into picker input regressions.
+                    useFactory: () => ({ ...FD_DATETIME_FORMATS, display: { ...FD_DATETIME_FORMATS.display } })
+                }
+            ]
         }).compileComponents();
     }));
 
@@ -257,6 +272,61 @@ describe('DatetimePickerComponent', () => {
         const showSpy = jest.spyOn((<any>component)._popoverFormMessage, 'show');
         component.closePopover();
         expect(showSpy).toHaveBeenCalled();
+    });
+
+    describe('day-first locale input', () => {
+        beforeEach(() => {
+            const adapter = TestBed.inject(DatetimeAdapter) as FdDatetimeAdapter;
+            adapter.setLocale('en-GB');
+        });
+
+        it.each([false, true])('should select 3 April with processInputOnBlur=%s', async (processInputOnBlur) => {
+            const initialDate = new FdDate(2026, 1, 15, 9, 10);
+            const expectedDate = new FdDate(2026, 4, 3, 14, 35);
+            component.processInputOnBlur = processInputOnBlur;
+            component.writeValue(initialDate);
+            await fixture.whenStable();
+            const nativeInput: HTMLInputElement = fixture.debugElement.query(By.css('input.fd-input')).nativeElement;
+            const emitSpy = jest.spyOn(component.dateChange, 'emit');
+            const onChangeSpy = jest.spyOn(component, 'onChange');
+
+            nativeInput.value = '03/04/2026, 14:35';
+            nativeInput.dispatchEvent(new Event('input'));
+            if (processInputOnBlur) {
+                expect(component.date).toEqual(initialDate);
+                expect(emitSpy).not.toHaveBeenCalled();
+                expect(onChangeSpy).not.toHaveBeenCalled();
+                nativeInput.dispatchEvent(new FocusEvent('blur'));
+            }
+            await fixture.whenStable();
+
+            expect(component.date).toEqual(expectedDate);
+            expect(emitSpy).toHaveBeenCalledTimes(1);
+            expect(emitSpy).toHaveBeenCalledWith(expectedDate);
+            expect(onChangeSpy).toHaveBeenCalledWith(expectedDate);
+            expect(component._isInvalidDateInput).toBe(false);
+            expect(component.validate()).toBeNull();
+        });
+
+        it('should preserve day, month and time when editing only the formatted year', async () => {
+            component.writeValue(new FdDate(2026, 4, 3, 14, 35));
+            await fixture.whenStable();
+            const nativeInput: HTMLInputElement = fixture.debugElement.query(By.css('input.fd-input')).nativeElement;
+            const emitSpy = jest.spyOn(component.dateChange, 'emit');
+            const onChangeSpy = jest.spyOn(component, 'onChange');
+            expect(nativeInput.value).toBe('03/04/2026, 14:35');
+
+            nativeInput.value = nativeInput.value.replace('2026', '2027');
+            nativeInput.dispatchEvent(new Event('input'));
+            await fixture.whenStable();
+
+            const expectedDate = new FdDate(2027, 4, 3, 14, 35);
+            expect(component.date).toEqual(expectedDate);
+            expect(emitSpy).toHaveBeenCalledWith(expectedDate);
+            expect(onChangeSpy).toHaveBeenCalledWith(expectedDate);
+            expect(component._isInvalidDateInput).toBe(false);
+            expect(component.validate()).toBeNull();
+        });
     });
 
     it('should update value on blur, if "processInputOnBlur" is set to true', () => {
