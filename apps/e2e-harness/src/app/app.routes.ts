@@ -3,6 +3,14 @@ import { generatedRoutes } from './app.routes.generated';
 
 export const routes: Routes = [
     {
+        path: '__e2e/ui5-theming-eager',
+        loadChildren: () => import('./fixtures/ui5-theming/ui5-theme-eager.routes').then((m) => m.ui5ThemeEagerRoutes)
+    },
+    {
+        path: '__e2e/ui5-theming',
+        loadChildren: () => import('./fixtures/ui5-theming/ui5-theme.routes').then((m) => m.ui5ThemeRoutes)
+    },
+    {
         path: 'style-csp',
         loadComponent: () => import('./style-csp/style-csp.component').then((m) => m.StyleCspComponent)
     },

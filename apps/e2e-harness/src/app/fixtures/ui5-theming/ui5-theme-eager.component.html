@@ -1,0 +1,7 @@
+<h1>Eager UI5 theming</h1>
+<button (click)="_theming.setTheme('sap_horizon')">Light</button>
+<button (click)="_theming.setTheme('sap_horizon_dark')">Dark</button>
+<button (click)="_package.releaseThemes()" [disabled]="_package.ready()">Load package themes</button>
+<output data-testid="core-theme">{{ _theme()?.id }}</output>
+<output data-testid="package-themes">{{ _package.ready() ? 'ready' : 'loading' }}</output>
+<e2e-ui5-theme-home />

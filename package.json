@@ -79,6 +79,7 @@
         "@ui5/webcomponents-theming": "~2.29.0",
         "compare-versions": "6.1.0",
         "dayjs": "1.11.11",
+        "es-module-lexer": "2.3.2",
         "fast-equals": "^6.0.0",
         "focus-trap": "7.1.0",
         "focus-visible": "5.2.1",

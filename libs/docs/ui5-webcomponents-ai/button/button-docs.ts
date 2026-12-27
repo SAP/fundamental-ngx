@@ -25,7 +25,7 @@ export class ButtonDocs {
         },
         {
             language: 'typescript',
-            component: 'BasicButtonSample',
+            component: 'BasicAiButtonSample',
             code: getAssetFromModuleAssets(basicSampleTs),
             originalFileName: 'basic-sample'
         }

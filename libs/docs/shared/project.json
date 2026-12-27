@@ -6,5 +6,13 @@
     "prefix": "fundamental-ngx",
     "tags": ["type:lib", "scope:docs"],
     "// targets": "to see all targets run: nx show project docs-shared --web",
-    "targets": {}
+    "targets": {
+        "test": {
+            "command": "jest --config libs/docs/shared/jest.config.ts --testPathPatterns={args.testFile}",
+            "outputs": ["{workspaceRoot}/dist/coverage/docs-shared"],
+            "options": {
+                "testFile": "."
+            }
+        }
+    }
 }

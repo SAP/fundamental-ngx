@@ -11915,7 +11915,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"es-module-lexer@npm:^2.1.0":
+"es-module-lexer@npm:2.3.2, es-module-lexer@npm:^2.1.0":
   version: 2.3.2
   resolution: "es-module-lexer@npm:2.3.2"
   checksum: 10/065246d6e2b2dfea3287650b5800a30326771e0d9d238570e81371d7ae8d53db239bccb2166e272926bba44917da7c66dd7407a5214d17b0af5269005b1fec52
@@ -12976,6 +12976,7 @@ __metadata:
     conventional-recommended-bump: "npm:7.0.1"
     dayjs: "npm:1.11.11"
     enquirer: "npm:2.4.1"
+    es-module-lexer: "npm:2.3.2"
     eslint: "npm:^9.28.0"
     fast-equals: "npm:^6.0.0"
     fast-glob: "npm:3.3.1"

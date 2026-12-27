@@ -117,11 +117,11 @@ Then add the library:
 ng add @fundamental-ngx/core
 ```
 
-`ng add` handles everything automatically: peer dependencies, the core stylesheet, theming assets, and theming providers. It will prompt you to choose a theme — the default is `sap_horizon`.
+`ng add @fundamental-ngx/core` sets up Core dependencies, styles, assets, and theming. It asks which theme to use; the default is `sap_horizon`. UI5 components need the additional providers below.
 
 See the [Theming guide](https://sap.github.io/fundamental-ngx/#/core/theming) for available themes and runtime theme-switching.
 
-**Manual install** — if you are not using the Angular CLI, after installing all peer dependencies you must:
+**Manual Core install** — if you are not using the Angular CLI, after installing all Core peer dependencies you must:
 
 1. Add to `angular.json` styles:
     ```
@@ -155,6 +155,29 @@ import { ButtonComponent } from '@fundamental-ngx/core/button';
 import { DialogModule } from '@fundamental-ngx/core/dialog';
 ```
 
+**Using UI5 Web Components?** Install `@fundamental-ngx/ui5-webcomponents` and declare `@fundamental-ngx/ui5-webcomponents-base` as a direct dependency at the same version. Add the bridge and package provider below.
+
+```typescript
+// src/app/app.config.ts
+import { ApplicationConfig } from '@angular/core';
+import { provideTheming, themingInitializer } from '@fundamental-ngx/core/theming';
+import { provideUi5ThemingBridge } from '@fundamental-ngx/ui5-webcomponents-base/theming-bridge';
+import { provideUi5Webcomponents } from '@fundamental-ngx/ui5-webcomponents/theming-bridge';
+
+export const appConfig: ApplicationConfig = {
+    providers: [
+        provideTheming({ defaultTheme: 'sap_horizon_dark', changeThemeOnQueryParamChange: false }),
+        themingInitializer(),
+        provideUi5ThemingBridge(),
+        provideUi5Webcomponents()
+    ]
+};
+```
+
+For Fiori or AI components, also add `provideUi5WebcomponentsFiori()` or `provideUi5WebcomponentsAi()`. See the [UI5 Theming guide](#/ui5-webcomponents/theming) for imports and the [UI5 i18n guide](#/ui5-webcomponents/i18n) for locale assets.
+
+Without these providers, UI5 can stay light even when Core's dark-theme CSS loads successfully.
+
 ### Hello World
 
 A minimal app using `@fundamental-ngx/core`:
@@ -181,8 +204,6 @@ export const appConfig: ApplicationConfig = {
     ]
 };
 ```
-
-> **Using UI5 Web Components?** Add `provideUi5ThemingBridge()` from `@fundamental-ngx/ui5-webcomponents-base/theming-bridge` and the provider for each UI5 package you use (e.g. `provideUi5Webcomponents()` from `@fundamental-ngx/ui5-webcomponents/theming-bridge`). Because your app imports the base package directly, add `@fundamental-ngx/ui5-webcomponents-base` as a direct dependency at the same version as your UI5 wrapper package. This is required by strict resolvers such as Yarn Plug'n'Play. See the [UI5 Theming guide](#/ui5-webcomponents/theming) for details.
 
 ```typescript
 // src/app/app.ts
