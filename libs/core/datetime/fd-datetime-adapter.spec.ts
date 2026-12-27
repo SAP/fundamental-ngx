@@ -308,6 +308,7 @@ describe('FdDatetimeAdapter', () => {
     it('should parse number', () => {
         const timestamp = new Date(2017, 0, 1).getTime();
         expect(adapter.parse(timestamp)).toEqual(new FdDate(2017, 1, 1));
+        expect(adapter.parse(0)).toEqual(FdDate.getFdDateByDate(new Date(0)));
     });
 
     it('should parse Date', () => {
@@ -1074,15 +1075,12 @@ describe('FdDatetimeAdapter', () => {
 
     // Group 14: Date Parsing (locale-aware fallback)
     describe('date parsing', () => {
-        it('should parse ISO-style date via Date.parse (note: UTC interpretation)', () => {
-            // Date.parse("2026-03-12") interprets as UTC midnight.
-            // The adapter converts via local time, so the day may shift by ±1.
+        it('should parse ISO-style date without shifting the calendar day', () => {
             const result = adapter.parse('2026-03-12');
             expect(result).not.toBeNull();
             expect(result!.year).toBe(2026);
             expect(result!.month).toBe(3);
-            expect(result!.day).toBeGreaterThanOrEqual(11);
-            expect(result!.day).toBeLessThanOrEqual(12);
+            expect(result!.day).toBe(12);
             expect(result!.isDateValid()).toBe(true);
         });
 
@@ -1154,6 +1152,23 @@ describe('FdDatetimeAdapter', () => {
             expect(result!.year).toBe(2026);
             expect(result!.month).toBe(3);
             expect(result!.day).toBe(15);
+        });
+
+        it('should retain native parsing for unsupported text and explicit-offset timestamps', () => {
+            adapter.setLocale('en-GB');
+            for (const value of ['April 3, 2026 16:33', '2026-04-03T00:30:00+02:00']) {
+                expect(adapter.parse(value)).toEqual(FdDate.getFdDateByDate(new Date(Date.parse(value))));
+            }
+        });
+
+        it('should retain native fallback when locale parsing rejects calendar overflow', () => {
+            // Locale rejection does not make native-accepted overflow input invalid.
+            for (const locale of ['en-US', 'en-GB']) {
+                adapter.setLocale(locale);
+                for (const value of ['02/30/2026', '02/30/2026 16:33']) {
+                    expect(adapter.parse(value)).toEqual(FdDate.getFdDateByDate(new Date(Date.parse(value))));
+                }
+            }
         });
     });
 });
@@ -1277,6 +1292,66 @@ describe('FdDatetimeAdapter — M-4 round-trip regression (PR #14016)', () => {
         hour: 'numeric',
         minute: '2-digit'
     } as Intl.DateTimeFormatOptions;
+
+    describe('ambiguous calendar dates', () => {
+        const dateInput: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'numeric', day: 'numeric' };
+        const formats = [
+            { name: 'date-only', options: dateInput },
+            { name: 'datetime', options: { ...dateTimeInput, hour12: false } }
+        ];
+
+        for (const locale of ['en-GB', 'fr', 'it', 'pt', 'de', 'da', 'nl', 'en-CA', 'sv', 'en-US']) {
+            for (const { name, options } of formats) {
+                it(`should round-trip 3 April 2026 in ${locale} with ${name} format`, () => {
+                    adapter.setLocale(locale);
+                    const date = new FdDate(2026, 4, 3, 16, 33);
+                    const formatted = adapter.format(date, options);
+                    const parsed = adapter.parse(formatted, options);
+
+                    expect(adapter.isValid(parsed)).toBe(true);
+                    expect(parsed!.year).toBe(2026);
+                    expect(parsed!.month).toBe(4);
+                    expect(parsed!.day).toBe(3);
+                    if (name === 'datetime') {
+                        expect(parsed!.hour).toBe(16);
+                        expect(parsed!.minute).toBe(33);
+                    }
+                });
+
+                it(`should preserve day and month after a year-only edit in ${locale} with ${name} format`, () => {
+                    adapter.setLocale(locale);
+                    const formatted = adapter.format(new FdDate(2026, 4, 3, 16, 33), options);
+                    const parsed = adapter.parse(formatted.replace('2026', '2027'), options);
+
+                    expect(adapter.isValid(parsed)).toBe(true);
+                    expect(parsed!.year).toBe(2027);
+                    expect(parsed!.month).toBe(4);
+                    expect(parsed!.day).toBe(3);
+                    if (name === 'datetime') {
+                        expect(parsed!.hour).toBe(16);
+                        expect(parsed!.minute).toBe(33);
+                    }
+                });
+            }
+        }
+
+        it('should interpret ambiguous input as month-first in en-US', () => {
+            adapter.setLocale('en-US');
+            expect(adapter.parse('03/04/2026')).toEqual(new FdDate(2026, 3, 4));
+            expect(adapter.parse('04/03/2026')).toEqual(new FdDate(2026, 4, 3));
+        });
+
+        it('should refresh cached date ordering when switching locales on the same adapter', () => {
+            for (const locale of ['en-US', 'en-GB', 'en-US', 'fr', 'en-US']) {
+                adapter.setLocale(locale);
+                const parsed = adapter.parse('03/04/2026');
+                expect(adapter.isValid(parsed)).toBe(true);
+                expect(parsed!.year).toBe(2026);
+                expect(parsed!.month).toBe(locale === 'en-US' ? 3 : 4);
+                expect(parsed!.day).toBe(locale === 'en-US' ? 4 : 3);
+            }
+        });
+    });
 
     for (const locale of ['en', 'fr', 'de']) {
         it(`round-trips a picker-formatted value through parse() — ${locale} locale`, () => {

@@ -546,6 +546,62 @@ describe('DatePickerComponent', () => {
         expect(showSpy).toHaveBeenCalled();
     });
 
+    describe('day-first locale input', () => {
+        beforeEach(() => {
+            adapter.setLocale('en-GB');
+        });
+
+        it.each([false, true])('should select 3 April with processInputOnBlur=%s', async (processInputOnBlur) => {
+            const initialDate = new FdDate(2026, 1, 15);
+            const expectedDate = new FdDate(2026, 4, 3);
+            component.processInputOnBlur = processInputOnBlur;
+            component.writeValue(initialDate);
+            await fixture.whenStable();
+            const nativeInput: HTMLInputElement = fixture.debugElement.query(By.css('input.fd-input')).nativeElement;
+            const emitSpy = jest.spyOn(component.selectedDateChange, 'emit');
+            const onChangeSpy = jest.spyOn(component, 'onChange');
+
+            nativeInput.value = '03/04/2026';
+            nativeInput.dispatchEvent(new Event('input'));
+            if (processInputOnBlur) {
+                expect(component.selectedDate).toEqual(initialDate);
+                expect(emitSpy).not.toHaveBeenCalled();
+                expect(onChangeSpy).not.toHaveBeenCalled();
+                nativeInput.dispatchEvent(new FocusEvent('blur'));
+            }
+            await fixture.whenStable();
+
+            expect(component.selectedDate).toEqual(expectedDate);
+            expect(emitSpy).toHaveBeenCalledTimes(1);
+            expect(emitSpy).toHaveBeenCalledWith(expectedDate);
+            expect(onChangeSpy).toHaveBeenCalledWith(expectedDate);
+            expect(component._isInvalidDateInput).toBe(false);
+            expect(component.isModelValid()).toBe(true);
+            expect(component.validate()).toBeNull();
+        });
+
+        it('should preserve day and month when editing only the formatted year', async () => {
+            component.writeValue(new FdDate(2026, 4, 3));
+            await fixture.whenStable();
+            const nativeInput: HTMLInputElement = fixture.debugElement.query(By.css('input.fd-input')).nativeElement;
+            const emitSpy = jest.spyOn(component.selectedDateChange, 'emit');
+            const onChangeSpy = jest.spyOn(component, 'onChange');
+            expect(nativeInput.value).toBe('03/04/2026');
+
+            nativeInput.value = nativeInput.value.replace('2026', '2027');
+            nativeInput.dispatchEvent(new Event('input'));
+            await fixture.whenStable();
+
+            const expectedDate = new FdDate(2027, 4, 3);
+            expect(component.selectedDate).toEqual(expectedDate);
+            expect(emitSpy).toHaveBeenCalledWith(expectedDate);
+            expect(onChangeSpy).toHaveBeenCalledWith(expectedDate);
+            expect(component._isInvalidDateInput).toBe(false);
+            expect(component.isModelValid()).toBe(true);
+            expect(component.validate()).toBeNull();
+        });
+    });
+
     it('should update value on blur, if "processInputOnBlur" is set to true', () => {
         const nativeInput: HTMLInputElement = fixture.debugElement.query(By.css(`input.fd-input`)).nativeElement;
 
