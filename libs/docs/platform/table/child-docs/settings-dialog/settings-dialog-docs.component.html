@@ -21,6 +21,26 @@
 
 <separator></separator>
 
+<fd-docs-section-title id="simple-sort" componentName="table"> Simple Single-Column Sorting</fd-docs-section-title>
+<description>
+    <p>
+        By default, the table view settings dialog allows users to sort on multiple columns with priority order. For
+        simpler use cases where only single-column sorting is needed, use the <code>[simpleSort]="true"</code> input
+        property on the <code>fdp-table-view-settings-dialog</code> component.
+    </p>
+    <p>
+        When <code>[simpleSort]="true"</code> is set, the sorting dialog displays radio buttons for column selection
+        instead of comboboxes, allowing users to sort on only one column at a time. This provides a more streamlined UI
+        for tables that don't require multi-column sorting.
+    </p>
+</description>
+<component-example>
+    <fdp-platform-table-simple-sort-example></fdp-platform-table-simple-sort-example>
+</component-example>
+<code-example [exampleFiles]="simpleSortTableFiles"></code-example>
+
+<separator></separator>
+
 <fd-docs-section-title id="filterable" componentName="table"> Column Filtering</fd-docs-section-title>
 <description>
     There are two ways to add filtering. The first one is to use the column option <code>[filterable]="true"</code>.

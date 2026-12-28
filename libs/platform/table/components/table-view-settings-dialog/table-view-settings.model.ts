@@ -15,6 +15,8 @@ export interface SettingsSortDialogColumn {
 export interface SettingsSortDialogData extends TableDialogCommonData {
     columns: SettingsSortDialogColumn[];
     allowDisablingSorting: boolean;
+    /** Whether to use simple single-column sorting (true) or multi-column sorting (false). */
+    simpleSort?: boolean;
     /** Array of current sort criteria in priority order (only includes criteria with non-null fields) */
     sortBy?: Array<{ field: string; direction: SortDirection }>;
 }

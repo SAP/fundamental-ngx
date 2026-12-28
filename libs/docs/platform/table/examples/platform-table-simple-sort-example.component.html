@@ -1,0 +1,19 @@
+<fdp-table #table [dataSource]="source" emptyTableMessage="No products found">
+    <fdp-table-toolbar title="Product Inventory" [hideItemCount]="false"></fdp-table-toolbar>
+
+    <fdp-column name="name" key="name" label="Product Name" align="start" [sortable]="true"></fdp-column>
+
+    <fdp-column name="category" key="category" label="Category" align="start" [sortable]="true"></fdp-column>
+
+    <fdp-column name="price" key="price" label="Price" align="end" [sortable]="true"></fdp-column>
+
+    <fdp-column name="stock" key="stock" label="Stock" align="end" [sortable]="true"></fdp-column>
+</fdp-table>
+
+<!-- View Settings Dialog with Simple Sort Mode -->
+<fdp-table-view-settings-dialog [table]="table" [simpleSort]="true">
+    <!--
+        With [simpleSort]="true", users can sort on only ONE column at a time using radio buttons.
+        This is the traditional sorting UI with radio button selection and inline direction toggles.
+    -->
+</fdp-table-view-settings-dialog>
