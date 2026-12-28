@@ -1,62 +1,35 @@
 <fd-docs-section-title id="overview" componentName="theming"> Overview </fd-docs-section-title>
 <description>
-    <p>
-        The UI5 theming bridge keeps fundamental-ngx and UI5 Web Components in sync — when you switch themes
-        (light/dark, high-contrast), both sides update together automatically.
-    </p>
+    <p>The theming bridge keeps Core and UI5 Web Components on the same theme.</p>
 </description>
 
 <separator></separator>
 
 <fd-docs-section-title id="setup" componentName="theming"> Setup </fd-docs-section-title>
 <description>
-    <p>Three steps are required:</p>
-
-    <p><strong>Step 1:</strong> Register UI5 theming assets in <code>main.ts</code> (before Angular bootstrap):</p>
-    <pre><code>// main.ts
-import '&#64;ui5/webcomponents-theming/dist/Assets.js';</code></pre>
-    <p>
-        This registers the CSS variable sets for all SAP themes. Without it, <code>setTheme()</code> calls inside UI5
-        won't find the theme data. The assets are loaded lazily on first use — no upfront bundle size impact.
-    </p>
-
-    <p><strong>Step 2:</strong> Add the theming bridge and core theming to your app providers:</p>
+    <p>For Core and the main UI5 Web Components package, add these providers to your app:</p>
     <pre><code>// app.config.ts
+import &#123; ApplicationConfig &#125; from '&#64;angular/core';
 import &#123; provideTheming, themingInitializer &#125; from '&#64;fundamental-ngx/core/theming';
 import &#123; provideUi5ThemingBridge &#125; from '&#64;fundamental-ngx/ui5-webcomponents-base/theming-bridge';
-
-export const appConfig: ApplicationConfig = &#123;
-  providers: [
-    provideTheming(&#123; defaultTheme: 'sap_horizon' &#125;),
-    themingInitializer(),
-    provideUi5ThemingBridge(),
-  ]
-&#125;;</code></pre>
-    <p>
-        Because this is a direct import, add <code>&#64;fundamental-ngx/ui5-webcomponents-base</code> as a direct
-        dependency at the same version as your UI5 wrapper package. Strict resolvers such as Yarn Plug'n'Play require
-        every directly imported package to be declared by the application.
-    </p>
-
-    <p><strong>Step 3:</strong> Instantiate the theming provider for each UI5 package you use:</p>
-    <pre><code>// app.config.ts (continued)
 import &#123; provideUi5Webcomponents &#125; from '&#64;fundamental-ngx/ui5-webcomponents/theming-bridge';
 
 export const appConfig: ApplicationConfig = &#123;
   providers: [
-    // ... steps 1-2 above ...
-    provideUi5Webcomponents(),
+    provideTheming(&#123; defaultTheme: 'sap_horizon_dark', changeThemeOnQueryParamChange: false &#125;),
+    themingInitializer(),
+    provideUi5ThemingBridge(),
+    provideUi5Webcomponents()
   ]
 &#125;;</code></pre>
+    <p>Register the bridge once to synchronize with Core. Each package provider registers that package's theme data.</p>
     <p>
-        Each UI5 package (<code>&#64;ui5/webcomponents</code>, <code>&#64;ui5/webcomponents-fiori</code>,
-        <code>&#64;ui5/webcomponents-ai</code>) ships its own theming provider that registers theme assets for that
-        package's components. Angular's tree-shaking removes <code>providedIn: 'root'</code> services that are never
-        injected, so you must explicitly instantiate each provider your app needs.
+        Declare <code>&#64;fundamental-ngx/ui5-webcomponents-base</code> as a direct dependency at the same version as
+        your UI5 wrapper package.
     </p>
     <p>
-        Without Step 3, the bridge has no registered providers to call — theme switches will have no effect on UI5
-        components.
+        The providers register theme assets automatically. For locale assets, follow the
+        <a href="#/ui5-webcomponents/i18n">UI5 i18n guide</a>.
     </p>
 </description>
 
@@ -64,60 +37,37 @@ export const appConfig: ApplicationConfig = &#123;
 
 <fd-docs-section-title id="multiple-packages" componentName="theming"> Multiple UI5 packages </fd-docs-section-title>
 <description>
-    <p>If your app uses components from multiple UI5 packages, instantiate a provider for each one:</p>
+    <p>Add a provider for each component package you use. For example:</p>
     <pre><code>import &#123; provideUi5Webcomponents &#125; from '&#64;fundamental-ngx/ui5-webcomponents/theming-bridge';
 import &#123; provideUi5WebcomponentsFiori &#125; from '&#64;fundamental-ngx/ui5-webcomponents-fiori/theming-bridge';
 import &#123; provideUi5WebcomponentsAi &#125; from '&#64;fundamental-ngx/ui5-webcomponents-ai/theming-bridge';
 
 providers: [
+  // Keep the Core theming providers from the setup above.
   provideUi5ThemingBridge(),
   provideUi5Webcomponents(),
   provideUi5WebcomponentsFiori(),
-  provideUi5WebcomponentsAi(),
+  provideUi5WebcomponentsAi()
 ]</code></pre>
-    <p>
-        Only include the packages you actually use — each provider lazily imports its own theme JSON, so unused
-        providers won't add to your bundle.
-    </p>
+    <p>Include only the package providers your app needs.</p>
 </description>
 
 <separator></separator>
 
 <fd-docs-section-title id="how-it-works" componentName="theming"> How it works </fd-docs-section-title>
 <description>
-    <p>The data flow:</p>
-    <pre><code>ThemingService.currentTheme   (Observable, set by provideTheming + init)
-        |
-        |  Ui5ThemingBridgeService subscribes
-        v
-Ui5ThemingService.setTheme()  (calls each registered provider — shadow DOM re-renders)
-</code></pre>
     <p>
-        <code>Ui5ThemingBridgeService</code> is activated by <code>provideUi5ThemingBridge()</code>. It subscribes to
-        the core <code>ThemingService.currentTheme</code> Observable and calls
-        <code>Ui5ThemingService.setTheme()</code> whenever the theme changes. The <code>Ui5ThemingService</code> then
-        delegates to all registered providers (one per UI5 package).
+        After setup, call <code>ThemingService.setTheme(themeId)</code> to switch both libraries. The bridge applies the
+        initial theme and later changes automatically.
     </p>
-    <p>
-        The bridge handles both initial theme (from URL <code>?theme=</code> parameter or config default) and runtime
-        theme switches. It uses <code>takeUntilDestroyed()</code> for automatic cleanup.
-    </p>
-    <p>
-        Apps not using UI5 components don't need this bridge at all — it lives in its own entrypoint
-        (<code>&#64;fundamental-ngx/ui5-webcomponents-base/theming-bridge</code>) so the core
-        <code>&#64;fundamental-ngx/core</code> dependency is never pulled in unless you explicitly import it.
-    </p>
+    <p>Core-only apps do not need the UI5 providers.</p>
 </description>
 
 <separator></separator>
 
 <fd-docs-section-title id="example" componentName="theming"> Live example </fd-docs-section-title>
 <description>
-    <p>
-        The example below shows a fundamental-ngx button and a UI5 button side by side. Use the
-        <strong>toolbar theme selector</strong> (palette icon, top-right) to switch themes — both buttons update
-        together automatically via the bridge.
-    </p>
+    <p>Use the toolbar theme selector to see the Core and UI5 buttons change together.</p>
 </description>
 <component-example>
     <ui5-theming-bridge-sample></ui5-theming-bridge-sample>

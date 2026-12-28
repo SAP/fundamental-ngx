@@ -1,0 +1,15 @@
+:host {
+    display: block;
+    padding: 1rem;
+}
+
+nav,
+.theme-actions {
+    display: flex;
+    gap: 1rem;
+    margin-block: 1rem;
+}
+
+a {
+    color: var(--sapLinkColor);
+}

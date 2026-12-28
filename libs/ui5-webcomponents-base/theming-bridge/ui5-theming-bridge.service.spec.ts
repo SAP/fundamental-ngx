@@ -1,9 +1,13 @@
 import { TestBed } from '@angular/core/testing';
-import { BehaviorSubject } from 'rxjs';
 import { ThemingService } from '@fundamental-ngx/core/theming';
+import {
+    Ui5ThemingService,
+    Ui5WebcomponentsThemingService,
+    WebcomponentsThemingProvider
+} from '@fundamental-ngx/ui5-webcomponents-base/theming';
+import { BehaviorSubject } from 'rxjs';
+import { provideUi5ThemingBridge } from './index';
 import { Ui5ThemingBridgeService } from './ui5-theming-bridge.service';
-import { provideUi5ThemingBridge } from './ui5-theming-bridge.initializer';
-import { Ui5ThemingService, Ui5WebcomponentsThemingService } from '@fundamental-ngx/ui5-webcomponents-base/theming';
 
 const mockSetTheme = jest.fn();
 jest.mock('@ui5/webcomponents-base/dist/config/Theme.js', () => ({
@@ -29,43 +33,9 @@ describe('Ui5ThemingBridgeService', () => {
         };
     });
 
-    it('should propagate initial theme to Ui5ThemingService.setTheme()', () => {
-        TestBed.configureTestingModule({
-            providers: [
-                { provide: ThemingService, useValue: mockThemingService },
-                { provide: Ui5ThemingService, useValue: mockUi5ThemingService },
-                Ui5ThemingBridgeService
-            ]
-        });
-
-        TestBed.inject(Ui5ThemingBridgeService);
-
-        expect(mockUi5ThemingService.setTheme).toHaveBeenCalledWith('sap_horizon');
-    });
-
-    it('should propagate runtime theme changes', () => {
-        TestBed.configureTestingModule({
-            providers: [
-                { provide: ThemingService, useValue: mockThemingService },
-                { provide: Ui5ThemingService, useValue: mockUi5ThemingService },
-                Ui5ThemingBridgeService
-            ]
-        });
-
-        TestBed.inject(Ui5ThemingBridgeService);
-        (mockUi5ThemingService.setTheme as jest.Mock).mockClear();
-
-        currentThemeSubject.next({ id: 'sap_horizon_dark' });
-
-        expect(mockUi5ThemingService.setTheme).toHaveBeenCalledWith('sap_horizon_dark');
-    });
-
     it('should be a no-op when ThemingService is not provided', () => {
         TestBed.configureTestingModule({
-            providers: [
-                { provide: Ui5ThemingService, useValue: mockUi5ThemingService },
-                Ui5ThemingBridgeService
-            ]
+            providers: [{ provide: Ui5ThemingService, useValue: mockUi5ThemingService }, Ui5ThemingBridgeService]
         });
 
         expect(() => TestBed.inject(Ui5ThemingBridgeService)).not.toThrow();
@@ -89,104 +59,77 @@ describe('Ui5ThemingBridgeService', () => {
         TestBed.inject(Ui5ThemingBridgeService);
 
         expect(mockUi5ThemingService.setTheme).not.toHaveBeenCalled();
+        currentThemeSubject.next({ id: 'sap_horizon_dark' });
+        expect(mockUi5ThemingService.setTheme).toHaveBeenCalledWith('sap_horizon_dark');
     });
 });
 
-describe('provideUi5ThemingBridge', () => {
-    it('should instantiate Ui5ThemingBridgeService via environment initializer', () => {
-        const currentThemeSubject = new BehaviorSubject<{ id: string } | null>({ id: 'sap_horizon' });
-
-        TestBed.configureTestingModule({
-            providers: [
-                { provide: ThemingService, useValue: { currentTheme: currentThemeSubject.asObservable() } },
-                // Real Ui5ThemingService required: Ui5WebcomponentsThemingService (now force-constructed
-                // by provideUi5ThemingBridge) calls unregisterProvider on teardown.
-                provideUi5ThemingBridge()
-            ]
-        });
-
-        const service = TestBed.inject(Ui5ThemingBridgeService);
-        expect(service).toBeTruthy();
-    });
-});
-
-// Each round: flushEffects() starts async effect body; setTimeout(0) lets promise continuations settle.
 async function flushAsyncEffects(rounds = 4): Promise<void> {
     for (let i = 0; i < rounds; i++) {
-        TestBed.flushEffects();
+        TestBed.tick();
         await new Promise<void>((resolve) => setTimeout(resolve, 0));
     }
 }
 
-describe('provideUi5ThemingBridge — integration (real Ui5ThemingService)', () => {
+describe('provideUi5ThemingBridge public activation guard', () => {
     beforeEach(() => mockSetTheme.mockClear());
     afterEach(() => TestBed.resetTestingModule());
 
-    it('should call UI5 setTheme through the full chain when provideUi5ThemingBridge() is used', async () => {
-        // Uses the real Ui5ThemingService (not a mock) to exercise the full chain:
-        // bridge → Ui5ThemingService.setTheme() → effect → provider.setTheme() → UI5 setTheme().
-        // Without the fix, _providers stays [] and the effect early-returns before reaching UI5 setTheme.
+    it('activates the base registry and initial dark theme without service injection', async () => {
         const themeSubject = new BehaviorSubject<{ id: string } | null>({ id: 'sap_horizon_dark' });
-
         TestBed.configureTestingModule({
             providers: [
                 { provide: ThemingService, useValue: { currentTheme: themeSubject.asObservable() } },
-                Ui5WebcomponentsThemingService,
                 provideUi5ThemingBridge()
             ]
         });
-
-        TestBed.inject(Ui5ThemingBridgeService);
+        const registry = TestBed.inject(Ui5ThemingService);
         await flushAsyncEffects();
-
+        expect(registry.getAvailableThemes()).toContain('sap_horizon_dark');
         expect(mockSetTheme).toHaveBeenCalledWith('sap_horizon_dark');
     });
 
-    it('should apply a theme that was set before provider registration once registration completes', async () => {
-        // Guards the async-replay path: theme is set while _providers is still empty
-        // (registerThemes() hasn't resolved yet), then registration completes and the
-        // effect must re-fire with the already-stored theme.
-        let releaseRegistration!: () => void;
-        const registrationGate = new Promise<void>((resolve) => { releaseRegistration = resolve; });
-
-        // Use isolateModules so the gated mock doesn't affect other tests' module cache.
-        await jest.isolateModulesAsync(async () => {
-            jest.doMock('@ui5/webcomponents-theming/dist/generated/json-imports/Themes.js', () => registrationGate);
-
-            const { Ui5WebcomponentsThemingService: GatedProvider } = await import(
-                '@fundamental-ngx/ui5-webcomponents-base/theming'
-            );
-
-            const themeSubject = new BehaviorSubject<{ id: string } | null>({ id: 'sap_horizon_dark' });
-
-            TestBed.configureTestingModule({
-                providers: [
-                    { provide: ThemingService, useValue: { currentTheme: themeSubject.asObservable() } },
-                    GatedProvider,
-                    provideUi5ThemingBridge()
-                ]
-            });
-
-            // Bridge fires → _providers still [] → effect early-returns → no UI5 setTheme yet.
-            TestBed.inject(Ui5ThemingBridgeService);
-            TestBed.flushEffects();
-            expect(mockSetTheme).not.toHaveBeenCalled();
-
-            // Registration completes → _providers fills → effect re-fires → UI5 setTheme called.
-            releaseRegistration();
-            await flushAsyncEffects();
-
-            expect(mockSetTheme).toHaveBeenCalledWith('sap_horizon_dark');
+    it('applies the latest theme when provider registration finishes after a theme change', async () => {
+        const themeSubject = new BehaviorSubject<{ id: string } | null>({ id: 'sap_horizon_dark' });
+        let finishRegistration!: () => void;
+        const assets = new Promise<void>((resolve) => (finishRegistration = resolve));
+        class DelayedProvider extends WebcomponentsThemingProvider {
+            readonly name = 'delayed-base';
+            constructor() {
+                super(() => assets);
+            }
+        }
+        TestBed.configureTestingModule({
+            providers: [
+                { provide: ThemingService, useValue: { currentTheme: themeSubject.asObservable() } },
+                provideUi5ThemingBridge(),
+                { provide: Ui5WebcomponentsThemingService, useFactory: () => new DelayedProvider() }
+            ]
         });
+        const registry = TestBed.inject(Ui5ThemingService);
+        await flushAsyncEffects();
+        expect(registry.getAvailableThemes()).toEqual([]);
+        expect(mockSetTheme).not.toHaveBeenCalled();
+
+        themeSubject.next({ id: 'sap_horizon' });
+        await flushAsyncEffects();
+        expect(mockSetTheme).not.toHaveBeenCalled();
+
+        finishRegistration();
+        await flushAsyncEffects();
+        expect(mockSetTheme).toHaveBeenCalledWith('sap_horizon');
+        expect(mockSetTheme.mock.calls.every(([theme]) => theme === 'sap_horizon')).toBe(true);
+
+        mockSetTheme.mockClear();
+        themeSubject.next({ id: 'sap_horizon_dark' });
+        await flushAsyncEffects();
+        expect(mockSetTheme).toHaveBeenCalledWith('sap_horizon_dark');
     });
 
-    it('should not throw when ThemingService is not provided', async () => {
-        // ThemingService is optional — the bridge skips subscription but the provider still registers.
-        TestBed.configureTestingModule({
-            providers: [provideUi5ThemingBridge()]
-        });
-
-        expect(() => TestBed.inject(Ui5ThemingBridgeService)).not.toThrow();
+    it('registers themes without Core theming while preserving the optional bridge', async () => {
+        TestBed.configureTestingModule({ providers: [provideUi5ThemingBridge()] });
+        const registry = TestBed.inject(Ui5ThemingService);
         await flushAsyncEffects();
+        expect(registry.getAvailableThemes()).toContain('sap_horizon_dark');
     });
 });

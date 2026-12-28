@@ -1,0 +1,11 @@
+{
+    "extends": "./tsconfig.json",
+    "compilerOptions": {
+        "outDir": "../../../dist/out-tsc",
+        "types": ["jest", "node"],
+        "isolatedModules": true
+    },
+    "files": ["src/test-setup.ts"],
+    "include": ["**/*.test.ts", "**/*.spec.ts", "**/*.d.ts"],
+    "exclude": []
+}

@@ -1,0 +1,13 @@
+<h1>Core and UI5 theming</h1>
+<nav aria-label="Theme fixture">
+    <a routerLink="login">Login</a>
+    <a routerLink="home">Home</a>
+</nav>
+<div class="theme-actions" role="group" aria-label="Theme">
+    <button type="button" (click)="_theming.setTheme('sap_horizon')">Light</button>
+    <button type="button" (click)="_theming.setTheme('sap_horizon_dark')">Dark</button>
+</div>
+<p>
+    Core theme: <output data-testid="core-theme">{{ _theme()?.id }}</output>
+</p>
+<router-outlet />

@@ -34,9 +34,13 @@ export class Ui5ThemingService implements Ui5ThemingConsumer {
   private readonly _currentTheme = signal(this._config?.defaultTheme || 'sap_fiori_3');
 
   constructor() {
-    effect(async () => {
+    effect(async (onCleanup) => {
       const newTheme = this._currentTheme();
       const providers = this._providers();
+      let cancelled = false;
+      onCleanup(() => {
+        cancelled = true;
+      });
 
       if (providers.length === 0) {
         return;
@@ -48,6 +52,11 @@ export class Ui5ThemingService implements Ui5ThemingConsumer {
           return { provider, isSupported };
         })
       );
+
+      // Loading may finish after the selected theme or configured providers have changed.
+      if (cancelled) {
+        return;
+      }
 
       const unsupportedProviders = results.filter(r => !r.isSupported);
       if (unsupportedProviders.length > 0 && isDevMode()) {

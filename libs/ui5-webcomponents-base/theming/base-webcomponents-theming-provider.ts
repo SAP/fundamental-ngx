@@ -37,9 +37,9 @@ export abstract class WebcomponentsThemingProvider implements Ui5ThemingProvider
   /**
    * @description
    * A signal containing the list of themes supported by this provider.
-   * It is initialized with the themes loaded from the `supported-themes` file.
+   * It exposes the supported themes once this package's theme assets have loaded.
    */
-  protected availableThemes = signal<string[]>(supportedThemes);
+  protected availableThemes = signal<string[]>([]);
   
   /**
    * @description
@@ -48,13 +48,17 @@ export abstract class WebcomponentsThemingProvider implements Ui5ThemingProvider
    */
   protected _globalThemingService: Ui5ThemingService | null = inject(Ui5ThemingService, { optional: true });
 
+  private readonly _themesReady: Promise<void>;
+
   /** @hidden */
   protected constructor(
     protected registerThemes: () => Promise<any>
   ) {
-    this.registerThemes().then(() => {
-      this._globalThemingService?.registerProvider(this);
+    this._themesReady = this.registerThemes().then(() => {
+      this.availableThemes.set(supportedThemes);
     });
+    // Register before loading finishes so the registry can wait for every configured package.
+    this._globalThemingService?.registerProvider(this);
   }
 
   /** @hidden */
@@ -66,9 +70,10 @@ export abstract class WebcomponentsThemingProvider implements Ui5ThemingProvider
    * @description
    * Checks if a specific theme name is supported by this provider.
    * @param theme The name of the theme to check (e.g., 'sap_horizon').
-   * @returns `true` if the theme is supported, `false` otherwise.
+   * @returns A promise indicating whether the theme is supported after the package's assets load.
    */
-  supportsTheme(theme: string): boolean | Promise<boolean> {
+  async supportsTheme(theme: string): Promise<boolean> {
+    await this._themesReady;
     return this.availableThemes().includes(theme);
   }
 
@@ -92,9 +97,9 @@ export abstract class WebcomponentsThemingProvider implements Ui5ThemingProvider
    * @returns A promise that resolves to `true` if the theme was applied, or `false` if the theme is not supported.
    */
   async setTheme(theme: string): Promise<boolean> {
-    const supported = this.availableThemes().includes(theme);
+    const supported = await this.supportsTheme(theme);
     if (supported) {
-      setTheme(theme);
+      await setTheme(theme);
     }
     return supported;
   }

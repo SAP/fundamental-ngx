@@ -2,6 +2,7 @@ import { Injectable, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ThemingService } from '@fundamental-ngx/core/theming';
 import sdk from '@stackblitz/sdk';
+import { parse } from 'es-module-lexer/minimal/js';
 import { map, zip } from 'rxjs';
 import { getAsset } from '../../getAsset';
 import { DocsService } from '../../services/docs.service';
@@ -218,7 +219,11 @@ export class StackblitzService {
             }
         }
 
-        defaultProjectInfo.files['src/main.ts'] = this.getMainFile(stackBlitzFiles);
+        const typescriptCode = Object.entries(defaultProjectInfo.files)
+            .filter(([path]) => path.endsWith('.ts'))
+            .map(([, code]) => code)
+            .join('\n');
+        defaultProjectInfo.files['src/main.ts'] = this.getMainFile(stackBlitzFiles, typescriptCode);
 
         const mainFileSelector: string =
             stackBlitzFiles.find((file) => file.main)?.selector || stackBlitzFiles[0].selector;
@@ -226,8 +231,6 @@ export class StackblitzService {
         defaultProjectInfo.files['src/index.html'] = `
 <html>
     <head>
-        <link rel="stylesheet" href="assets/theming-base/sap_horizon/css_variables.css" />
-        <link rel="stylesheet" href="assets/fundamental-styles-theming/sap_horizon.css" />
     </head>
     <body>
         <${mainFileSelector}></${mainFileSelector}>
@@ -388,16 +391,48 @@ export class ${componentName} {}
         };
     }
 
-    private getMainFile(files: StackblitzFile[]): string {
+    private getUi5Providers(code: string): StackblitzFileObject[] {
+        const packages = [
+            { suffix: '', name: 'provideUi5Webcomponents' },
+            { suffix: '-fiori', name: 'provideUi5WebcomponentsFiori' },
+            { suffix: '-ai', name: 'provideUi5WebcomponentsAi' }
+        ];
+        const [specifiers] = parse(code);
+        const imports = new Set(specifiers.map((specifier) => specifier.n).filter((name) => name !== undefined));
+        const providers = packages
+            .filter(({ suffix }) =>
+                Array.from(imports).some((path) =>
+                    ['@fundamental-ngx/ui5-webcomponents', '@ui5/webcomponents'].some(
+                        (prefix) => path === prefix + suffix || path.startsWith(prefix + suffix + '/')
+                    )
+                )
+            )
+            .map(({ suffix, name }) => ({
+                path: '@fundamental-ngx/ui5-webcomponents' + suffix + '/theming-bridge',
+                name
+            }));
+        return providers.length
+            ? [
+                  {
+                      path: '@fundamental-ngx/ui5-webcomponents-base/theming-bridge',
+                      name: 'provideUi5ThemingBridge'
+                  },
+                  ...providers
+              ]
+            : [];
+    }
+
+    private getMainFile(files: StackblitzFile[], typescriptCode: string): string {
         // Main component that will be added as a root, if there is no component with main flag, first is chosen
         const mainComponent = files.find((file) => file.main) || files[0];
+        const ui5Providers = this.getUi5Providers(typescriptCode);
 
-        return `import { APP_INITIALIZER, inject } from '@angular/core';
-import { bootstrapApplication } from '@angular/platform-browser';
+        return `import { bootstrapApplication } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { provideDialogService } from '@fundamental-ngx/core/dialog';
-import { provideTheming, ThemingService } from '@fundamental-ngx/core/theming';
+import { provideTheming, themingInitializer } from '@fundamental-ngx/core/theming';
 import { RtlService } from '@fundamental-ngx/cdk/utils';
+${ui5Providers.map((provider) => getImport(provider) + ';').join('\n')}
 ${getImport({ name: mainComponent.componentName, path: './app/' + mainComponent.basis })};
 
 bootstrapApplication(${mainComponent.componentName}, {
@@ -408,14 +443,7 @@ bootstrapApplication(${mainComponent.componentName}, {
         }),
         provideDialogService(),
         RtlService,
-        {
-            provide: APP_INITIALIZER,
-            useFactory: () => {
-                const themingService = inject(ThemingService);
-                return () => themingService.init();
-            },
-            multi: true
-        }
+        themingInitializer()${ui5Providers.map(({ name }) => ',\n        ' + name + '()').join('')}
     ]
 });
 `;
