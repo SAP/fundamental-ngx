@@ -1,5 +1,6 @@
 import {
     AfterViewInit,
+    booleanAttribute,
     ChangeDetectionStrategy,
     Component,
     ContentChild,
@@ -100,7 +101,7 @@ export class TableViewSettingsDialogComponent implements AfterViewInit {
     allowColumnConfiguration = false;
 
     /** Whether to use simple single-column sorting (true) or multi-column sorting (false). */
-    @Input()
+    @Input({ transform: booleanAttribute })
     simpleSort = false;
 
     /** @hidden */

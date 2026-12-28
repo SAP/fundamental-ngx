@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { Observable, of } from 'rxjs';
 
 import {
@@ -8,15 +8,12 @@ import {
     TableDataSource,
     TableState
 } from '@fundamental-ngx/platform/table';
-import { TableDataSourceDirective } from '@fundamental-ngx/platform/table-helpers';
 
 @Component({
     selector: 'fdp-platform-table-simple-sort-example',
     templateUrl: './platform-table-simple-sort-example.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    encapsulation: ViewEncapsulation.None,
-    standalone: true,
-    imports: [TableDataSourceDirective, PlatformTableModule]
+    imports: [PlatformTableModule]
 })
 export class PlatformTableSimpleSortExampleComponent {
     source: TableDataSource<Product>;

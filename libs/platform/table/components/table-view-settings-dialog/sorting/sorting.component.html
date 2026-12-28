@@ -9,7 +9,7 @@
             <li fd-list-item>
                 <fd-radio-button
                     name="sort-order-simple"
-                    value="asc"
+                    [value]="SORT_DIRECTION.ASC"
                     [ngModel]="direction()"
                     (ngModelChange)="_simpleSortDirectionChange($event)"
                 >
@@ -19,7 +19,7 @@
             <li fd-list-item>
                 <fd-radio-button
                     name="sort-order-simple"
-                    value="desc"
+                    [value]="SORT_DIRECTION.DESC"
                     [ngModel]="direction()"
                     (ngModelChange)="_simpleSortDirectionChange($event)"
                 >
@@ -85,22 +85,22 @@
                                     fd-button
                                     glyph="sort-ascending"
                                     [attr.title]="('platformTable.sortDialogSortOrderAsc' | fdTranslate)()"
-                                    value="asc"
+                                    [value]="SORT_DIRECTION.ASC"
                                 ></button>
                                 <button
                                     fd-button
                                     glyph="sort-descending"
                                     [attr.title]="('platformTable.sortDialogSortOrderDesc' | fdTranslate)()"
-                                    value="desc"
+                                    [value]="SORT_DIRECTION.DESC"
                                 ></button>
                             </fd-segmented-button>
                         </div>
 
-                        @if (directionsPerRow()[rowIndex] === 'asc') {
+                        @if (directionsPerRow()[rowIndex] === SORT_DIRECTION.ASC) {
                             <span fd-list-title>{{ ('platformTable.sortDialogSortOrderAsc' | fdTranslate)() }}</span>
                         }
 
-                        @if (directionsPerRow()[rowIndex] === 'desc') {
+                        @if (directionsPerRow()[rowIndex] === SORT_DIRECTION.DESC) {
                             <span fd-list-title>{{ ('platformTable.sortDialogSortOrderDesc' | fdTranslate)() }}</span>
                         }
 

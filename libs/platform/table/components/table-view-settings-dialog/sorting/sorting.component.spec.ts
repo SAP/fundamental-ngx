@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { DialogConfig, DialogRef, DialogService } from '@fundamental-ngx/core/dialog';
 import { SortDirection, Table } from '@fundamental-ngx/platform/table-helpers';
 
@@ -791,6 +792,26 @@ describe('SortingComponent', () => {
             simpleSort: true
         };
 
+        const changeSimpleSortDirection = (direction: SortDirection): void => {
+            // Find all direction radio buttons and trigger change on the matching one
+            const options = fixture.debugElement.queryAll(By.css('fd-radio-button[name="sort-order-simple"]'));
+            const targetOption = options.find((opt) => {
+                const radioButton = opt.componentInstance;
+                return radioButton.value === direction;
+            });
+            if (targetOption) {
+                targetOption.triggerEventHandler('ngModelChange', direction);
+                fixture.detectChanges();
+            }
+        };
+
+        const changeSimpleSortField = (fieldKey: string | null): void => {
+            const options = fixture.debugElement.queryAll(By.css('fd-radio-button[name="sort-column-simple"]'));
+            const optionIndex = fieldKey === null ? 0 : mockColumns.findIndex(({ key }) => key === fieldKey) + 1;
+            options[optionIndex].triggerEventHandler('ngModelChange', fieldKey);
+            fixture.detectChanges();
+        };
+
         beforeEach(() => {
             fixture.componentRef.setInput('sortingData', simpleSortData);
             fixture.detectChanges();
@@ -843,22 +864,21 @@ describe('SortingComponent', () => {
             expect(deleteButtons.length).toBe(0);
         });
 
-        it('should emit sortChange when sort direction changes', () => {
+        it('should not emit sortChange when sort direction changes without field selected', () => {
             const sortChangeSpy = jest.fn();
             component.sortChange.subscribe(sortChangeSpy);
 
-            component._simpleSortDirectionChange(SortDirection.DESC);
+            changeSimpleSortDirection(SortDirection.DESC);
 
-            expect(sortChangeSpy).toHaveBeenCalled();
-            const emittedData: SettingsSortDialogResultData = sortChangeSpy.mock.calls[0][0];
-            expect(emittedData.sortBy).toEqual([]);
+            // Should not emit because no field is selected
+            expect(sortChangeSpy).not.toHaveBeenCalled();
         });
 
         it('should emit sortChange when sort field changes', () => {
             const sortChangeSpy = jest.fn();
             component.sortChange.subscribe(sortChangeSpy);
 
-            component._simpleSortFieldChange('name');
+            changeSimpleSortField('name');
 
             expect(sortChangeSpy).toHaveBeenCalled();
             const emittedData: SettingsSortDialogResultData = sortChangeSpy.mock.calls[0][0];
@@ -869,9 +889,21 @@ describe('SortingComponent', () => {
             const sortChangeSpy = jest.fn();
             component.sortChange.subscribe(sortChangeSpy);
 
-            component._simpleSortFieldChange('name');
+            changeSimpleSortDirection(SortDirection.DESC);
+            changeSimpleSortField('name');
+
+            expect(sortChangeSpy).toHaveBeenCalled();
+            const emittedData: SettingsSortDialogResultData = sortChangeSpy.mock.calls[0][0];
+            expect(emittedData.sortBy).toEqual([{ field: 'name', direction: SortDirection.DESC }]);
+        });
+
+        it('should emit sortChange when direction changes after field is selected', () => {
+            const sortChangeSpy = jest.fn();
+            component.sortChange.subscribe(sortChangeSpy);
+
+            changeSimpleSortField('name');
             sortChangeSpy.mockClear();
-            component._simpleSortDirectionChange(SortDirection.DESC);
+            changeSimpleSortDirection(SortDirection.DESC);
 
             expect(sortChangeSpy).toHaveBeenCalled();
             const emittedData: SettingsSortDialogResultData = sortChangeSpy.mock.calls[0][0];
@@ -882,9 +914,9 @@ describe('SortingComponent', () => {
             const sortChangeSpy = jest.fn();
             component.sortChange.subscribe(sortChangeSpy);
 
-            component._simpleSortFieldChange('name');
+            changeSimpleSortField('name');
             sortChangeSpy.mockClear();
-            component._simpleSortFieldChange(null);
+            changeSimpleSortField(null);
 
             expect(sortChangeSpy).toHaveBeenCalled();
             const emittedData: SettingsSortDialogResultData = sortChangeSpy.mock.calls[0][0];
@@ -936,8 +968,7 @@ describe('SortingComponent', () => {
             resetAvailabilitySpy.mockClear();
 
             // Change direction
-            component._simpleSortDirectionChange(SortDirection.DESC);
-            fixture.detectChanges();
+            changeSimpleSortDirection(SortDirection.DESC);
             tick();
 
             expect(resetAvailabilitySpy).toHaveBeenCalledWith(true);
@@ -958,8 +989,7 @@ describe('SortingComponent', () => {
             resetAvailabilitySpy.mockClear();
 
             // Change field
-            component._simpleSortFieldChange('description');
-            fixture.detectChanges();
+            changeSimpleSortField('description');
             tick();
 
             expect(resetAvailabilitySpy).toHaveBeenCalledWith(true);
