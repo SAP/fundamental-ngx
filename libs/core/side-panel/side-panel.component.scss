@@ -611,7 +611,9 @@ $fd-side-panel-item-gap: 2rem;
     // ── Compact density (spec C: 4rem bar, B1/B2: 2rem button) ─────────────
 
     &.is-compact {
-        .fd-side-panel__action-bar {
+        // Collapsed bar only: this selector is more specific than `&--expanded .fd-side-panel__action-bar`,
+        // so without the `:not()` it would pin the expanded bar to 4rem and clip the labels.
+        &:not(.fd-side-panel--expanded) .fd-side-panel__action-bar {
             inline-size: $fd-side-panel-bar-width-compact;
         }
 
