@@ -102,3 +102,9 @@ When you add or modify a workflow:
 4. Commit both the workflow and test file
 
 This ensures workflow changes are intentional and documented.
+
+## Main release guards
+
+`create-release-guards.test.js` checks main dispatch confirmation, version/tag selection, timeouts, cleanup, and preservation of existing hotfix behavior.
+
+Run it with `node .github/workflows/__tests__/create-release-guards.test.js`.

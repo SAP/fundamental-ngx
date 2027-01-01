@@ -157,6 +157,8 @@ In `fundamental-ngx` are multiple methods for creating a release. In general the
 `Stable` releases can be triggered either via github workflow `Create Release`, or via CLI. The scripts will take the
 latest commit from the `main` branch, and create a release from it. The release from the CLI allows the user to specify the version of the release, if needed.
 
+For a stable workflow release, select **main**, choose channel **stable**, and enter **publish latest**. See [main-branch releases](./internal/releases.md#main-branch-releases) for confirmation and environment-review requirements.
+
 The command to trigger the next release automatically:
 
 ```bash
