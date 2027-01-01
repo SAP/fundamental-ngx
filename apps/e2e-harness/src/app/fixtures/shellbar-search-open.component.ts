@@ -39,7 +39,6 @@ export class ShellbarSearchOpenComponent {
     );
 
     readonly cancelSearchCount = signal(0);
-    readonly searchOpenCount = signal(0);
     readonly searchOpenValues = signal<boolean[]>([]);
 
     readonly suggestions: SuggestionItem[] = [
@@ -73,7 +72,6 @@ export class ShellbarSearchOpenComponent {
     }
 
     onSearchOpen(open: boolean): void {
-        this.searchOpenCount.update((n) => n + 1);
         this.searchOpenValues.update((values) => [...values, open]);
     }
 }

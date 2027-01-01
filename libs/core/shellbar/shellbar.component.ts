@@ -602,6 +602,9 @@ export class ShellbarComponent implements AfterContentInit, AfterViewInit, OnDes
         // click leaves focus on `body`. Overflow-driven and empty-submit closes never move focus from `body`.
         const restoreFocus =
             this._hideAllComponents && (this._focusIsInShellbar() || (fromCancel && this._focusIsLost()));
+        if (fromCancel) {
+            this._searchComponent?.clearQuery?.();
+        }
         this._showMobileSearch = false;
         this._actions?._setSearchVisibility(false);
         this._cd.detectChanges();
@@ -784,7 +787,8 @@ export class ShellbarComponent implements AfterContentInit, AfterViewInit, OnDes
             }
             const replacedBefore = this._usesSearchReplacement;
             this._handleOverflow();
-            if (!this._showMobileSearch) {
+            const measurementSize = this._size ?? breakpoint?.size ?? this._currentSize;
+            if (!this._showMobileSearch && this._searchComponent && this._searchSpaceRuleAppliesFor(measurementSize)) {
                 this._searchInlineSpace = this._measureSearchInlineSpace();
             }
 
@@ -831,9 +835,11 @@ export class ShellbarComponent implements AfterContentInit, AfterViewInit, OnDes
 
     /** @hidden At `xl` without context areas Search is permanently in the centre outlet, so the rule does not apply. */
     private get _searchSpaceRuleApplies(): boolean {
-        return (
-            !this._size && (this._currentSize === 'l' || (this._currentSize === 'xl' && this.contextAreas().length > 0))
-        );
+        return this._searchSpaceRuleAppliesFor(this._currentSize);
+    }
+
+    private _searchSpaceRuleAppliesFor(size: ShellbarSizes): boolean {
+        return !this._size && (size === 'l' || (size === 'xl' && this.contextAreas().length > 0));
     }
 
     /**

@@ -701,6 +701,17 @@ export class SearchFieldComponent extends BaseComponent implements OnInit, OnDes
         }
     }
 
+    /** @hidden Clears the query and closes suggestions without emitting `inputChange` or `cancelSearch`. */
+    clearQuery(): void {
+        this.inputText.set('');
+        this.detectChanges();
+        this._selectedSuggestionItem = null;
+        this._selectedSuggestionItemId.set('');
+        this._isRefresh = true;
+        this._isSearchDone = false;
+        this.closeSuggestionMenu(false);
+    }
+
     /** @hidden */
     clearTextInput(): void {
         this.inputText.set('');
