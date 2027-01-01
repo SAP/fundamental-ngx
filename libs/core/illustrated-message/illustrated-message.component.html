@@ -1,5 +1,5 @@
 <div class="fd-illustrated-message__container">
-    @if (!noSvg()) {
+    @if (!noSvg() && !inlineSvg()) {
         <svg
             class="fd-illustrated-message__illustration"
             [attr.aria-label]="svgAriaLabel()"
@@ -9,7 +9,11 @@
         </svg>
     }
     @if (inlineSvg()) {
-        <div [style.display]="'none'" [innerHTML]="inlineSvg()"></div>
+        <div
+            class="fd-illustrated-message__illustration"
+            [attr.aria-label]="svgAriaLabel()"
+            [innerHTML]="inlineSvg()"
+        ></div>
     }
     <ng-content select="[fd-illustrated-message-figcaption]"></ng-content>
 </div>

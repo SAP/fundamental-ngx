@@ -213,7 +213,7 @@ describe('IllustratedMessageComponent', () => {
         const container = fixture.nativeElement.querySelector('.fd-illustrated-message__container');
         expect(container).toBeTruthy();
 
-        const inlineSvgDiv = container.querySelector('div[style*="display"]');
+        const inlineSvgDiv = container.querySelector('.fd-illustrated-message__illustration');
         expect(inlineSvgDiv).toBeTruthy();
         expect(inlineSvgDiv.innerHTML).toContain('circle');
     }));
