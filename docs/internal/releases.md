@@ -4,6 +4,23 @@
 
 ---
 
+## Main-branch releases
+
+Merges to main automatically create prereleases. To release manually, open **Actions → Create Release → Run workflow**, select **main**, and supply the channel and exact confirmation:
+
+| Channel              | Confirmation       | npm tag    |
+| -------------------- | ------------------ | ---------- |
+| prerelease (default) | publish prerelease | prerelease |
+| stable               | publish latest     | latest     |
+
+Main dispatches fail before release jobs start if confirmation is missing or mismatched. The calculated npm tag must match the selected channel before publication. Main releases calculate the next version from conventional commits.
+
+Before publishing a stable release, a repository administrator must configure **Required reviewers** on the [release environment](https://github.com/SAP/fundamental-ngx/settings/environments). This shared environment also gates automatic release jobs; its reviewer settings are configured in GitHub.
+
+For hotfixes, follow the existing [hotfix procedure](./deployment.md#hotfix-release).
+
+---
+
 ## UI5 Web Components Release
 
 Release a new version of the library with updated UI5 Web Components.
@@ -100,7 +117,8 @@ Create a pull request and wait for approval and merge.
 1. Once the above PR is merged, go to **GitHub → Actions**
 2. Select **"Create Release"** workflow
 3. Click **"Run workflow"**, selecting the `main` branch
-4. Click **"Run workflow"** to confirm
+4. Select channel **stable** and enter the exact confirmation **publish latest**
+5. Click **"Run workflow"**, then obtain the required release environment review before publishing jobs start
 
 ---
 

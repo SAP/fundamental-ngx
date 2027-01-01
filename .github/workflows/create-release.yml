@@ -2,17 +2,32 @@ name: Create Release
 
 on:
     workflow_dispatch:
+        inputs:
+            channel:
+                description: 'Main release channel (stable publishes latest)'
+                type: choice
+                required: true
+                default: prerelease
+                options:
+                    - prerelease
+                    - stable
+            confirmation:
+                description: 'Required on main: publish prerelease / publish latest'
+                type: string
+                required: false
     push:
         branches:
             - main
             - tmp_hotfix_branch
+
 env:
     NODE_VERSION: '22.x'
     # Package list for build, lint, pack, and publish operations
     RELEASE_PACKAGES: 'i18n,cdk,core,platform,moment-adapter,datetime-adapter,cx,btp,ui5-webcomponents-base,ui5-webcomponents,ui5-webcomponents-fiori,ui5-webcomponents-ai,mcp-server'
     IS_HOTFIX: ${{ github.ref == 'refs/heads/tmp_hotfix_branch' }}
     IS_PRERELEASE: ${{ github.event_name == 'push' && github.ref != 'refs/heads/tmp_hotfix_branch' }}
-    IS_MANUAL: ${{ contains(github.event.head_commit.message, 'chore(release)') }}
+    # Main releases always calculate the next version; retain the existing hotfix mode.
+    IS_MANUAL: ${{ github.ref != 'refs/heads/main' && contains(github.event.head_commit.message, 'chore(release)') }}
     NX_CLOUD_DISTRIBUTED_EXECUTION: true
     NX_CLOUD_DISTRIBUTED_EXECUTION_AGENT_COUNT: 5
     NX_BRANCH: ${{ github.event.number || github.ref_name }}
@@ -23,9 +38,58 @@ concurrency:
     cancel-in-progress: false
 
 jobs:
+    validate_release:
+        name: Validate release intent
+        runs-on: ubuntu-latest
+        permissions: {}
+        timeout-minutes: 2
+        outputs:
+            isPrerelease: ${{ steps.releaseMode.outputs.isPrerelease }}
+            expectedNpmTag: ${{ steps.releaseMode.outputs.expectedNpmTag }}
+        steps:
+            - name: Validate event, ref, channel, and confirmation
+              id: releaseMode
+              shell: bash
+              env:
+                  RELEASE_EVENT: ${{ github.event_name }}
+                  RELEASE_REF: ${{ github.ref }}
+                  RELEASE_CHANNEL: ${{ inputs.channel }}
+                  RELEASE_CONFIRMATION: ${{ inputs.confirmation }}
+              run: |
+                  fail() { echo "::error::$1"; exit 1; }
+                  # Hotfix behavior is maintained separately from the main release controls.
+                  if [[ "$RELEASE_REF" == refs/heads/tmp_hotfix_branch ]]; then exit 0; fi
+                  [[ "$RELEASE_REF" == refs/heads/main ]] || fail 'Manual release controls require main'
+
+                  case "$RELEASE_EVENT" in
+                      push)
+                          is_prerelease=true
+                          expected_tag=prerelease
+                          ;;
+                      workflow_dispatch)
+                          channel="$RELEASE_CHANNEL"
+                          if [[ -z "$channel" ]]; then channel=prerelease; fi
+                          is_prerelease=false
+                          case "$channel" in
+                              prerelease)
+                                  is_prerelease=true
+                                  expected_tag=prerelease
+                                  ;;
+                              stable) expected_tag=latest ;;
+                              *) fail 'Unknown release channel' ;;
+                          esac
+                          [[ "$RELEASE_CONFIRMATION" == "publish $expected_tag" ]] || fail 'Missing or mismatched release confirmation'
+                          ;;
+                      *) fail 'Unsupported release event' ;;
+                  esac
+
+                  echo "isPrerelease=$is_prerelease" >> "$GITHUB_OUTPUT"
+                  echo "expectedNpmTag=$expected_tag" >> "$GITHUB_OUTPUT"
+
     nx_agents:
         name: Nx Cloud Agent ${{ matrix.agent }}
         runs-on: ubuntu-latest
+        needs: validate_release
         environment: release
         env:
             NX_CLOUD_ACCESS_TOKEN: ${{ secrets.NX_CLOUD_AUTH_TOKEN }}
@@ -50,9 +114,12 @@ jobs:
     create_release:
         name: Create release
         runs-on: ubuntu-latest
+        needs: validate_release
         environment: release
+        timeout-minutes: ${{ github.ref == 'refs/heads/main' && 45 || 360 }}
         env:
             NX_CLOUD_ACCESS_TOKEN: ${{ secrets.NX_CLOUD_AUTH_TOKEN }}
+            IS_PRERELEASE: ${{ needs.validate_release.outputs.isPrerelease == 'true' }}
         permissions:
             contents: write
             id-token: write
@@ -113,6 +180,22 @@ jobs:
               with:
                   bumpTag: ${{ steps.bumpVersion.outputs.releaseTag }}
                   bumpedVersion: ${{ steps.bumpVersion.outputs.newVersion }}
+
+            - name: Validate calculated publication tag
+              id: validateReleaseTag
+              if: github.ref == 'refs/heads/main'
+              shell: bash
+              env:
+                  EXPECTED_NPM_TAG: ${{ needs.validate_release.outputs.expectedNpmTag }}
+                  ACTUAL_NPM_TAG: ${{ steps.releaseTags.outputs.npm }}
+              run: |
+                  case "$EXPECTED_NPM_TAG" in
+                      latest|prerelease)
+                          [[ "$ACTUAL_NPM_TAG" == "$EXPECTED_NPM_TAG" ]] && exit 0
+                          ;;
+                  esac
+                  echo '::error::Calculated npm tag does not match validated release intent'
+                  exit 1
 
             # NX Release handles version updates, git commit, and git tag creation
             # We disable git operations here and handle them manually after successful build
@@ -293,6 +376,7 @@ jobs:
     pages_build:
         name: Build GitHub Pages artifact
         runs-on: ubuntu-latest
+        timeout-minutes: ${{ github.ref == 'refs/heads/main' && 30 || 360 }}
         permissions:
             contents: read
             pages: read
@@ -333,6 +417,7 @@ jobs:
     pages_deploy:
         name: Deploy GitHub Pages artifact
         runs-on: ubuntu-latest
+        timeout-minutes: ${{ github.ref == 'refs/heads/main' && 10 || 360 }}
         needs: pages_build
         permissions:
             pages: write
@@ -346,10 +431,11 @@ jobs:
               uses: actions/deploy-pages@v5
 
     stop_agents:
-        if: ${{ always() }}
+        if: ${{ always() && (github.ref == 'refs/heads/tmp_hotfix_branch' || needs.create_release.result != 'skipped') }}
         needs: create_release
         name: Nx Cloud - Stop Agents
         runs-on: ubuntu-latest
+        timeout-minutes: ${{ github.ref == 'refs/heads/main' && 5 || 360 }}
         environment: ci
         permissions:
             contents: read
