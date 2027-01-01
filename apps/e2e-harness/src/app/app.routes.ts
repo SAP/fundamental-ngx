@@ -65,6 +65,11 @@ export const routes: Routes = [
             )
     },
     {
+        path: '__e2e/shellbar/search-open',
+        loadComponent: () =>
+            import('./fixtures/shellbar-search-open.component').then((module) => module.ShellbarSearchOpenComponent)
+    },
+    {
         path: '__e2e/shellbar/search-accessibility',
         loadComponent: () =>
             import('./fixtures/shellbar-search-accessibility.component').then(

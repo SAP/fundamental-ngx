@@ -45,6 +45,7 @@ import {
 @Component({
     selector: 'fd-shellbar-responsive-example',
     templateUrl: './shellbar-responsive-example.component.html',
+    styleUrl: './shellbar-responsive-example.component.scss',
     encapsulation: ViewEncapsulation.None,
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [

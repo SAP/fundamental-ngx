@@ -22,5 +22,7 @@ export interface SearchComponent {
     searchSubmit: OutputEmitterRef<{ text: string; category: string | null }>;
     elementRef: ElementRef<HTMLElement>;
     appearance?: ModelSignal<Appearance | undefined>;
+    /** @hidden Clears the query without emitting `inputChange` or `cancelSearch`. */
+    clearQuery?(): void;
     focus(): void;
 }

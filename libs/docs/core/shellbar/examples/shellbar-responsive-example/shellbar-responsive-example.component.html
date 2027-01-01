@@ -4,8 +4,13 @@
     <button fd-button value="l">L</button>
     <button fd-button value="xl">XL</button>
 </fd-segmented-button>
-<div [style.margin-top.px]="60" [style.maxWidth]="sizesWidth[currentSize] + 'px'">
-    <fd-shellbar role="group" [showSearchFieldOnSizeSmall]="true">
+<div class="shellbar-responsive-example__viewport" role="region" aria-label="Responsive Shellbar preview" tabindex="0">
+    <fd-shellbar
+        class="shellbar-responsive-example__shellbar"
+        [style.width.px]="sizesWidth[currentSize]"
+        role="group"
+        [showSearchFieldOnSizeSmall]="true"
+    >
         <fd-shellbar-branding
             [interactiveBranding]="true"
             ariaLabel="SAP This is a Really, Really, Really, Really, Really, Really, Really, Really, Really, Really, Really, Really, Really, Really, Really, Really, Really, Really, Really Long Product Identifier Home"
